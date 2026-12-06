@@ -194,7 +194,7 @@ Navigácia: spodný tab bar s dvoma tabmi, **Tréning** a **História**.
 6. **Krok 5:** Doladenie iOS vzhľadu, PWA (ikona, offline), testovanie v iPhone.
 7. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
-## Otvorené body (rozhodnúť počas vývoja)
+## Rozhodnuté body
 
-- Má appka pri prvom spustení obsahovať pár predvytvorených cvikov, alebo začať úplne prázdna?
-- Má sa rozpracovaný tréning po určitom čase (napr. 6 h) automaticky ukončiť?
+- Appka začína **úplne prázdna**, bez predvytvorených cvikov (rozhodnuté 6. 12. 2026).
+- Rozpracovaný tréning sa **automaticky neukončuje**; pri ďalšom otvorení sa dá dokončiť alebo zrušiť (rozhodnuté 6. 12. 2026).
