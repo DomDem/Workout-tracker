@@ -1,0 +1,22 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import Framework7 from 'framework7/lite'
+import Tabs from 'framework7/components/tabs'
+import Framework7React from 'framework7-react'
+
+// Framework7 core + only the components the app uses (keeps the bundle small).
+import 'framework7/css'
+import 'framework7/components/tabs/css'
+import 'framework7-icons/css/framework7-icons.css'
+import './styles/app.css'
+
+import App from './App'
+
+// oxlint-disable-next-line react/rules-of-hooks -- Framework7 plugin registration, not a React hook
+Framework7.use([Tabs, Framework7React])
+
+createRoot(document.getElementById('app')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)

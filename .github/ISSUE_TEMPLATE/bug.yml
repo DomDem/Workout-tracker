@@ -1,0 +1,16 @@
+name: Chyba
+description: Niečo nefunguje alebo otravuje pri tréningu
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Čo sa stalo
+      description: Čo som robil, čo som čakal a čo sa stalo naozaj.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Verzia
+      description: Je dole na obrazovke Tréning, napr. „0.1.0 (a1b2c3d)“.

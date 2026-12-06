@@ -1,0 +1,11 @@
+/* App-wide overrides of the Framework7 iOS theme. Keep this small. */
+
+:root {
+  /* Lock text size so iOS doesn't zoom inputs on focus. */
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}

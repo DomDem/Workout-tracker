@@ -1,0 +1,15 @@
+name: Zlepšenie
+description: Úprava existujúcej funkcie zo SPEC.md
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pred pridaním skontroluj sekciu **„Čo appka NEBUDE mať“** v SPEC.md.
+        Každá funkcia musí slúžiť zapisovaniu alebo progresu.
+  - type: textarea
+    id: what
+    attributes:
+      label: Čo zlepšiť a prečo
+    validations:
+      required: true
