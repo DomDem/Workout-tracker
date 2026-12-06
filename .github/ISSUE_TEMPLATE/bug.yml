@@ -13,4 +13,4 @@ body:
     id: version
     attributes:
       label: Verzia
-      description: Je dole na obrazovke Tréning, napr. „0.1.0 (a1b2c3d)“.
+      description: Je dole v Nastaveniach, napr. „0.1.0 (a1b2c3d)“.
