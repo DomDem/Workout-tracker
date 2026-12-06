@@ -1,11 +1,443 @@
-/* App-wide overrides of the Framework7 iOS theme. Keep this small. */
+/* App-wide styles on top of the Framework7 iOS theme (which already provides the
+   iOS 26 "Liquid Glass" navbar buttons, tab bar pane, sheets and action sheets). */
 
 :root {
-  /* Lock text size so iOS doesn't zoom inputs on focus. */
   -webkit-text-size-adjust: 100%;
 }
 
 html,
 body {
   overscroll-behavior: none;
+}
+
+.ios {
+  /* Inactive tab bar items in system gray, like native iOS. */
+  --f7-tabbar-link-inactive-color: rgba(60, 60, 67, 0.6);
+  --app-fill: rgba(118, 118, 128, 0.12);
+  --app-fill-strong: rgba(118, 118, 128, 0.2);
+  --app-green: #34c759;
+  --app-label-secondary: rgba(60, 60, 67, 0.6);
+}
+
+.ios .dark,
+.ios.dark {
+  --f7-tabbar-link-inactive-color: rgba(235, 235, 245, 0.6);
+  --app-fill: rgba(118, 118, 128, 0.24);
+  --app-fill-strong: rgba(118, 118, 128, 0.36);
+  --app-green: #30d158;
+  --app-label-secondary: rgba(235, 235, 245, 0.6);
+}
+
+/* --- Haptics: invisible native switch over a tappable element (see lib/haptics.ts) --- */
+
+.haptic-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.haptic-layer input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.button,
+.link,
+.item-link,
+.pattern-chip,
+.set-check {
+  position: relative;
+}
+
+/* --- Liquid glass ------------------------------------------------------------------ */
+
+/* Glass "material" for floating cards, reusing Framework7's iOS 26 glass tokens. */
+.ios .glass {
+  background-color: var(--f7-glass-bg-color);
+  box-shadow: var(--f7-glass-shadow);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+
+.start-button {
+  height: 56px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* --- Pattern checklist ------------------------------------------------------------- */
+
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 8px calc(16px + var(--f7-safe-area-left)) 20px;
+}
+
+.pattern-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 22px;
+  background: var(--app-fill);
+  color: var(--f7-text-color);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.15;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+
+.pattern-chip i.icon {
+  font-size: 18px;
+  color: var(--app-label-secondary);
+  flex-shrink: 0;
+}
+
+.pattern-chip.is-done {
+  background: color-mix(in srgb, var(--app-green) 18%, transparent);
+}
+
+.pattern-chip.is-done i.icon {
+  color: var(--app-green);
+}
+
+.pattern-chip:active {
+  opacity: 0.6;
+}
+
+/* --- Exercise card ----------------------------------------------------------------- */
+
+.exercise-card {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.exercise-card ul {
+  padding: 4px 0;
+}
+
+.exercise-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 8px 8px 16px;
+}
+
+.exercise-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise-name {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.exercise-last {
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--app-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.exercise-menu {
+  width: 44px;
+  height: 44px;
+  margin-top: -8px;
+  color: var(--f7-theme-color);
+}
+
+.exercise-menu i.icon {
+  font-size: 26px;
+}
+
+/* Set rows: [n] [weight kg] × [reps] [✓] */
+.set-row-content {
+  display: grid;
+  grid-template-columns: 22px 1fr 14px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 16px;
+  background: var(--f7-list-strong-bg-color);
+}
+
+.set-number {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-label-secondary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-times {
+  text-align: center;
+  color: var(--app-label-secondary);
+}
+
+.set-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--app-fill);
+  transition: background-color 150ms;
+}
+
+.set-field:focus-within {
+  background: var(--app-fill-strong);
+  box-shadow: inset 0 0 0 2px var(--f7-theme-color);
+}
+
+.set-field.is-invalid {
+  box-shadow: inset 0 0 0 2px var(--f7-color-red);
+}
+
+.set-input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--f7-text-color);
+  font: inherit;
+  /* ≥ 16px avoids iOS zoom on focus */
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.set-input::placeholder {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--app-label-secondary);
+}
+
+.set-unit {
+  position: absolute;
+  right: 10px;
+  font-size: 13px;
+  color: var(--app-label-secondary);
+  pointer-events: none;
+}
+
+/* Unconfirmed (pre-filled) rows are dimmed until confirmed. */
+.set-row:not(.is-confirmed) .set-input {
+  color: var(--app-label-secondary);
+}
+
+.set-row:not(.is-confirmed) .set-field:focus-within .set-input {
+  color: var(--f7-text-color);
+}
+
+.set-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  color: var(--app-label-secondary);
+}
+
+.set-check i.icon {
+  font-size: 34px;
+  transition:
+    transform 150ms,
+    color 150ms;
+}
+
+.set-check:active i.icon {
+  transform: scale(0.85);
+}
+
+.set-row.is-confirmed .set-check {
+  color: var(--app-green);
+}
+
+.exercise-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 16px 10px;
+}
+
+.exercise-card-actions .add-set {
+  height: 44px;
+  padding: 0 4px;
+  font-weight: 600;
+  gap: 4px;
+}
+
+.exercise-card-actions .add-set i.icon {
+  font-size: 18px;
+}
+
+.exercise-card-actions .add-note {
+  margin-left: auto;
+  height: 44px;
+  color: var(--app-label-secondary);
+}
+
+.note-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--app-fill);
+  color: var(--f7-text-color);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+.training-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.training-actions .button-large {
+  height: 52px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* --- Exercise picker sheet --------------------------------------------------------- */
+
+.ios .picker-sheet {
+  height: calc(100% - var(--f7-safe-area-top) - 12px);
+  --f7-sheet-bg-color: var(--f7-page-bg-color);
+}
+
+.picker-sheet .sheet-modal-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.picker-header {
+  flex-shrink: 0;
+  padding: 6px 16px 8px;
+}
+
+.sheet-grabber {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 6px;
+  border-radius: 3px;
+  background: var(--app-fill-strong);
+}
+
+.picker-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--f7-text-color);
+}
+
+.picker-close i.icon {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.picker-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.picker-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.picker-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border-radius: 22px;
+  background: var(--app-fill);
+}
+
+.picker-search > i.icon {
+  font-size: 18px;
+  color: var(--app-label-secondary);
+}
+
+.picker-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--f7-text-color);
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.picker-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.picker-search-clear {
+  display: flex;
+  color: var(--app-label-secondary);
+}
+
+.picker-search-clear i.icon {
+  font-size: 18px;
+}
+
+.picker-sheet .page-content {
+  position: relative;
+  flex: 1;
+  height: auto;
+  padding-top: 0;
+  padding-bottom: calc(24px + var(--f7-safe-area-bottom));
+}
+
+.picker-sheet .block-title:first-child {
+  margin-top: 8px;
+}
+
+.picker-sheet .create-exercise .item-media i.icon {
+  color: var(--f7-theme-color);
+}
+
+.picker-sheet .create-exercise .item-title {
+  color: var(--f7-theme-color);
+  font-weight: 600;
+}
+
+.picker-empty {
+  text-align: center;
+  color: var(--app-label-secondary);
+  margin-top: 40px;
 }

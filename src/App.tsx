@@ -1,4 +1,4 @@
-import { App as F7App, Link, Toolbar, View, Views } from 'framework7-react'
+import { App as F7App, Link, Toolbar, ToolbarPane, View, Views } from 'framework7-react'
 
 import HistoryPage from './pages/HistoryPage'
 import SettingsPage from './pages/SettingsPage'
@@ -21,8 +21,10 @@ export default function App() {
     <F7App {...f7params}>
       <Views tabs className="safe-areas">
         <Toolbar tabbar icons bottom>
-          <Link tabLink="#view-training" tabLinkActive iconF7="flame_fill" text="Tréning" />
-          <Link tabLink="#view-history" iconF7="clock_fill" text="História" />
+          <ToolbarPane>
+            <Link tabLink="#view-training" tabLinkActive iconF7="flame_fill" text="Tréning" />
+            <Link tabLink="#view-history" iconF7="clock_fill" text="História" />
+          </ToolbarPane>
         </Toolbar>
 
         <View id="view-training" main tab tabActive url="/" routes={trainingRoutes} />

@@ -4,12 +4,8 @@ import { useRef, type ChangeEvent } from 'react'
 
 import { BackupError, countsOf, parseBackup, restoreBackup, type Backup } from '../db/backup'
 import { exportBackupFile } from '../db/share'
+import { escapeHtml } from '../lib/dialogs'
 import { plural } from '../lib/plural'
-
-/** Framework7 dialogs render HTML; texts may contain values from an imported file. */
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`)
-}
 
 export default function SettingsPage() {
   const fileInput = useRef<HTMLInputElement>(null)
