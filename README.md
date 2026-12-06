@@ -17,10 +17,11 @@ a všetky dáta zostávajú v telefóne.
 2. **Zdieľať** → **Pridať na plochu** → **Pridať**.
 3. Spúšťaj appku z ikony na ploche (otvorí sa na celú obrazovku a funguje bez signálu).
 
-Nové verzie sa stiahnu automaticky pri ďalšom otvorení appky. Číslo verzie je dole na
-obrazovke Tréning.
+Nové verzie sa stiahnu automaticky pri ďalšom otvorení appky. Číslo verzie je dole v
+Nastaveniach (ozubené koliesko na obrazovke Tréning).
 
-> Dáta sú uložené iba v telefóne (IndexedDB). Zálohu spravíš cez **Nastavenia → Exportovať dáta**.
+> Dáta sú uložené iba v telefóne (IndexedDB). Zálohu spravíš cez **Nastavenia → Exportovať dáta**
+> (otvorí sa iOS ponuka Zdieľať – ulož do Súborov / iCloudu). Obnova cez **Importovať dáta**.
 
 ## Stack
 
@@ -38,6 +39,7 @@ Požiadavky: Node.js 22 (pozri `.nvmrc`).
 npm install
 npm run dev        # vývojový server
 npm run check      # typecheck + lint + kontrola formátu
+npm test           # unit testy (Vitest)
 npm run build      # produkčný build do dist/
 npm run preview    # náhľad buildu
 ```
@@ -51,6 +53,8 @@ Postup práce (vetvy, PR, nasadenie) je v [docs/WORKFLOW.md](docs/WORKFLOW.md).
 ├── docs/             dokumentácia k postupu práce
 ├── public/           statické súbory (zdrojová ikona appky)
 ├── src/
+│   ├── db/           dátový model, IndexedDB (Dexie), export/import
+│   ├── lib/          pomocné funkcie
 │   ├── pages/        obrazovky
 │   ├── styles/       globálne CSS úpravy
 │   ├── App.tsx       tab bar a navigácia
