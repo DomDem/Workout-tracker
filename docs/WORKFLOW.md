@@ -9,18 +9,21 @@
 | `feature/<nazov>`, `fix/<nazov>` | Práca na jednej veci, vychádza z `develop`.                                              |
 
 ```
-feature/krok-1-data ──PR──▶ develop ──PR (release)──▶ main ──▶ GitHub Pages ──▶ iPhone
+feature/… ──PR (zmeny + verzia + changelog)──▶ develop ──PR──▶ main ──▶ GitHub Pages ──▶ iPhone
 ```
 
 ## Jeden krok zo SPEC.md
 
 1. Z `develop` sa vytvorí vetva `feature/…`.
 2. Zmeny + `npm run check` + `npm test` + `npm run build` + screenshoty v rozmere iPhonu (light/dark).
-3. PR do `develop`. CI skontroluje typy, lint, formát a build.
-4. Merge do `develop`.
-5. Release: PR `develop` → `main`, v `package.json` a `CHANGELOG.md` sa zvýši verzia.
-6. Merge do `main` → nasadenie (~1 min) → vyskúšať v telefóne na reálnom tréningu.
+3. V tej istej vetve sa zvýši verzia v `package.json` a v `CHANGELOG.md` sa doplní nová verzia.
+4. PR do `develop`. CI skontroluje typy, lint, formát, testy a build. Merge.
+5. Release: PR `develop` → `main` (merge commit, nie squash). Merge → nasadenie (~1 min).
+6. Vyskúšať v telefóne na reálnom tréningu.
 7. Čo otravuje → issue → oprava → až potom ďalší krok.
+
+Do `main` sa zlučuje vždy iba `develop`, takže `develop` obsahuje všetko, čo je v `main`, a
+spätné zlučovanie nie je potrebné.
 
 ## Verzie
 

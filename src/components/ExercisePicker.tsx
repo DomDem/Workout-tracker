@@ -1,0 +1,221 @@
+import { f7, Icon, Link, List, PageContent, Sheet } from 'framework7-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo, useState } from 'react'
+
+import { db } from '../db/db'
+import {
+  changeExercisePattern,
+  createExercise,
+  deleteExercise,
+  lastUsedMap,
+  renameExercise,
+  sortByRecentUse,
+} from '../db/exercises'
+import { PATTERNS, patternById } from '../db/patterns'
+import type { Exercise, PatternId } from '../db/types'
+import { escapeHtml } from '../lib/dialogs'
+import { vibrate } from '../lib/haptics'
+import Haptic from './Haptic'
+
+interface Props {
+  opened: boolean
+  title: string
+  /** Only show this pattern (opened from the checklist). */
+  patternId?: PatternId
+  /** Exercises already in today's workout (shown, but marked). */
+  usedIds: Set<string>
+  onSelect: (exercise: Exercise) => void
+  onClose: () => void
+}
+
+const normalize = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
+
+export default function ExercisePicker(props: Props) {
+  const { opened, title, patternId, usedIds, onSelect, onClose } = props
+  const [query, setQuery] = useState('')
+  const exercises = useLiveQuery(() => db.exercises.toArray(), [])
+  const lastUsed = useLiveQuery(() => lastUsedMap(), [])
+
+  const q = normalize(query)
+  const groups = useMemo(() => {
+    const visible = (exercises ?? []).filter(
+      (e) => (!patternId || e.patternId === patternId) && (!q || normalize(e.name).includes(q)),
+    )
+    return PATTERNS.filter((p) => !patternId || p.id === patternId)
+      .map((p) => ({
+        pattern: p,
+        items: sortByRecentUse(
+          visible.filter((e) => e.patternId === p.id),
+          lastUsed ?? new Map(),
+        ),
+      }))
+      .filter((g) => g.items.length > 0)
+  }, [exercises, lastUsed, patternId, q])
+
+  const exactMatch = (exercises ?? []).some(
+    (e) => normalize(e.name) === q && (!patternId || e.patternId === patternId),
+  )
+  const canCreate = query.trim() !== '' && !exactMatch
+
+  function select(exercise: Exercise) {
+    vibrate()
+    onSelect(exercise)
+    setQuery('')
+  }
+
+  async function create() {
+    const name = query.trim()
+    if (patternId) {
+      select(await createExercise(name, patternId))
+      return
+    }
+    choosePattern(`Vzor pre „${escapeHtml(name)}“`, async (p) =>
+      select(await createExercise(name, p)),
+    )
+  }
+
+  function rename(e: Exercise) {
+    f7.dialog.prompt(
+      '',
+      'Premenovať cvik',
+      (name: string) => void (name.trim() && renameExercise(e.id, name)),
+      undefined,
+      escapeHtml(e.name),
+    )
+  }
+
+  async function remove(e: Exercise) {
+    if (!(await deleteExercise(e.id))) {
+      f7.dialog.alert('Cvik už má históriu, preto sa nedá zmazať.', 'Nedá sa zmazať')
+    }
+  }
+
+  return (
+    <Sheet
+      className="picker-sheet"
+      opened={opened}
+      onSheetClosed={() => {
+        setQuery('')
+        onClose()
+      }}
+      swipeToClose
+      backdrop
+      push
+    >
+      <div className="picker-header">
+        <div className="sheet-grabber" />
+        <div className="picker-title-row">
+          <span className="picker-title">{title}</span>
+          <Link
+            sheetClose
+            iconOnly
+            iconF7="xmark"
+            className="picker-close glass"
+            aria-label="Zavrieť"
+          />
+        </div>
+        <div className="picker-search">
+          <Icon f7="search" />
+          <input
+            type="search"
+            placeholder="Hľadať alebo vytvoriť cvik"
+            value={query}
+            autoComplete="off"
+            enterKeyHint="done"
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+          {query && (
+            <a className="picker-search-clear" onClick={() => setQuery('')} aria-label="Vymazať">
+              <Icon f7="xmark_circle_fill" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <PageContent className="picker-content">
+        {canCreate && (
+          <List strong inset>
+            <li>
+              <a className="item-link item-content create-exercise" onClick={() => void create()}>
+                <div className="item-media">
+                  <Icon f7="plus_circle_fill" />
+                </div>
+                <div className="item-inner">
+                  <div className="item-title">Vytvoriť „{query.trim()}“</div>
+                </div>
+                <Haptic />
+              </a>
+            </li>
+          </List>
+        )}
+
+        {groups.map(({ pattern, items }) => (
+          <div key={pattern.id}>
+            <div className="block-title">{pattern.name}</div>
+            <List strong inset dividers>
+              {items.map((e) => (
+                <li key={e.id} className="swipeout">
+                  <div className="swipeout-content">
+                    <a className="item-link item-content" onClick={() => select(e)}>
+                      <div className="item-inner">
+                        <div className="item-title">{e.name}</div>
+                        {usedIds.has(e.id) && <div className="item-after">v tréningu</div>}
+                      </div>
+                      <Haptic />
+                    </a>
+                  </div>
+                  <div className="swipeout-actions-right">
+                    <a className="swipeout-close color-gray" onClick={() => rename(e)}>
+                      Premenovať
+                    </a>
+                    <a
+                      className="swipeout-close color-blue"
+                      onClick={() =>
+                        choosePattern('Zmeniť vzor', (p) => void changeExercisePattern(e.id, p))
+                      }
+                    >
+                      Vzor
+                    </a>
+                    <a className="swipeout-close color-red" onClick={() => void remove(e)}>
+                      Zmazať
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </List>
+          </div>
+        ))}
+
+        {exercises && groups.length === 0 && !canCreate && (
+          <div className="block picker-empty">
+            {patternId
+              ? `Zatiaľ žiadny cvik pre vzor ${patternById(patternId).name}.`
+              : 'Zatiaľ žiadne cviky.'}
+            <br />
+            Napíš názov a vytvor ho.
+          </div>
+        )}
+      </PageContent>
+    </Sheet>
+  )
+}
+
+function choosePattern(title: string, onChoose: (p: PatternId) => void) {
+  f7.actions
+    .create({
+      buttons: [
+        [
+          { text: title, label: true },
+          ...PATTERNS.map((p) => ({ text: p.name, onClick: () => onChoose(p.id) })),
+        ],
+        [{ text: 'Zrušiť', strong: true }],
+      ],
+    })
+    .open()
+}

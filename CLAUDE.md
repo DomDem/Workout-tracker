@@ -16,7 +16,7 @@ Sekcia „Čo appka NEBUDE mať“ je záväzná.
 ## Postup práce
 
 - Vetvy: `main` = produkcia (každý push sa nasadí), `develop` = integrácia.
-  Práca vo vetvách `feature/*` / `fix/*` z `develop`, PR do `develop`. Release = PR `develop` → `main`.
+  Práca vo vetvách `feature/*` / `fix/*` z `develop`, PR do `develop`. Verzia + `CHANGELOG.md` sa zvyšujú priamo vo feature PR. Release = PR `develop` → `main` (merge commit).
   Detaily v [docs/WORKFLOW.md](docs/WORKFLOW.md).
 - Nikdy nepushuj priamo do `main`.
 - Pred commitom: `npm run check`, `npm test` a `npm run build` musia prejsť.
@@ -32,4 +32,12 @@ Sekcia „Čo appka NEBUDE mať“ je záväzná.
 - Export/import (`src/db/backup.ts`) musí vždy pokrývať celý model. Pri zmene modelu: zvýšiť
   `BACKUP_VERSION`, vedieť načítať aj staršie zálohy, doplniť validáciu a testy.
 - Import validuje celý súbor ešte pred zápisom a nahrádza dáta v jednej transakcii.
-- Framework7 dialógy renderujú HTML – text pochádzajúci z dát/súboru treba escapovať.
+- Framework7 dialógy a action sheety renderujú HTML – text z dát/súboru escapovať (`escapeHtml` v `src/lib/dialogs.ts`).
+- Nepotvrdené (predvyplnené) série sú iba UI stav v `localStorage` (`src/hooks/useDrafts.ts`), nie sú súčasťou dát ani exportu.
+
+## UI
+
+- iOS 26 Liquid Glass štýl preberáme z Framework7 (`--f7-glass-*` premenné, `ToolbarPane` v tab bare).
+  Vlastné štýly v `src/styles/app.css`, trieda `.glass` pre sklenené prvky.
+- Haptika: iOS nemá Vibration API – `<Haptic />` (neviditeľný natívny switch pod prstom) vložiť do
+  dôležitých tlačidiel (rodič musí mať `position: relative`). Programové `click()` haptiku nespustí.
