@@ -1,7 +1,13 @@
 import { App as F7App, Link, Toolbar, View, Views } from 'framework7-react'
 
 import HistoryPage from './pages/HistoryPage'
+import SettingsPage from './pages/SettingsPage'
 import TrainingPage from './pages/TrainingPage'
+
+const trainingRoutes = [
+  { path: '/', component: TrainingPage },
+  { path: '/settings/', component: SettingsPage },
+]
 
 const f7params = {
   name: 'Tréningový zápisník',
@@ -19,14 +25,7 @@ export default function App() {
           <Link tabLink="#view-history" iconF7="clock_fill" text="História" />
         </Toolbar>
 
-        <View
-          id="view-training"
-          main
-          tab
-          tabActive
-          url="/"
-          routes={[{ path: '/', component: TrainingPage }]}
-        />
+        <View id="view-training" main tab tabActive url="/" routes={trainingRoutes} />
         <View id="view-history" tab url="/" routes={[{ path: '/', component: HistoryPage }]} />
       </Views>
     </F7App>

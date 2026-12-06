@@ -23,8 +23,8 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(gitCommit()),
   },
   build: {
-    // Framework7 + React land in one ~510 kB chunk; it's precached once for offline use.
-    chunkSizeWarningLimit: 600,
+    // Framework7 + React + Dexie land in one ~630 kB chunk; it's precached once for offline use.
+    chunkSizeWarningLimit: 700,
   },
   plugins: [
     react(),
