@@ -16,7 +16,7 @@ Sekcia „Čo appka NEBUDE mať“ je záväzná.
 ## Postup práce
 
 - Vetvy: `main` = produkcia (každý push sa nasadí), `develop` = integrácia.
-  Práca vo vetvách `feature/*` / `fix/*` z `develop`, PR do `develop`. Release = PR `develop` → `main`.
+  Práca vo vetvách `feature/*` / `fix/*` z `develop`, PR do `develop`. Release = vetva `release/x.y.z` z `develop` (zvýšenie verzie) → PR do `main` → spätný PR `main` → `develop`.
   Detaily v [docs/WORKFLOW.md](docs/WORKFLOW.md).
 - Nikdy nepushuj priamo do `main`.
 - Pred commitom: `npm run check`, `npm test` a `npm run build` musia prejsť.

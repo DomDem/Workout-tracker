@@ -4,6 +4,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-06
+
 ### Pridané
 
 - Dátový model (cviky, tréningy, série, uložené tréningy) a 9 pohybových vzorov.
