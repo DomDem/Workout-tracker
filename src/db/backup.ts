@@ -1,9 +1,18 @@
 import { db, type WorkoutDatabase } from './db'
 import { isPatternId } from './patterns'
-import type { Exercise, Template, TemplateItem, Workout, WorkoutEntry, WorkoutSet } from './types'
+import type {
+  Exercise,
+  Template,
+  TemplateItem,
+  TemplateSet,
+  Workout,
+  WorkoutEntry,
+  WorkoutSet,
+} from './types'
 
 export const BACKUP_FORMAT = 'workout-tracker-backup'
-export const BACKUP_VERSION = 1
+/** v2: template items hold planned sets instead of setCount (v1 files are converted). */
+export const BACKUP_VERSION = 2
 
 export interface Backup {
   format: typeof BACKUP_FORMAT
@@ -103,7 +112,8 @@ export function parseBackup(json: string): Backup {
 
   const exercises = list(raw.exercises, 'exercises', parseExercise)
   const workouts = list(raw.workouts, 'workouts', parseWorkout)
-  const templates = list(raw.templates, 'templates', parseTemplate)
+  const fileVersion = raw.version as number
+  const templates = list(raw.templates, 'templates', (v, at) => parseTemplate(v, at, fileVersion))
 
   const exerciseIds = new Set(exercises.map((e) => e.id))
   assertUnique(exerciseIds.size, exercises.length, 'cvikov')
@@ -180,19 +190,46 @@ function parseSet(v: unknown, at: string): WorkoutSet {
   return { weight: o.weight, reps: o.reps as number }
 }
 
-function parseTemplate(v: unknown, at: string): Template {
+function parseTemplate(v: unknown, at: string, fileVersion: number): Template {
   const o = obj(v, at)
   return {
     id: str(o.id, `${at}.id`),
     name: str(o.name, `${at}.name`),
-    items: list(o.items, `${at}.items`, parseTemplateItem),
+    items: list(o.items, `${at}.items`, (item, itemAt) =>
+      fileVersion < 2 ? parseTemplateItemV1(item, itemAt) : parseTemplateItem(item, itemAt),
+    ),
+    createdAt:
+      o.createdAt == null ? new Date().toISOString() : isoDate(o.createdAt, `${at}.createdAt`),
   }
 }
 
 function parseTemplateItem(v: unknown, at: string): TemplateItem {
   const o = obj(v, at)
+  const sets = list(o.sets, `${at}.sets`, parseTemplateSet)
+  if (sets.length === 0) throw invalid(`${at}.sets`)
+  return { exerciseId: str(o.exerciseId, `${at}.exerciseId`), sets }
+}
+
+function parseTemplateSet(v: unknown, at: string): TemplateSet {
+  const o = obj(v, at)
+  const weight = o.weight ?? null
+  const reps = o.reps ?? null
+  if (weight !== null && (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0)) {
+    throw invalid(`${at}.weight`)
+  }
+  if (reps !== null && (!Number.isInteger(reps) || (reps as number) < 1))
+    throw invalid(`${at}.reps`)
+  return { weight: weight as number | null, reps: reps as number | null }
+}
+
+/** Backup format v1: { exerciseId, setCount }. */
+function parseTemplateItemV1(v: unknown, at: string): TemplateItem {
+  const o = obj(v, at)
   if (!Number.isInteger(o.setCount) || (o.setCount as number) < 1) throw invalid(`${at}.setCount`)
-  return { exerciseId: str(o.exerciseId, `${at}.exerciseId`), setCount: o.setCount as number }
+  return {
+    exerciseId: str(o.exerciseId, `${at}.exerciseId`),
+    sets: Array.from({ length: o.setCount as number }, () => ({ weight: null, reps: null })),
+  }
 }
 
 // --- helpers ---------------------------------------------------------------

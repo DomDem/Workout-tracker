@@ -17,6 +17,28 @@ export class WorkoutDatabase extends Dexie {
       workouts: 'id, date',
       templates: 'id, name',
     })
+
+    // v2: templates store planned sets ({ weight, reps }[]) instead of a set count,
+    // and get createdAt for ordering.
+    this.version(2)
+      .stores({})
+      .upgrade(async (tx) => {
+        const now = new Date().toISOString()
+        await tx
+          .table('templates')
+          .toCollection()
+          .modify((t: Record<string, unknown>) => {
+            const items = (t.items as Array<{ exerciseId: string; setCount?: number }>) ?? []
+            t.items = items.map((i) => ({
+              exerciseId: i.exerciseId,
+              sets: Array.from({ length: Math.max(1, i.setCount ?? 1) }, () => ({
+                weight: null,
+                reps: null,
+              })),
+            }))
+            t.createdAt ??= now
+          })
+      })
   }
 }
 
