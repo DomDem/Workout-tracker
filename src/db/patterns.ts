@@ -3,21 +3,21 @@ import type { PatternId } from './types'
 export interface Pattern {
   id: PatternId
   name: string
-  /** Short label for the compact checklist. */
-  short: string
+  /** Example exercises (SPEC table). */
+  example: string
 }
 
 /** Fixed list of movement patterns (SPEC.md, "Pohybové vzory"). */
 export const PATTERNS: readonly Pattern[] = [
-  { id: 1, name: 'Tlak horizontálny', short: 'Tlak hor.' },
-  { id: 2, name: 'Tlak vertikálny', short: 'Tlak vert.' },
-  { id: 3, name: 'Ťah horizontálny', short: 'Ťah hor.' },
-  { id: 4, name: 'Ťah vertikálny', short: 'Ťah vert.' },
-  { id: 5, name: 'Nohy – koleno', short: 'Koleno' },
-  { id: 6, name: 'Nohy – bedrá', short: 'Bedrá' },
-  { id: 7, name: 'Ramená – upažovanie', short: 'Upažovanie' },
-  { id: 8, name: 'Biceps', short: 'Biceps' },
-  { id: 9, name: 'Triceps', short: 'Triceps' },
+  { id: 1, name: 'Horizontálny tlak', example: 'bench, kliky, dipy' },
+  { id: 2, name: 'Vertikálny tlak', example: 'OHP, pike push-up' },
+  { id: 3, name: 'Horizontálny ťah', example: 'veslovanie, ring rows' },
+  { id: 4, name: 'Vertikálny ťah', example: 'zhyby, lat pulldown' },
+  { id: 5, name: 'Nohy – koleno', example: 'drep, výpady' },
+  { id: 6, name: 'Nohy – bedrá', example: 'mŕtvy ťah, RDL, hip thrust' },
+  { id: 7, name: 'Ramená – upažovanie', example: 'upažovanie s jednoručkami' },
+  { id: 8, name: 'Biceps', example: 'bicepsový zdvih' },
+  { id: 9, name: 'Triceps', example: 'francúzsky tlak, extenzie' },
 ]
 
 export function isPatternId(value: unknown): value is PatternId {

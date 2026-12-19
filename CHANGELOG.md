@@ -4,6 +4,21 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.4.1] – 2026-12-19
+
+### Zmenené
+
+- ⚙️ Nastavenia sú vľavo hore (predtým boli omylom v strede).
+- Pohybové vzory majú plné názvy (napr. „Horizontálny ťah“) a pixel-art obrázok ku každému vzoru.
+- Mriežka vzorov sa zobrazuje iba pri vytváraní nového tréningu a v prázdnom tréningu;
+  pri úprave uloženého tréningu a v tréningu spustenom z neho sú len vybrané cviky.
+- Silnejší iOS efekt pod navbarom, obsah pri scrollovaní neprekrýva nadpis.
+
+### Opravené
+
+- Obrazovky, sheety a modaly sa už nedajú posúvať do strán (aj pole s názvom tréningu
+  bolo širšie ako displej).
+
 ## [0.4.0] – 2026-12-19
 
 ### Pridané
