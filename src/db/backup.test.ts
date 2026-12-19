@@ -32,9 +32,16 @@ function sampleData() {
     id: newId(),
     name: 'Fitko A',
     items: [
-      { exerciseId: bench.id, setCount: 3 },
-      { exerciseId: pullUp.id, setCount: 3 },
+      {
+        exerciseId: bench.id,
+        sets: [
+          { weight: 60, reps: 8 },
+          { weight: null, reps: 8 },
+        ],
+      },
+      { exerciseId: pullUp.id, sets: [{ weight: null, reps: null }] },
     ],
+    createdAt: '2026-12-01T18:00:00.000Z',
   }
   const workout: Workout = {
     id: newId(),
@@ -158,6 +165,26 @@ describe('parseBackup', () => {
     const backup = await validBackup()
     backup.exercises.push({ ...backup.exercises[0] })
     expect(() => parseBackup(JSON.stringify(backup))).toThrow(/duplicitné/)
+  })
+
+  it('converts a v1 backup (setCount) to planned sets', async () => {
+    const backup = await validBackup()
+    const v1 = {
+      ...backup,
+      version: 1,
+      templates: backup.templates.map(({ createdAt: _c, ...t }) => ({
+        ...t,
+        items: t.items.map((i) => ({ exerciseId: i.exerciseId, setCount: 3 })),
+      })),
+    }
+    const parsed = parseBackup(JSON.stringify(v1))
+    expect(parsed.version).toBe(2)
+    expect(parsed.templates[0].items[0].sets).toEqual([
+      { weight: null, reps: null },
+      { weight: null, reps: null },
+      { weight: null, reps: null },
+    ])
+    expect(parsed.templates[0].createdAt).toBeTruthy()
   })
 
   it('accepts decimal weights like 1,25 kg', async () => {

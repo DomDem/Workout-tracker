@@ -1,0 +1,377 @@
+import {
+  f7,
+  Button,
+  Icon,
+  Link,
+  List,
+  Navbar,
+  NavLeft,
+  NavRight,
+  NavTitle,
+  Page,
+  Popup,
+} from 'framework7-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo, useState } from 'react'
+
+import { db } from '../db/db'
+import { patternById } from '../db/patterns'
+import { saveTemplate } from '../db/templates'
+import type { Exercise, PatternId, Template, TemplateItem } from '../db/types'
+import { lastPerformance, type LastPerformance } from '../db/workouts'
+import { escapeHtml } from '../lib/dialogs'
+import { formatLastTime, formatWeight, parseReps, parseWeight } from '../lib/format'
+import { vibrate } from '../lib/haptics'
+import ExercisePicker from './ExercisePicker'
+import Haptic from './Haptic'
+import PatternChecklist from './PatternChecklist'
+
+/** What the editor opens with: an existing template, or a new one (optionally pre-filled). */
+export type EditorTarget =
+  { kind: 'edit'; template: Template } | { kind: 'new'; name?: string; items?: TemplateItem[] }
+
+interface RowText {
+  weight: string
+  reps: string
+}
+
+interface ItemState {
+  key: number
+  exerciseId: string
+  rows: RowText[]
+}
+
+let nextKey = 1
+
+function toState(items: TemplateItem[] = []): ItemState[] {
+  return items.map((i) => ({
+    key: nextKey++,
+    exerciseId: i.exerciseId,
+    rows: i.sets.map((s) => ({
+      weight: s.weight === null ? '' : formatWeight(s.weight),
+      reps: s.reps === null ? '' : String(s.reps),
+    })),
+  }))
+}
+
+interface Props {
+  target: EditorTarget | null
+  onClose: () => void
+}
+
+/** Full-screen modal for building a saved workout (routine), like Hevy's routine editor. */
+export default function TemplateEditor({ target, onClose }: Props) {
+  return (
+    <Popup className="template-editor" opened={target !== null} onPopupClosed={onClose} push>
+      {target && (
+        <EditorBody key={target.kind === 'edit' ? target.template.id : 'new'} target={target} />
+      )}
+    </Popup>
+  )
+}
+
+function EditorBody({ target }: { target: EditorTarget }) {
+  const initial = target.kind === 'edit' ? target.template : target
+  const [name, setName] = useState(initial.name ?? '')
+  const [items, setItems] = useState<ItemState[]>(() => toState(initial.items))
+  const [invalid, setInvalid] = useState<string | null>(null)
+  const [picker, setPicker] = useState<
+    { mode: 'add'; patternId?: PatternId } | { mode: 'swap'; key: number } | null
+  >(null)
+  const [pickerConfig, setPickerConfig] = useState<NonNullable<typeof picker>>({ mode: 'add' })
+
+  const exercises = useLiveQuery(
+    async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
+    [],
+  )
+  const idsKey = [...new Set(items.map((i) => i.exerciseId))].join(',')
+  const lasts = useLiveQuery(async () => {
+    const map = new Map<string, LastPerformance | undefined>()
+    for (const id of idsKey.split(',').filter(Boolean)) map.set(id, await lastPerformance(id))
+    return map
+  }, [idsKey])
+
+  const covered = useMemo(() => {
+    const s = new Set<PatternId>()
+    for (const i of items) {
+      const ex = exercises?.get(i.exerciseId)
+      if (ex) s.add(ex.patternId)
+    }
+    return s
+  }, [items, exercises])
+
+  const canSave = name.trim() !== '' && items.length > 0
+
+  function openPicker(state: NonNullable<typeof picker>) {
+    setPickerConfig(state)
+    setPicker(state)
+  }
+
+  function rowsFor(last: LastPerformance | undefined): RowText[] {
+    // Default: as many sets as last time, reps from last time; weight left empty
+    // (= taken from last time when the workout starts). First time: 3 empty sets.
+    if (last && last.sets.length > 0) {
+      return last.sets.map((s) => ({ weight: '', reps: String(s.reps) }))
+    }
+    return [0, 1, 2].map(() => ({ weight: '', reps: '' }))
+  }
+
+  async function handlePicked(picked: Exercise[]) {
+    const config = picker
+    setPicker(null)
+    if (!config) return
+    const withRows = await Promise.all(
+      picked.map(async (e) => {
+        const last = lasts?.get(e.id) ?? (await lastPerformance(e.id))
+        return { key: nextKey++, exerciseId: e.id, rows: rowsFor(last) }
+      }),
+    )
+    if (config.mode === 'add') setItems((cur) => [...cur, ...withRows])
+    else
+      setItems((cur) =>
+        cur.map((i) => (i.key === config.key ? { ...i, exerciseId: withRows[0].exerciseId } : i)),
+      )
+  }
+
+  function updateItem(key: number, fn: (item: ItemState) => ItemState) {
+    setItems((cur) => cur.map((i) => (i.key === key ? fn(i) : i)))
+  }
+
+  function move(key: number, delta: number) {
+    setItems((cur) => {
+      const i = cur.findIndex((x) => x.key === key)
+      const j = i + delta
+      if (j < 0 || j >= cur.length) return cur
+      const next = [...cur]
+      ;[next[i], next[j]] = [next[j], next[i]]
+      return next
+    })
+  }
+
+  function itemMenu(item: ItemState, index: number) {
+    const ex = exercises?.get(item.exerciseId)
+    f7.actions
+      .create({
+        buttons: [
+          [
+            { text: escapeHtml(ex?.name ?? 'Cvik'), label: true },
+            ...(index > 0 ? [{ text: 'Posunúť vyššie', onClick: () => move(item.key, -1) }] : []),
+            ...(index < items.length - 1
+              ? [{ text: 'Posunúť nižšie', onClick: () => move(item.key, 1) }]
+              : []),
+            { text: 'Vymeniť cvik', onClick: () => openPicker({ mode: 'swap', key: item.key }) },
+            {
+              text: 'Odobrať',
+              color: 'red',
+              onClick: () => setItems((cur) => cur.filter((i) => i.key !== item.key)),
+            },
+          ],
+          [{ text: 'Zrušiť', strong: true }],
+        ],
+      })
+      .open()
+  }
+
+  async function save() {
+    const out: TemplateItem[] = []
+    for (const item of items) {
+      const sets = []
+      for (const [n, r] of item.rows.entries()) {
+        const weight = r.weight.trim() === '' ? null : parseWeight(r.weight)
+        const reps = r.reps.trim() === '' ? null : parseReps(r.reps)
+        if (r.weight.trim() !== '' && weight === null) {
+          setInvalid(`${item.key}-${n}-w`)
+          vibrate(30)
+          return
+        }
+        if (r.reps.trim() !== '' && reps === null) {
+          setInvalid(`${item.key}-${n}-r`)
+          vibrate(30)
+          return
+        }
+        sets.push({ weight, reps })
+      }
+      if (sets.length > 0) out.push({ exerciseId: item.exerciseId, sets })
+    }
+    vibrate(20)
+    await saveTemplate({
+      id: target.kind === 'edit' ? target.template.id : undefined,
+      name,
+      items: out,
+    })
+    f7.popup.close('.template-editor')
+  }
+
+  const pickerTitle =
+    pickerConfig.mode === 'swap'
+      ? 'Vymeniť cvik'
+      : pickerConfig.patternId
+        ? patternById(pickerConfig.patternId).name
+        : 'Pridať cviky'
+
+  return (
+    <Page className="template-editor-page">
+      <Navbar>
+        <NavLeft>
+          <Link popupClose>Zrušiť</Link>
+        </NavLeft>
+        <NavTitle>{target.kind === 'edit' ? 'Upraviť tréning' : 'Nový tréning'}</NavTitle>
+        <NavRight>
+          <Link onClick={() => void save()} className={canSave ? '' : 'disabled'}>
+            <strong>Uložiť</strong>
+          </Link>
+        </NavRight>
+      </Navbar>
+
+      <List strong inset className="template-name">
+        <li>
+          <input
+            className="template-name-input"
+            type="text"
+            placeholder="Názov tréningu (napr. Fitko A)"
+            value={name}
+            enterKeyHint="done"
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+        </li>
+      </List>
+
+      <div className="block-title">Pokrytie vzorov</div>
+      <PatternChecklist
+        done={covered}
+        onPick={(patternId) => openPicker({ mode: 'add', patternId })}
+      />
+
+      {items.map((item, index) => {
+        const ex = exercises?.get(item.exerciseId)
+        const last = lasts?.get(item.exerciseId)
+        return (
+          <List strong inset className="exercise-card" key={item.key}>
+            <li className="exercise-card-header">
+              <div className="exercise-card-title">
+                <div className="exercise-name">{ex?.name ?? 'Neznámy cvik'}</div>
+                <div className="exercise-last">{formatLastTime(last)}</div>
+              </div>
+              <a
+                className="link icon-only exercise-menu"
+                onClick={() => itemMenu(item, index)}
+                aria-label="Menu cviku"
+              >
+                <Icon f7="ellipsis_circle" />
+              </a>
+            </li>
+            {item.rows.map((row, n) => {
+              const lastSet = last?.sets[Math.min(n, (last?.sets.length ?? 1) - 1)]
+              return (
+                <li key={n} className="swipeout set-row is-plan">
+                  <div className="swipeout-content set-row-content set-row-plan">
+                    <span className="set-number">{n + 1}</span>
+                    <label
+                      className={`set-field${invalid === `${item.key}-${n}-w` ? ' is-invalid' : ''}`}
+                    >
+                      <input
+                        className="set-input"
+                        type="text"
+                        inputMode="decimal"
+                        enterKeyHint="done"
+                        autoComplete="off"
+                        aria-label="Váha v kg"
+                        placeholder={lastSet ? formatWeight(lastSet.weight) : '–'}
+                        value={row.weight}
+                        onChange={(e) =>
+                          updateItem(item.key, (it) => ({
+                            ...it,
+                            rows: it.rows.map((r, j) =>
+                              j === n ? { ...r, weight: e.target.value } : r,
+                            ),
+                          }))
+                        }
+                        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                      />
+                      <span className="set-unit">kg</span>
+                    </label>
+                    <span className="set-times">×</span>
+                    <label
+                      className={`set-field${invalid === `${item.key}-${n}-r` ? ' is-invalid' : ''}`}
+                    >
+                      <input
+                        className="set-input"
+                        type="text"
+                        inputMode="numeric"
+                        enterKeyHint="done"
+                        autoComplete="off"
+                        aria-label="Opakovania"
+                        placeholder="opak."
+                        value={row.reps}
+                        onChange={(e) =>
+                          updateItem(item.key, (it) => ({
+                            ...it,
+                            rows: it.rows.map((r, j) =>
+                              j === n ? { ...r, reps: e.target.value } : r,
+                            ),
+                          }))
+                        }
+                        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                      />
+                    </label>
+                  </div>
+                  <div className="swipeout-actions-right">
+                    <a
+                      className="swipeout-close color-red"
+                      onClick={() =>
+                        updateItem(item.key, (it) => ({
+                          ...it,
+                          rows: it.rows.filter((_, j) => j !== n),
+                        }))
+                      }
+                    >
+                      Zmazať
+                    </a>
+                  </div>
+                </li>
+              )
+            })}
+            <li className="exercise-card-actions">
+              <a
+                className="link add-set"
+                onClick={() =>
+                  updateItem(item.key, (it) => ({
+                    ...it,
+                    rows: [...it.rows, { ...(it.rows.at(-1) ?? { weight: '', reps: '' }) }],
+                  }))
+                }
+              >
+                <Icon f7="plus" /> Séria
+                <Haptic />
+              </a>
+            </li>
+          </List>
+        )
+      })}
+
+      <div className="block training-actions">
+        <Button large tonal round onClick={() => openPicker({ mode: 'add' })}>
+          <Icon f7="plus" /> Pridať cviky
+          <Haptic />
+        </Button>
+        {items.length > 0 && (
+          <p className="editor-hint">
+            Prázdna váha = použije sa váha z minulého tréningu. Série sa dajú zmazať potiahnutím
+            doľava.
+          </p>
+        )}
+      </div>
+
+      <ExercisePicker
+        opened={picker !== null}
+        title={pickerTitle}
+        patternId={pickerConfig.mode === 'add' ? pickerConfig.patternId : undefined}
+        usedIds={new Set(items.map((i) => i.exerciseId))}
+        multiple={pickerConfig.mode === 'add'}
+        onSelect={(picked) => void handlePicked(picked)}
+        onClose={() => setPicker(null)}
+      />
+    </Page>
+  )
+}

@@ -18,6 +18,8 @@ interface Props {
   drafts: DraftRow[]
   onDraftsChange: (rows: DraftRow[]) => void
   onMenu: () => void
+  /** Hide the "Minule" line (editing a past workout). */
+  hideLast?: boolean
 }
 
 interface Row {
@@ -33,7 +35,8 @@ const toText = (n: number | undefined, fmt: (n: number) => string = String) =>
   n === undefined ? '' : fmt(n)
 
 export default function ExerciseCard(props: Props) {
-  const { workoutId, index, entry, exercise, last, drafts, onDraftsChange, onMenu } = props
+  const { workoutId, index, entry, exercise, last, drafts, onDraftsChange, onMenu, hideLast } =
+    props
   const [invalid, setInvalid] = useState<string | null>(null)
 
   // Build rows: confirmed sets first, then drafts pre-filled from last time.
@@ -103,7 +106,7 @@ export default function ExerciseCard(props: Props) {
       <li className="exercise-card-header">
         <div className="exercise-card-title">
           <div className="exercise-name">{exercise?.name ?? 'Neznámy cvik'}</div>
-          <div className="exercise-last">{formatLastTime(last)}</div>
+          {!hideLast && <div className="exercise-last">{formatLastTime(last)}</div>}
         </div>
         <a className="link icon-only exercise-menu" onClick={onMenu} aria-label="Menu cviku">
           <Icon f7="ellipsis_circle" />

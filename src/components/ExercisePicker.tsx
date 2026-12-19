@@ -1,4 +1,4 @@
-import { f7, Icon, Link, List, PageContent, Sheet } from 'framework7-react'
+import { f7, Button, Icon, Link, List, PageContent, Sheet } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 
@@ -22,9 +22,11 @@ interface Props {
   title: string
   /** Only show this pattern (opened from the checklist). */
   patternId?: PatternId
-  /** Exercises already in today's workout (shown, but marked). */
+  /** Exercises already in the workout / template (shown, but marked). */
   usedIds: Set<string>
-  onSelect: (exercise: Exercise) => void
+  /** Multi-select: tap toggles, a button adds all selected (like Hevy). */
+  multiple?: boolean
+  onSelect: (exercises: Exercise[]) => void
   onClose: () => void
 }
 
@@ -36,8 +38,9 @@ const normalize = (s: string) =>
     .trim()
 
 export default function ExercisePicker(props: Props) {
-  const { opened, title, patternId, usedIds, onSelect, onClose } = props
+  const { opened, title, patternId, usedIds, multiple = false, onSelect, onClose } = props
   const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<Exercise[]>([])
   const exercises = useLiveQuery(() => db.exercises.toArray(), [])
   const lastUsed = useLiveQuery(() => lastUsedMap(), [])
 
@@ -64,18 +67,40 @@ export default function ExercisePicker(props: Props) {
 
   function select(exercise: Exercise) {
     vibrate()
-    onSelect(exercise)
+    if (multiple) {
+      setSelected((sel) =>
+        sel.some((e) => e.id === exercise.id)
+          ? sel.filter((e) => e.id !== exercise.id)
+          : [...sel, exercise],
+      )
+      return
+    }
+    onSelect([exercise])
     setQuery('')
+  }
+
+  function addSelected() {
+    vibrate()
+    onSelect(selected)
+    setSelected([])
+    setQuery('')
+  }
+
+  function created(exercise: Exercise) {
+    setQuery('')
+    if (multiple) setSelected((sel) => [...sel, exercise])
+    else onSelect([exercise])
   }
 
   async function create() {
     const name = query.trim()
+    vibrate()
     if (patternId) {
-      select(await createExercise(name, patternId))
+      created(await createExercise(name, patternId))
       return
     }
     choosePattern(`Vzor pre „${escapeHtml(name)}“`, async (p) =>
-      select(await createExercise(name, p)),
+      created(await createExercise(name, p)),
     )
   }
 
@@ -101,6 +126,7 @@ export default function ExercisePicker(props: Props) {
       opened={opened}
       onSheetClosed={() => {
         setQuery('')
+        setSelected([])
         onClose()
       }}
       swipeToClose
@@ -162,10 +188,25 @@ export default function ExercisePicker(props: Props) {
               {items.map((e) => (
                 <li key={e.id} className="swipeout">
                   <div className="swipeout-content">
-                    <a className="item-link item-content" onClick={() => select(e)}>
+                    <a
+                      className={`item-link item-content${multiple ? ' picker-multi' : ''}`}
+                      onClick={() => select(e)}
+                    >
+                      {multiple && (
+                        <div className="item-media">
+                          <Icon
+                            f7={
+                              selected.some((s) => s.id === e.id)
+                                ? 'checkmark_alt_circle_fill'
+                                : 'circle'
+                            }
+                            className={`picker-check${selected.some((s) => s.id === e.id) ? ' is-selected' : ''}`}
+                          />
+                        </div>
+                      )}
                       <div className="item-inner">
                         <div className="item-title">{e.name}</div>
-                        {usedIds.has(e.id) && <div className="item-after">v tréningu</div>}
+                        {usedIds.has(e.id) && <div className="item-after">pridaný</div>}
                       </div>
                       <Haptic />
                     </a>
@@ -202,6 +243,15 @@ export default function ExercisePicker(props: Props) {
           </div>
         )}
       </PageContent>
+
+      {multiple && selected.length > 0 && (
+        <div className="picker-footer">
+          <Button large fill round onClick={addSelected}>
+            {selected.length === 1 ? 'Pridať 1 cvik' : `Pridať cviky (${selected.length})`}
+            <Haptic />
+          </Button>
+        </div>
+      )}
     </Sheet>
   )
 }

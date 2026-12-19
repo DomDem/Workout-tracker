@@ -1,0 +1,35 @@
+const DAYS = ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So']
+const MONTHS = [
+  'Január',
+  'Február',
+  'Marec',
+  'Apríl',
+  'Máj',
+  'Jún',
+  'Júl',
+  'August',
+  'September',
+  'Október',
+  'November',
+  'December',
+]
+
+/** "So 6. 12." (+ year when not this year). */
+export function formatDayLabel(iso: string, now = new Date()): string {
+  const d = new Date(iso)
+  const base = `${DAYS[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}.`
+  return d.getFullYear() === now.getFullYear() ? base : `${base} ${d.getFullYear()}`
+}
+
+/** "December 2026" */
+export function formatMonth(iso: string): string {
+  const d = new Date(iso)
+  return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`
+}
+
+/** "1 h 05 min" / "45 min" */
+export function formatDuration(fromIso: string, toIso: string): string {
+  const min = Math.max(0, Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 60000))
+  const h = Math.floor(min / 60)
+  return h > 0 ? `${h} h ${String(min % 60).padStart(2, '0')} min` : `${min} min`
+}

@@ -1,4 +1,16 @@
-import { f7, Block, Button, Link, Navbar, NavRight, Page } from 'framework7-react'
+import {
+  f7,
+  Block,
+  BlockTitle,
+  Button,
+  Icon,
+  Link,
+  List,
+  Navbar,
+  NavLeft,
+  NavRight,
+  Page,
+} from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 
@@ -8,7 +20,14 @@ import Haptic from '../components/Haptic'
 import PatternChecklist from '../components/PatternChecklist'
 import { db } from '../db/db'
 import { patternById } from '../db/patterns'
-import type { Exercise, PatternId, Workout } from '../db/types'
+import {
+  deleteTemplate,
+  duplicateTemplate,
+  itemsFromWorkout,
+  startFromTemplate,
+  templatesByRecentUse,
+} from '../db/templates'
+import type { Exercise, PatternId, Template, Workout } from '../db/types'
 import {
   addEntry,
   cancelWorkout,
@@ -20,7 +39,8 @@ import {
   swapEntryExercise,
   type LastPerformance,
 } from '../db/workouts'
-import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
+import { clearDrafts, saveDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
+import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { escapeHtml, openExerciseMenu } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
 import { plural } from '../lib/plural'
@@ -31,41 +51,150 @@ export default function TrainingPage() {
   // Wrapped so "loading" (undefined) differs from "no active workout" (null).
   const active = useLiveQuery(async () => ({ workout: (await getActiveWorkout()) ?? null }), [])
   const workout = active?.workout
+  const activeTemplate = useLiveQuery(
+    async () => (workout?.templateId ? db.templates.get(workout.templateId) : undefined),
+    [workout?.templateId],
+  )
 
   return (
     <Page className="training-page">
-      <Navbar title="Tréning" large transparent>
+      <Navbar title={workout ? (activeTemplate?.name ?? 'Tréning') : 'Tréning'} large transparent>
+        {!workout && (
+          <NavLeft>
+            <Link href="/settings/" iconF7="gear_alt" iconOnly aria-label="Nastavenia" />
+          </NavLeft>
+        )}
         <NavRight>
           {workout ? (
-            <Link onClick={() => confirmFinish(workout)}>Dokončiť</Link>
+            <Link onClick={() => confirmFinish(workout)}>
+              <strong>Dokončiť</strong>
+            </Link>
           ) : (
-            <Link href="/settings/" iconF7="gear_alt" iconOnly aria-label="Nastavenia" />
+            <Link
+              iconF7="plus"
+              iconOnly
+              aria-label="Nový tréning"
+              onClick={() => openTemplateEditor({ kind: 'new' })}
+            />
           )}
         </NavRight>
       </Navbar>
 
-      {active && !workout && (
-        <Block>
-          <Button
-            large
-            fill
-            round
-            className="start-button"
-            onClick={() => {
-              vibrate()
-              void startWorkout()
-            }}
-          >
-            Začať tréning
-            <Haptic />
-          </Button>
-        </Block>
-      )}
-
+      {active && !workout && <Templates />}
       {workout && <ActiveWorkout workout={workout} />}
     </Page>
   )
 }
+
+// --- No workout running: saved workouts, one tap to start ------------------------------
+
+function Templates() {
+  const templates = useLiveQuery(() => templatesByRecentUse(), [])
+  const exercises = useLiveQuery(
+    async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
+    [],
+  )
+  if (!templates) return null
+
+  async function start(t: Template) {
+    vibrate(20)
+    const { workout, drafts } = await startFromTemplate(t)
+    saveDrafts(workout.id, drafts)
+  }
+
+  function menu(t: Template) {
+    f7.actions
+      .create({
+        buttons: [
+          [
+            { text: escapeHtml(t.name), label: true },
+            { text: 'Upraviť', onClick: () => openTemplateEditor({ kind: 'edit', template: t }) },
+            { text: 'Duplikovať', onClick: () => void duplicateTemplate(t.id) },
+            {
+              text: 'Zmazať',
+              color: 'red',
+              onClick: () =>
+                f7.dialog.confirm(
+                  `Uložený tréning „${escapeHtml(t.name)}“ sa zmaže. História zostane.`,
+                  'Zmazať tréning?',
+                  () => void deleteTemplate(t.id),
+                ),
+            },
+          ],
+          [{ text: 'Zrušiť', strong: true }],
+        ],
+      })
+      .open()
+  }
+
+  return (
+    <>
+      {templates.length === 0 ? (
+        <div className="empty-state">
+          <Icon f7="list_bullet_below_rectangle" />
+          <div className="empty-title">Zatiaľ žiadne uložené tréningy</div>
+          <div className="empty-text">
+            Poskladaj si tréning z cvikov, sérií a opakovaní. Potom ho spustíš jedným ťuknutím.
+          </div>
+          <Button large fill round onClick={() => openTemplateEditor({ kind: 'new' })}>
+            <Icon f7="plus" /> Vytvoriť tréning
+            <Haptic />
+          </Button>
+        </div>
+      ) : (
+        <>
+          <BlockTitle>Moje tréningy</BlockTitle>
+          {templates.map((t) => {
+            const names = t.items.map((i) => exercises?.get(i.exerciseId)?.name ?? '?')
+            const sets = t.items.reduce((n, i) => n + i.sets.length, 0)
+            return (
+              <List strong inset className="template-card" key={t.id}>
+                <li>
+                  <div className="template-card-head">
+                    <div className="template-card-name">{t.name}</div>
+                    <a
+                      className="link icon-only template-card-menu"
+                      onClick={() => menu(t)}
+                      aria-label="Menu tréningu"
+                    >
+                      <Icon f7="ellipsis" />
+                    </a>
+                  </div>
+                  <div className="template-card-exercises">{names.join(' · ') || 'Bez cvikov'}</div>
+                  <div className="template-card-meta">
+                    {plural(t.items.length, 'cvik', 'cviky', 'cvikov')} ·{' '}
+                    {plural(sets, 'séria', 'série', 'sérií')}
+                  </div>
+                  <Button fill round large className="template-start" onClick={() => void start(t)}>
+                    <Icon f7="play_fill" /> Spustiť
+                    <Haptic />
+                  </Button>
+                </li>
+              </List>
+            )
+          })}
+        </>
+      )}
+
+      <Block className="empty-workout">
+        <Button
+          tonal
+          round
+          large
+          onClick={() => {
+            vibrate()
+            void startWorkout()
+          }}
+        >
+          Prázdny tréning
+          <Haptic />
+        </Button>
+      </Block>
+    </>
+  )
+}
+
+// --- Workout running -------------------------------------------------------------------
 
 function ActiveWorkout({ workout }: { workout: Workout }) {
   const [drafts, updateDrafts] = useDrafts(workout.id)
@@ -100,27 +229,34 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
     setPicker(state)
   }
 
-  async function handleSelect(exercise: Exercise) {
+  async function initialRows(exercise: Exercise): Promise<DraftRow[]> {
+    const last = await lastPerformance(exercise.id)
+    return Array.from({ length: Math.max(1, last?.sets.length ?? 0) }, () => ({}))
+  }
+
+  async function handleSelect(picked: Exercise[]) {
     const config = picker
     setPicker(null)
-    if (!config) return
-    const last = await lastPerformance(exercise.id)
-    const initialRows: DraftRow[] = Array.from(
-      { length: Math.max(1, last?.sets.length ?? 0) },
-      () => ({}),
-    )
+    if (!config || picked.length === 0) return
     if (config.mode === 'add') {
-      updateDrafts((d) => {
-        d[workout.entries.length] = initialRows
-        return d
-      })
-      await addEntry(workout.id, exercise.id)
+      let index = workout.entries.length
+      for (const exercise of picked) {
+        const rows = await initialRows(exercise)
+        const at = index++
+        updateDrafts((d) => {
+          d[at] = rows
+          return d
+        })
+        await addEntry(workout.id, exercise.id)
+      }
     } else {
+      const exercise = picked[0]
       const entry = workout.entries[config.index]
       // Unconfirmed rows were pre-filled for the old exercise – re-fill for the new one.
       if (entry.sets.length === 0) {
+        const rows = await initialRows(exercise)
         updateDrafts((d) => {
-          d[config.index] = initialRows
+          d[config.index] = rows
           return d
         })
       }
@@ -141,7 +277,7 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
       ? 'Vymeniť cvik'
       : pickerConfig.patternId
         ? patternById(pickerConfig.patternId).name
-        : 'Pridať cvik'
+        : 'Pridať cviky'
 
   return (
     <>
@@ -177,7 +313,7 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
 
       <Block className="training-actions">
         <Button large tonal round onClick={() => openPicker({ mode: 'add' })}>
-          + Cvik
+          <Icon f7="plus" /> Pridať cviky
           <Haptic />
         </Button>
         <Button color="red" onClick={() => confirmCancel(workout)}>
@@ -190,6 +326,7 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
         title={pickerTitle}
         patternId={pickerConfig.mode === 'add' ? pickerConfig.patternId : undefined}
         usedIds={new Set(exerciseIds)}
+        multiple={pickerConfig.mode === 'add'}
         onSelect={(e) => void handleSelect(e)}
         onClose={() => setPicker(null)}
       />
@@ -233,10 +370,33 @@ function confirmFinish(workout: Workout) {
               vibrate(20)
               await finishWorkout(workout.id)
               clearDrafts(workout.id)
+              const done = await db.workouts.get(workout.id)
+              if (done && !done.templateId) offerSaveAsTemplate(done)
             },
           },
         ],
         [{ text: 'Pokračovať v tréningu' }],
+      ],
+    })
+    .open()
+}
+
+/** After an ad-hoc workout: "Uložiť ako tréning?" (SPEC). */
+function offerSaveAsTemplate(workout: Workout) {
+  f7.actions
+    .create({
+      buttons: [
+        [
+          {
+            text: 'Tréning je uložený v histórii. Uložiť ho aj ako tréning na neskôr?',
+            label: true,
+          },
+          {
+            text: 'Uložiť ako tréning',
+            onClick: () => openTemplateEditor({ kind: 'new', items: itemsFromWorkout(workout) }),
+          },
+        ],
+        [{ text: 'Nie', strong: true }],
       ],
     })
     .open()

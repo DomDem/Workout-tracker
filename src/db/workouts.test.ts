@@ -168,3 +168,47 @@ describe('exercises', () => {
     expect(sorted.map((e) => e.name)).toEqual(['B', 'A', 'C'])
   })
 })
+
+describe('templates', () => {
+  it('save, start from template with planned values, order by recent use', async () => {
+    const {
+      saveTemplate,
+      startFromTemplate,
+      templatesByRecentUse,
+      itemsFromWorkout,
+      duplicateTemplate,
+    } = await import('./templates')
+    const bench = await createExercise('Bench', 1, db)
+    const a = await saveTemplate(
+      {
+        name: ' Fitko A ',
+        items: [
+          {
+            exerciseId: bench.id,
+            sets: [
+              { weight: 60, reps: 8 },
+              { weight: null, reps: 8 },
+            ],
+          },
+        ],
+      },
+      db,
+    )
+    expect(a.name).toBe('Fitko A')
+    const b = await saveTemplate({ name: 'B', items: [] }, db)
+    await db.templates.update(b.id, { createdAt: '2020-01-01T00:00:00.000Z' })
+    const { workout, drafts } = await startFromTemplate(a, db)
+    expect(workout.templateId).toBe(a.id)
+    expect(workout.entries).toEqual([{ exerciseId: bench.id, sets: [] }])
+    expect(drafts).toEqual([[{ weight: '60', reps: '8' }, { reps: '8' }]])
+    expect((await templatesByRecentUse(db)).map((t) => t.id)).toEqual([a.id, b.id])
+    const copy = await duplicateTemplate(a.id, db)
+    expect(copy?.name).toBe('Fitko A (kópia)')
+    expect(
+      itemsFromWorkout({
+        ...workout,
+        entries: [{ exerciseId: bench.id, sets: [{ weight: 62.5, reps: 6 }] }],
+      }),
+    ).toEqual([{ exerciseId: bench.id, sets: [{ weight: 62.5, reps: 6 }] }])
+  })
+})
