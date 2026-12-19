@@ -281,10 +281,13 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
 
   return (
     <>
-      <PatternChecklist
-        done={donePatterns}
-        onPick={(patternId) => openPicker({ mode: 'add', patternId })}
-      />
+      {/* A saved workout already has its exercises – show the pattern grid only for an empty one. */}
+      {!workout.templateId && (
+        <PatternChecklist
+          done={donePatterns}
+          onPick={(patternId) => openPicker({ mode: 'add', patternId })}
+        />
+      )}
 
       {workout.entries.map((entry, index) => (
         <ExerciseCard
