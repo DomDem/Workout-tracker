@@ -1,0 +1,197 @@
+import { f7, Block, Button, Icon, Link, List, Navbar, NavRight, Page } from 'framework7-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+
+import ExerciseCard from '../components/ExerciseCard'
+import ExercisePicker from '../components/ExercisePicker'
+import { db } from '../db/db'
+import { itemsFromWorkout } from '../db/templates'
+import type { Workout } from '../db/types'
+import { addEntry, cancelWorkout, removeEntry, swapEntryExercise } from '../db/workouts'
+import { clearDrafts, useDrafts } from '../hooks/useDrafts'
+import { openTemplateEditor } from '../hooks/useTemplateEditor'
+import { formatDayLabel, formatDuration } from '../lib/dates'
+import { openExerciseMenu } from '../lib/dialogs'
+import { formatWeight } from '../lib/format'
+
+export default function WorkoutDetailPage({ id }: { id: string }) {
+  const data = useLiveQuery(async () => {
+    const workout = await db.workouts.get(id)
+    const template = workout?.templateId ? await db.templates.get(workout.templateId) : undefined
+    const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
+    return { workout, template, exercises }
+  }, [id])
+  const [editing, setEditing] = useState(false)
+  const workout = data?.workout
+
+  function menu(w: Workout) {
+    f7.actions
+      .create({
+        buttons: [
+          [
+            { text: 'Upraviť', onClick: () => setEditing(true) },
+            {
+              text: 'Uložiť ako tréning',
+              onClick: () =>
+                openTemplateEditor({
+                  kind: 'new',
+                  name: data?.template?.name,
+                  items: itemsFromWorkout(w),
+                }),
+            },
+            {
+              text: 'Zmazať tréning',
+              color: 'red',
+              onClick: () =>
+                f7.dialog.confirm(
+                  'Tréning sa natrvalo zmaže z histórie.',
+                  'Zmazať tréning?',
+                  async () => {
+                    await cancelWorkout(w.id)
+                    clearDrafts(w.id)
+                    f7.views.get('#view-history')?.router.back()
+                  },
+                ),
+            },
+          ],
+          [{ text: 'Zrušiť', strong: true }],
+        ],
+      })
+      .open()
+  }
+
+  return (
+    <Page className="workout-detail">
+      <Navbar title={workout ? formatDayLabel(workout.date) : ''} backLink="História">
+        {workout && (
+          <NavRight>
+            {editing ? (
+              <Link onClick={() => setEditing(false)}>
+                <strong>Hotovo</strong>
+              </Link>
+            ) : (
+              <Link iconF7="ellipsis" iconOnly aria-label="Menu" onClick={() => menu(workout)} />
+            )}
+          </NavRight>
+        )}
+      </Navbar>
+
+      {data && !workout && <Block>Tréning neexistuje.</Block>}
+
+      {workout && (
+        <>
+          <div className="detail-header">
+            <div className="detail-title">{data.template?.name ?? 'Tréning'}</div>
+            <div className="detail-meta">
+              {new Date(workout.date).toLocaleTimeString('sk-SK', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}{' '}
+              · {formatDuration(workout.date, workout.finishedAt ?? workout.date)}
+            </div>
+          </div>
+          {editing ? (
+            <EditWorkout workout={workout} />
+          ) : (
+            workout.entries.map((e, i) => (
+              <List strong inset className="detail-card" key={i}>
+                <li className="detail-card-head">
+                  <div className="exercise-name">
+                    {data.exercises.get(e.exerciseId)?.name ?? 'Neznámy cvik'}
+                  </div>
+                  {e.note && <div className="detail-note">{e.note}</div>}
+                </li>
+                {e.sets.map((s, n) => (
+                  <li key={n} className="detail-set">
+                    <span className="set-number">{n + 1}</span>
+                    <span className="detail-set-value">
+                      {s.weight === 0 ? 'VV' : `${formatWeight(s.weight)} kg`} × {s.reps}
+                    </span>
+                  </li>
+                ))}
+              </List>
+            ))
+          )}
+        </>
+      )}
+    </Page>
+  )
+}
+
+/** Editing a finished workout reuses the live workout cards (without "Minule"). */
+function EditWorkout({ workout }: { workout: Workout }) {
+  const [drafts, updateDrafts] = useDrafts(workout.id)
+  const [picker, setPicker] = useState<{ mode: 'add' } | { mode: 'swap'; index: number } | null>(
+    null,
+  )
+  const exercises = useLiveQuery(
+    async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
+    [],
+  )
+
+  return (
+    <>
+      {workout.entries.map((entry, index) => (
+        <ExerciseCard
+          key={`${index}-${entry.exerciseId}`}
+          workoutId={workout.id}
+          index={index}
+          entry={entry}
+          exercise={exercises?.get(entry.exerciseId)}
+          last={undefined}
+          hideLast
+          drafts={drafts[index] ?? []}
+          onDraftsChange={(rows) =>
+            updateDrafts((d) => {
+              d[index] = rows
+              return d
+            })
+          }
+          onMenu={() =>
+            openExerciseMenu(
+              exercises?.get(entry.exerciseId)?.name ?? 'Cvik',
+              () => setPicker({ mode: 'swap', index }),
+              () => {
+                updateDrafts((d) => {
+                  d.splice(index, 1)
+                  return d
+                })
+                void removeEntry(workout.id, index)
+              },
+            )
+          }
+        />
+      ))}
+      <Block className="training-actions">
+        <Button large tonal round onClick={() => setPicker({ mode: 'add' })}>
+          <Icon f7="plus" /> Pridať cviky
+        </Button>
+        <p className="editor-hint">Nepotvrdené série (bez ✓) sa neuložia.</p>
+      </Block>
+      <ExercisePicker
+        opened={picker !== null}
+        title={picker?.mode === 'swap' ? 'Vymeniť cvik' : 'Pridať cviky'}
+        usedIds={new Set(workout.entries.map((e) => e.exerciseId))}
+        multiple={picker?.mode !== 'swap'}
+        onSelect={async (picked) => {
+          const p = picker
+          setPicker(null)
+          if (!p) return
+          if (p.mode === 'swap') await swapEntryExercise(workout.id, p.index, picked[0].id)
+          else {
+            let at = workout.entries.length
+            for (const e of picked) {
+              const i = at++
+              updateDrafts((d) => {
+                d[i] = [{}]
+                return d
+              })
+              await addEntry(workout.id, e.id)
+            }
+          }
+        }}
+        onClose={() => setPicker(null)}
+      />
+    </>
+  )
+}

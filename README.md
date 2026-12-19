@@ -18,7 +18,7 @@ a všetky dáta zostávajú v telefóne.
 3. Spúšťaj appku z ikony na ploche (otvorí sa na celú obrazovku a funguje bez signálu).
 
 Nové verzie sa stiahnu automaticky pri ďalšom otvorení appky. Číslo verzie je dole v
-Nastaveniach (ozubené koliesko na obrazovke Tréning).
+Nastaveniach (⚙️ vľavo hore na obrazovke Tréning).
 
 > Dáta sú uložené iba v telefóne (IndexedDB). Zálohu spravíš cez **Nastavenia → Exportovať dáta**
 > (otvorí sa iOS ponuka Zdieľať – ulož do Súborov / iCloudu). Obnova cez **Importovať dáta**.
@@ -53,9 +53,11 @@ Postup práce (vetvy, PR, nasadenie) je v [docs/WORKFLOW.md](docs/WORKFLOW.md).
 ├── docs/             dokumentácia k postupu práce
 ├── public/           statické súbory (zdrojová ikona appky)
 ├── src/
-│   ├── db/           dátový model, IndexedDB (Dexie), export/import
-│   ├── lib/          pomocné funkcie
-│   ├── pages/        obrazovky
+│   ├── components/   karty cvikov, výber cviku, editor tréningu, haptika
+│   ├── db/           dátový model, IndexedDB (Dexie), tréningy, rekordy, export/import
+│   ├── hooks/        nepotvrdené série, stav editora
+│   ├── lib/          formátovanie, dátumy, dialógy
+│   ├── pages/        Tréning, Progres, História, Nastavenia
 │   ├── styles/       globálne CSS úpravy
 │   ├── App.tsx       tab bar a navigácia
 │   └── main.tsx      vstupný bod

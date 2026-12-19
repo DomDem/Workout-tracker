@@ -48,3 +48,8 @@ export function formatLastTime(last: { date: string; sets: WorkoutSet[] } | unde
   if (!last || last.sets.length === 0) return 'Prvýkrát'
   return `Minule: ${formatSets(last.sets)} · ${formatShortDate(last.date, now)}`
 }
+
+/** "60 kg × 8" or "VV × 12" */
+export function formatSetShort(weight: number, reps: number): string {
+  return `${weight === 0 ? 'VV' : `${formatWeight(weight)} kg`} × ${reps}`
+}
