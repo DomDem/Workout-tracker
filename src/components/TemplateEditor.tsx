@@ -237,11 +237,18 @@ function EditorBody({ target }: { target: EditorTarget }) {
         </li>
       </List>
 
-      <div className="block-title">Pokrytie vzorov</div>
-      <PatternChecklist
-        done={covered}
-        onPick={(patternId) => openPicker({ mode: 'add', patternId })}
-      />
+      {target.kind === 'new' && (
+        <>
+          <div className="block-title">Pohybové vzory</div>
+          <div className="block-footer pattern-hint">
+            Ťukni na vzor a vyber k nemu cvik. Zelené vzory tréning už pokrýva.
+          </div>
+          <PatternChecklist
+            done={covered}
+            onPick={(patternId) => openPicker({ mode: 'add', patternId })}
+          />
+        </>
+      )}
 
       {items.map((item, index) => {
         const ex = exercises?.get(item.exerciseId)

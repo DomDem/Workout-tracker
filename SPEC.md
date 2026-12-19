@@ -38,10 +38,10 @@ Každý cvik patrí do práve jedného vzoru. Vzory slúžia ako checklist poča
 
 | # | Vzor | Príklady cvikov |
 |---|------|-----------------|
-| 1 | Tlak horizontálny | bench, kliky, dipy |
-| 2 | Tlak vertikálny | OHP, pike push-up |
-| 3 | Ťah horizontálny | veslovanie, ring rows |
-| 4 | Ťah vertikálny | zhyby, lat pulldown |
+| 1 | Horizontálny tlak | bench, kliky, dipy |
+| 2 | Vertikálny tlak | OHP, pike push-up |
+| 3 | Horizontálny ťah | veslovanie, ring rows |
+| 4 | Vertikálny ťah | zhyby, lat pulldown |
 | 5 | Nohy – koleno | drep, výpady, bulharský drep |
 | 6 | Nohy – bedrá | mŕtvy ťah, RDL, hip thrust |
 | 7 | Ramená – upažovanie | upažovanie s jednoručkami / kladkou |
@@ -49,6 +49,10 @@ Každý cvik patrí do práve jedného vzoru. Vzory slúžia ako checklist poča
 | 9 | Triceps | francúzsky tlak, extenzie na kladke |
 
 Vzor je **odškrtnutý**, keď je v aktuálnom tréningu zapísaná aspoň 1 séria cviku z tohto vzoru.
+
+Každý vzor má v appke plný názov a jednoduchý minimalistický **pixel-art obrázok** pohybu.
+Mriežka vzorov sa zobrazuje iba pri **vytváraní nového tréningu** a v **prázdnom tréningu**;
+pri úprave uloženého tréningu a v tréningu spustenom z uloženého sa nezobrazuje (sú tam už iba vybrané cviky).
 
 ---
 
@@ -108,14 +112,14 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 
 **Editor tréningu** (modal zdola, Zrušiť / Uložiť):
 - Názov tréningu.
-- **Pokrytie vzorov** – mriežka 9 vzorov, zvýraznené sú tie, ktoré tréning pokrýva. Ťuk na vzor → výber cviku filtrovaný na vzor.
+- **Pohybové vzory** (iba pri novom tréningu) – mriežka 9 vzorov s obrázkami, zvýraznené sú tie, ktoré tréning pokrýva. Ťuk na vzor → výber cviku filtrovaný na vzor. Pri úprave už vytvoreného tréningu sa zobrazujú iba jeho cviky.
 - Karty cvikov: „Minule: …“, série `kg × opakovania`, **+ Séria** (skopíruje poslednú), swipe na sérii → Zmazať, menu ⋯: Posunúť vyššie / nižšie, Vymeniť cvik, Odobrať.
 - **+ Pridať cviky** → výber cviku s viacnásobným výberom.
 - Nový cvik dostane toľko sérií a opakovaní ako minule (alebo 3 prázdne). Prázdna váha = pri spustení sa použije váha z minula.
 
 **S rozpracovaným tréningom** (pokračuje sa aj po zatvorení appky):
 - Titulok = názov uloženého tréningu (alebo „Tréning“), vpravo **Dokončiť**.
-- **Checklist vzorov** hore (odškrtnutý vzor = aspoň 1 potvrdená séria). Ťuk na vzor → výber cviku.
+- **Checklist vzorov** hore iba pri prázdnom tréningu (odškrtnutý vzor = aspoň 1 potvrdená séria). Ťuk na vzor → výber cviku.
 - Karty cvikov v poradí:
   - názov, riadok **„Minule: 20 kg × 8, 8, 7 · 3. 12.“** (alebo „Prvýkrát“)
   - série `váha | opakovania | ✓`, predvyplnené: z uloženého tréningu, prázdne hodnoty z minula (séria N ← séria N, inak posledná; prvýkrát riadok nad)
@@ -178,6 +182,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Spodný tab bar s rozmazaným (blur) pozadím.
 - Bottom sheety pre výbery, swipe akcie na riadkoch, iOS-style potvrdzovacie dialógy (action sheet).
 - Rešpektovať safe areas (notch, home indicator).
+- Obsah sa **nikdy nescrolluje ani neposúva do strán** – okno drží na šírku displeja.
 - Numerická klávesnica pre váhu (`inputmode="decimal"`) a opakovania (`inputmode="numeric"`).
 - Veľké ťukacie plochy (min. 44 pt). Appka sa bude používať spotenými rukami medzi sériami.
 - Žiadne zbytočné animácie; prechody ako v iOS (push zprava, sheet zdola).
