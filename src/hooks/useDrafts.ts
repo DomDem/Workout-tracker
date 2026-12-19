@@ -48,3 +48,8 @@ export function useDrafts(workoutId: string | undefined) {
 
   return [state.drafts, update] as const
 }
+
+/** Writes initial draft rows for a workout that is about to be shown (e.g. started from a template). */
+export function saveDrafts(workoutId: string, drafts: Drafts): void {
+  localStorage.setItem(key(workoutId), JSON.stringify(drafts))
+}

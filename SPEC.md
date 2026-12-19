@@ -4,24 +4,26 @@ Osobná, maximálne jednoduchá appka na zapisovanie silových tréningov a sled
 
 ## Cieľ
 
-- Rýchlo zapísať tréning: cvik → séria (váha × opakovania) → ďalšia séria.
+- Poskladať si tréningy vopred (cviky, série, opakovania) a spustiť ich jedným ťuknutím.
+- Rýchlo zapísať tréning: séria (váha × opakovania) → ✓ → ďalšia séria.
 - Pri každom cviku vidieť, čo som dal minule, aby som vedel pridať.
+- Vidieť maximálne hodnoty pri každom cviku (progres).
 - Mať istotu, že na fullbody tréningu pokryjem všetky pohybové vzory, nech cvičím kdekoľvek (fitko, vonku hrazda + vesta, home gym).
 - Realisticky 3 tréningy týždenne, fullbody.
 
 ## Princípy
 
 1. **Barebones.** Každá funkcia musí slúžiť zapisovaniu alebo progresu. Inak v appke nebude.
-2. **Žiadne nastavovanie vopred.** Cviky aj uložené tréningy vznikajú počas cvičenia alebo z histórie.
+2. **Tréningy sa skladajú raz, spúšťajú sa jedným ťuknutím.** Uložené tréningy vznikajú na obrazovke Tréning (tlačidlo +), po tréningu alebo z histórie. Cviky sa vytvárajú priamo pri výbere cviku.
 3. **Zapísanie série = 2–3 ťuky.** Hodnoty sú predvyplnené z minula.
-4. **Vzhľad natívnej iOS appky** (pozri sekciu Dizajn).
+4. **Vzhľad natívnej iOS appky s Liquid Glass** – moderný, minimalistický, prehľadný, so zaužívanými konvenciami mobilných appiek (pozri sekciu Dizajn).
 5. **Appka nič nenavrhuje.** Iba zapisuje a ukazuje minulé hodnoty.
 
 ## Čo appka NEBUDE mať
 
-- Dashboard ani prehľad štatistík
-- Tréningové plány, programy, periodizáciu
-- Grafy
+- Dashboard, súhrnné štatistiky (objem, počet tréningov, série za týždeň…)
+- Tréningové programy na týždne dopredu, periodizáciu (uložené tréningy sú len šablóny)
+- Grafy (progres = maximálne hodnoty a história cviku)
 - Rozcvičkové série, RPE/RIR, tempo
 - Timer na pauzy
 - Návrhy (ďalšia váha, ktorý vzor robiť, deload…)
@@ -78,8 +80,11 @@ Set
 Template          // "uložený tréning"
   id
   name            // "Fitko A", "Hrazda + vesta"
-  items: { exerciseId, setCount }[]   // poradie cvikov + počet sérií
+  items: { exerciseId, sets: { weight?, reps? }[] }[]   // poradie cvikov + plánované série
+  createdAt
 ```
+
+- Plánovaná séria môže mať prázdnu váhu aj opakovania; pri spustení sa doplnia z minula.
 
 - Jednotky: kg, desatinné čísla povolené (napr. 2,5 / 1,25).
 - Všetko sa ukladá lokálne v zariadení (IndexedDB).
@@ -88,56 +93,65 @@ Template          // "uložený tréning"
 
 ## Obrazovky
 
-Navigácia: spodný tab bar s dvoma tabmi, **Tréning** a **História**.
+Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, **História**.
+(Workflow inšpirovaný appkou Hevy: rutiny → cviky → série → spustiť.)
 
 ### 1. Tréning (úvodná obrazovka)
 
 **Bez rozpracovaného tréningu:**
-- Jedno veľké tlačidlo **Začať tréning**.
-- Po ťuknutí sa otvorí bottom sheet:
-  - **Prázdny tréning**
-  - zoznam uložených tréningov (názov + počet cvikov)
-  - swipe na uloženom tréningu → Premenovať / Zmazať
+- Navbar: ⚙️ vľavo (Nastavenia), **+** vpravo (nový tréning).
+- **Moje tréningy:** karty uložených tréningov (naposledy použité navrchu):
+  názov, zoznam cvikov, počet cvikov a sérií, veľké tlačidlo **▶ Spustiť** (jedno ťuknutie).
+  Menu ⋯ na karte: Upraviť / Duplikovať / Zmazať.
+- Prázdny stav: „Zatiaľ žiadne uložené tréningy“ + **Vytvoriť tréning**.
+- **Prázdny tréning** – spustí tréning bez šablóny.
+
+**Editor tréningu** (modal zdola, Zrušiť / Uložiť):
+- Názov tréningu.
+- **Pokrytie vzorov** – mriežka 9 vzorov, zvýraznené sú tie, ktoré tréning pokrýva. Ťuk na vzor → výber cviku filtrovaný na vzor.
+- Karty cvikov: „Minule: …“, série `kg × opakovania`, **+ Séria** (skopíruje poslednú), swipe na sérii → Zmazať, menu ⋯: Posunúť vyššie / nižšie, Vymeniť cvik, Odobrať.
+- **+ Pridať cviky** → výber cviku s viacnásobným výberom.
+- Nový cvik dostane toľko sérií a opakovaní ako minule (alebo 3 prázdne). Prázdna váha = pri spustení sa použije váha z minula.
 
 **S rozpracovaným tréningom** (pokračuje sa aj po zatvorení appky):
-
-- **Checklist vzorov** hore: kompaktný riadok alebo mriežka 9 vzorov, odškrtnuté sú zvýraznené. Ťuknutie na vzor otvorí výber cviku filtrovaný na tento vzor.
-- **Zoznam cvikov** dnešného tréningu (karty v poradí):
-  - názov cviku
-  - riadok **„Minule: 20 kg × 8, 8, 7 · 3. 12.“** (alebo „Prvýkrát“)
-  - série ako riadky: `váha | opakovania | ✓`
-    - nové riadky sú predvyplnené hodnotami z minula (séria č. N ← séria č. N z minula; ak minule bolo menej sérií, použije sa posledná)
-    - ťuk na ✓ = séria potvrdená a zapísaná; predvyplnené, ale nepotvrdené série sa neukladajú
-    - ťuk na číslo = úprava cez numerickú klávesnicu
-    - swipe na sérii → Zmazať
-  - tlačidlo **+ Séria**
-  - malé políčko **Poznámka** (zbalené, kým sa nepoužije)
-  - menu cviku: Vymeniť cvik / Odobrať z tréningu
-- Tlačidlo **+ Cvik** → výber cviku.
-- Tlačidlo **Dokončiť** (hore vpravo) → potvrdenie → ponuka **Uložiť ako tréning?** (názov) / Nie.
-- Možnosť tréning **zrušiť** (s potvrdením).
-
-**Spustenie z uloženého tréningu:** otvorí sa s cvikmi v uloženom poradí a s uloženým počtom sérií (predvyplnené z minula, nepotvrdené). Úpravy počas tréningu (výmena/pridanie/odobratie cviku) **nemenia** uložený tréning.
+- Titulok = názov uloženého tréningu (alebo „Tréning“), vpravo **Dokončiť**.
+- **Checklist vzorov** hore (odškrtnutý vzor = aspoň 1 potvrdená séria). Ťuk na vzor → výber cviku.
+- Karty cvikov v poradí:
+  - názov, riadok **„Minule: 20 kg × 8, 8, 7 · 3. 12.“** (alebo „Prvýkrát“)
+  - série `váha | opakovania | ✓`, predvyplnené: z uloženého tréningu, prázdne hodnoty z minula (séria N ← séria N, inak posledná; prvýkrát riadok nad)
+  - ťuk na ✓ = séria potvrdená a zapísaná; nepotvrdené série sa neukladajú
+  - ťuk na číslo = numerická klávesnica, swipe na sérii → Zmazať
+  - **+ Séria**, **Poznámka** (zbalená), menu ⋯: Vymeniť cvik / Odobrať z tréningu
+- **+ Pridať cviky**, **Zrušiť tréning** (s potvrdením).
+- **Dokončiť** → potvrdenie. Po tréningu bez šablóny ponuka **Uložiť ako tréning** (otvorí editor s cvikmi a sériami z tréningu).
+- Úpravy počas tréningu **nemenia** uložený tréning.
 
 ### 2. Výber cviku (sheet)
 
-- Vyhľadávacie pole hore.
-- Cviky zoskupené podľa vzoru (alebo filtrované na jeden vzor, ak som prišiel z checklistu).
-- V rámci vzoru zoradené podľa **naposledy použité** navrchu.
-- Ak cvik neexistuje: **„Vytvoriť ‚<text>‘“** → vybrať vzor (ak nie je daný) → hotovo. Žiadne ďalšie polia.
-- Swipe / dlhé podržanie na cviku → Premenovať / Zmeniť vzor / Zmazať (zmazať sa dá iba cvik bez histórie).
+- Vyhľadávacie pole hore (bez ohľadu na diakritiku).
+- Cviky zoskupené podľa vzoru (alebo filtrované na jeden vzor), naposledy použité navrchu.
+- **Viacnásobný výber** pri pridávaní (ťuk = označiť, tlačidlo **Pridať cviky (n)**); pri výmene jeden cvik.
+- Ak cvik neexistuje: **„Vytvoriť ‚<text>‘“** → vybrať vzor (ak nie je daný) → hotovo.
+- Swipe na cviku → Premenovať / Vzor / Zmazať (zmazať sa dá iba cvik bez histórie).
 
-### 3. História
+### 3. Progres
+
+- Zoznam cvikov s aspoň jednou dokončenou sériou, zoskupený podľa vzoru, s vyhľadávaním.
+  Pri cviku jeho **najvyššia váha** („80 kg × 5“, pri vlastnej váhe „VV × 15“).
+- Ťuk → **detail cviku:** rekordy **Najvyššia váha** a **Najviac opakovaní** (s dátumom)
+  a **história cviku** (dátum + série z každého tréningu, najnovšie hore).
+- Počíta sa iba z dokončených tréningov. Žiadne grafy.
+
+### 4. História
 
 - Zoznam dokončených tréningov, najnovšie hore, zoskupené podľa mesiaca.
-- Riadok: dátum (napr. „Št 3. 12.“) + názov uloženého tréningu, ak bol použitý, inak skrátený zoznam cvikov.
-- Ťuk → **detail tréningu:** cviky, série, poznámky.
-- V detaile:
-  - **Upraviť**: zmena váh/opakovaní, pridanie/zmazanie série alebo cviku, poznámky
+- Riadok: názov uloženého tréningu (alebo „Tréning“), dátum („So 6. 12.“), počet sérií a trvanie, zoznam cvikov.
+- Ťuk → **detail tréningu:** cviky, série, poznámky. Menu ⋯:
+  - **Upraviť** (zmena váh/opakovaní, pridanie/zmazanie série alebo cviku, poznámky)
   - **Uložiť ako tréning**
   - **Zmazať tréning** (s potvrdením)
 
-### 4. Nastavenia (malá ikonka, nie tab)
+### 5. Nastavenia (⚙️ na obrazovke Tréning, nie tab)
 
 - **Exportovať dáta** → JSON súbor cez iOS share sheet (uložiť do Súborov/iCloudu, poslať si).
 - **Importovať dáta** → výber JSON súboru → potvrdenie, že nahradí aktuálne dáta.
@@ -158,6 +172,7 @@ Navigácia: spodný tab bar s dvoma tabmi, **Tréning** a **História**.
 ## Dizajn – natívny iOS vzhľad
 
 - Systémový font (`-apple-system`, SF Pro), iOS typografická škála.
+- **Liquid Glass** (iOS 26): plávajúci sklenený tab bar, sklenené tlačidlá v navbare, sklenené sheety a action sheety.
 - Large titles v navigation bare, ktoré sa pri scrollovaní zmenšia.
 - Inset grouped zoznamy (ako v appke Nastavenia), systémové farby iOS, podpora **light aj dark mode** podľa systému.
 - Spodný tab bar s rozmazaným (blur) pozadím.
@@ -166,6 +181,7 @@ Navigácia: spodný tab bar s dvoma tabmi, **Tréning** a **História**.
 - Numerická klávesnica pre váhu (`inputmode="decimal"`) a opakovania (`inputmode="numeric"`).
 - Veľké ťukacie plochy (min. 44 pt). Appka sa bude používať spotenými rukami medzi sériami.
 - Žiadne zbytočné animácie; prechody ako v iOS (push zprava, sheet zdola).
+- Haptická odozva pri dôležitých ťuknutiach (✓ série, pridanie, spustenie).
 
 ---
 
@@ -189,12 +205,12 @@ Navigácia: spodný tab bar s dvoma tabmi, **Tréning** a **História**.
 1. Založiť repo, tento súbor dať do koreňa ako `SPEC.md` a do `CLAUDE.md` napísať: *„Riaď sa SPEC.md. Nepridávaj funkcie, ktoré v ňom nie sú. Sekcia ‚Čo appka NEBUDE mať‘ je záväzná.“*
 2. **Krok 1:** dátový model + úložisko + export/import (základ, ktorý sa nesmie pokaziť).
 3. **Krok 2:** obrazovka Tréning + výber cviku + logika „Minule“. Hneď nasadiť a vyskúšať na jednom reálnom tréningu.
-4. **Krok 3:** História (zoznam, detail, úpravy).
-5. **Krok 4:** Uložené tréningy.
-6. **Krok 5:** Doladenie iOS vzhľadu, PWA (ikona, offline), testovanie v iPhone.
+4. **Krok 3 (0.4.0):** redesign podľa Hevy – uložené tréningy s editorom, 3 taby (Tréning, Progres, História), História (zoznam, detail, úpravy), Progres (maximá a história cviku).
+5. **Krok 4:** Doladenie iOS vzhľadu, PWA (ikona, offline), testovanie v iPhone.
 7. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
 
 - Appka začína **úplne prázdna**, bez predvytvorených cvikov (rozhodnuté 6. 12. 2026).
 - Rozpracovaný tréning sa **automaticky neukončuje**; pri ďalšom otvorení sa dá dokončiť alebo zrušiť (rozhodnuté 6. 12. 2026).
+- Tréningy sa skladajú vopred na obrazovke Tréning ako v appke Hevy; pribudol tab **Progres** s maximálnymi hodnotami pri cvikoch (rozhodnuté 19. 12. 2026).

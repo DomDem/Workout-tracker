@@ -4,6 +4,28 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-19
+
+### Pridané
+
+- **Uložené tréningy** na obrazovke Tréning: karty s názvom, cvikmi a tlačidlom **Spustiť**
+  (jedno ťuknutie), menu Upraviť / Duplikovať / Zmazať, prázdny stav.
+- **Editor tréningu** (+ v navbare): názov, pokrytie pohybových vzorov, cviky s plánovanými
+  sériami (kg × opakovania), poradie cvikov, výmena a odobratie cviku.
+- **Viacnásobný výber cvikov** pri pridávaní (Pridať cviky (n)).
+- Tab **Progres**: najvyššia váha pri každom cviku, detail s rekordmi (najvyššia váha,
+  najviac opakovaní) a históriou cviku.
+- Tab **História**: tréningy podľa mesiacov, detail tréningu, úpravy, Uložiť ako tréning,
+  zmazanie.
+- Po tréningu bez šablóny ponuka **Uložiť ako tréning**.
+
+### Zmenené
+
+- Spodný tab bar má 3 taby: Tréning, Progres, História. Nastavenia sú pod ⚙️ vľavo hore.
+- Dátový model: uložený tréning obsahuje plánované série (DB verzia 2, záloha verzia 2;
+  staršie zálohy sa pri importe skonvertujú).
+- SPEC.md prepísaný podľa nového workflow.
+
 ## [0.3.0] – 2026-12-06
 
 ### Pridané

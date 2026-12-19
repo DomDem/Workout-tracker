@@ -35,14 +35,23 @@ export interface Workout {
   entries: WorkoutEntry[]
 }
 
-export interface TemplateItem {
-  exerciseId: string
-  setCount: number
+/** Planned set in a saved workout. null = not set (filled from last time when started). */
+export interface TemplateSet {
+  weight: number | null
+  reps: number | null
 }
 
-/** "Uložený tréning". */
+export interface TemplateItem {
+  exerciseId: string
+  sets: TemplateSet[]
+}
+
+/** "Uložený tréning" (routine), built on the Tréning screen or saved from a workout. */
 export interface Template {
   id: string
   name: string
+  /** Exercises in order, each with its planned sets. */
   items: TemplateItem[]
+  /** ISO 8601. */
+  createdAt: string
 }
