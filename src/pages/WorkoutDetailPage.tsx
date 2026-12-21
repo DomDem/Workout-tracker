@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
+import ExerciseIcon from '../components/ExerciseIcon'
 import ExercisePicker from '../components/ExercisePicker'
 import { db } from '../db/db'
 import { itemsFromWorkout } from '../db/templates'
@@ -96,10 +97,13 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
             workout.entries.map((e, i) => (
               <List strong inset className="detail-card" key={i}>
                 <li className="detail-card-head">
-                  <div className="exercise-name">
-                    {data.exercises.get(e.exerciseId)?.name ?? 'Neznámy cvik'}
+                  <ExerciseIcon exercise={data.exercises.get(e.exerciseId)} size={36} />
+                  <div>
+                    <div className="exercise-name">
+                      {data.exercises.get(e.exerciseId)?.name ?? 'Neznámy cvik'}
+                    </div>
+                    {e.note && <div className="detail-note">{e.note}</div>}
                   </div>
-                  {e.note && <div className="detail-note">{e.note}</div>}
                 </li>
                 {e.sets.map((s, n) => (
                   <li key={n} className="detail-set">

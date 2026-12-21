@@ -1,6 +1,7 @@
 import { Block, BlockTitle, List, ListItem, Navbar, Page } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 
+import ExerciseIcon from '../components/ExerciseIcon'
 import { db } from '../db/db'
 import { patternById } from '../db/patterns'
 import { computeRecords } from '../db/records'
@@ -23,9 +24,12 @@ export default function ExerciseProgressPage({ id }: { id: string }) {
     <Page>
       <Navbar title={ex?.name ?? ''} backLink="Progres" />
       {ex && (
-        <div className="detail-header">
-          <div className="detail-title">{ex.name}</div>
-          <div className="detail-meta">{patternById(ex.patternId).name}</div>
+        <div className="detail-header detail-header-icon">
+          <ExerciseIcon exercise={ex} size={64} />
+          <div>
+            <div className="detail-title">{ex.name}</div>
+            <div className="detail-meta">{patternById(ex.patternId).name}</div>
+          </div>
         </div>
       )}
       {data && !r && <Block>Cvik ešte nemá dokončenú sériu.</Block>}
