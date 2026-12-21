@@ -99,6 +99,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
                 <li className="detail-card-head">
                   <ExerciseIcon exercise={data.exercises.get(e.exerciseId)} size={36} />
                   <div>
+                    {e.supersetId && <div className="superset-label">Superséria</div>}
                     <div className="exercise-name">
                       {data.exercises.get(e.exerciseId)?.name ?? 'Neznámy cvik'}
                     </div>

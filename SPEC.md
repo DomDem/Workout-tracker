@@ -58,18 +58,30 @@ pri úprave uloženého tréningu a v tréningu spustenom z uloženého sa nezob
 
 ## Predvolené cviky
 
-Appka pri prvom spustení pridá tieto cviky (každý s vlastným pixel-art obrázkom). Ak už cvik s rovnakým názvom existuje, preskočí ho; zmazaný predvolený cvik sa už nevráti.
+Appka pri prvom spustení pridá tieto cviky (každý s vlastným pixel-art obrázkom). Ak už cvik s rovnakým názvom existuje, preskočí ho; zmazaný predvolený cvik sa už nevráti. Cviky pridané vo verzii 0.5.0 s anglickým názvom sa premenujú na slovenský (iba ak ich používateľ nepremenoval).
 
 | Cvik | Vzor |
 |------|------|
-| Weighted dip | Horizontálny tlak |
-| Pike push-up | Vertikálny tlak |
-| Weighted pull-up | Vertikálny ťah |
-| Walking lunges, Split squat, Bulgarian split squat | Nohy – koleno |
-| Pelican curl (incline bench curl), Ring biceps curl, Pinned chin-up | Biceps |
-| Ring skull crusher, JM press (triceps push-up), Bench dip | Triceps |
+| Dipy, Deficitné kľuky | Horizontálny tlak |
+| Pike kľuky | Vertikálny tlak |
+| Príťahy na kruhoch, úzky úchop | Horizontálny ťah |
+| Zhyby | Vertikálny ťah |
+| Výpady v chôdzi, Výpady na mieste (split squat), Bulharské drepy, Sissy drepy | Nohy – koleno |
+| Bočné zdvihy na kruhoch → upright rows | Ramená – upažovanie |
+| Pelican curl, Bicepsový zdvih na kruhoch, Zhyby podhmatom – horná polovica | Biceps |
+| Skull crusher na kruhoch, JM press, Bench dip | Triceps |
+
+Cvik so záťažou a bez nej je **ten istý cvik** (záťaž sa zapisuje ako pridaná váha), aby sa progres sledoval spolu.
 
 **Obrázky cvikov:** jednoduchý 16×16 pixel art kreslený pre túto appku (žiadna voľne dostupná pixel-art databáza cvikov neexistuje). Vlastné cviky používajú obrázok svojho vzoru.
+
+## Predvolené tréningy
+
+Appka pridá dva uložené tréningy (ak tréning s takým názvom ešte neexistuje):
+
+**Tréning A:** Výpady v chôdzi 2 × 30–40 krokov (so záťažou, do zlyhania, pauza 3–4 min) · Dipy 2 × 6–8 (so záťažou, dorovnanie) · Zhyby 2 × 6–8 · Pike kľuky 2 × 6–10 · Príťahy na kruhoch, úzky úchop 2 × 10–12 (výdrž hore) · Bočné zdvihy na kruhoch → upright rows 2 × do zlyhania · **superséria** Pelican curl + Bicepsový zdvih na kruhoch 2× · **superséria** Skull crusher na kruhoch + JM press 2×.
+
+**Tréning B:** Bulharské drepy 2 × 8–12 na nohu · Sissy drepy 2 × 8–15 · Zhyby 2 × 6–8 (so záťažou) · Dipy 2 × 6–8 · Pike kľuky 2 × 6–10 · Deficitné kľuky 2 × 6–8 (so záťažou) · Bočné zdvihy na kruhoch → upright rows 2 × do zlyhania · **superséria** Bicepsový zdvih na kruhoch + Zhyby podhmatom – horná polovica 2× · **superséria** JM press (so záťažou) + Bench dip 2×.
 
 ---
 
@@ -102,11 +114,18 @@ Set
 Template          // "uložený tréning"
   id
   name            // "Fitko A", "Hrazda + vesta"
-  items: { exerciseId, sets: { weight?, reps? }[] }[]   // poradie cvikov + plánované série
+  items: {
+    exerciseId
+    sets: { weight?, reps?, repsMax? }[]   // plánované série; reps–repsMax = rozsah („6–8“)
+    note?                                  // technika („dorovnanie“, „do zlyhania“)
+    supersetId?                            // cviky s rovnakým id = superséria
+  }[]
   createdAt
 ```
 
 - Plánovaná séria môže mať prázdnu váhu aj opakovania; pri spustení sa doplnia z minula.
+- Rozsah opakovaní je cieľ: pri spustení sa opakovania predvyplnia z minula a rozsah sa ukáže ako nápoveda.
+- `WorkoutEntry.supersetId` – superséria sa prenesie do tréningu.
 
 - Jednotky: kg, desatinné čísla povolené (napr. 2,5 / 1,25).
 - Všetko sa ukladá lokálne v zariadení (IndexedDB).
@@ -131,7 +150,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 **Editor tréningu** (modal zdola, Zrušiť / Uložiť):
 - Názov tréningu.
 - **Pohybové vzory** (iba pri novom tréningu) – mriežka 9 vzorov s obrázkami, zvýraznené sú tie, ktoré tréning pokrýva. Ťuk na vzor → výber cviku filtrovaný na vzor. Pri úprave už vytvoreného tréningu sa zobrazujú iba jeho cviky.
-- Karty cvikov: „Minule: …“, série `kg × opakovania`, **+ Séria** (skopíruje poslednú), swipe na sérii → Zmazať, menu ⋯: Posunúť vyššie / nižšie, Vymeniť cvik, Odobrať.
+- Karty cvikov: „Minule: …“, série `kg × opakovania` (opakovania môžu byť rozsah „6–8“), **+ Séria** (skopíruje poslednú), pole **Technika**, swipe na sérii → Zmazať, menu ⋯: Posunúť vyššie / nižšie, **Superséria s ďalším cvikom / Zrušiť superséria**, Vymeniť cvik, Odobrať.
 - **+ Pridať cviky** → výber cviku s viacnásobným výberom.
 - Nový cvik dostane toľko sérií a opakovaní ako minule (alebo 3 prázdne). Prázdna váha = pri spustení sa použije váha z minula.
 
@@ -139,6 +158,9 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Navbar: názov uloženého tréningu (alebo „Tréning“) s uplynutým časom, vpravo **Dokončiť**.
 - **Progress bar**: „Cvik 2 / 5“, „7 / 15 sérií“ a segmentový pruh – jeden segment na cvik, vyplnený podľa potvrdených sérií (zelený = cvik hotový). Ťuk na segment = prejsť na cvik. Menu ⋯: Pridať cviky / Zrušiť tréning.
 - Pri tréningu bez šablóny malý ukazovateľ **Vzory n/9**.
+- Počas tréningu je **tab bar skrytý** (tréning má celú obrazovku, ako v Hevy); vráti sa po Dokončiť / Zrušiť.
+- **Superséria** = jedna stránka s oboma cvikmi (fialový štítok „Superséria A1 / A2“), jeden segment v progress bare.
+- Pri cviku z uloženého tréningu riadok **„Plán: 2 × 6–8 · dorovnanie“**.
 - Na obrazovke je **karta jedného cviku**, dole **‹** a **Ďalší cvik ›** (na poslednom cviku **Dokončiť tréning**). Tlačidlo sa zvýrazní, keď sú všetky série cviku potvrdené. Zobrazený cvik si appka pamätá.
 - Prázdny tréning bez cvikov začína **mriežkou vzorov** + **Pridať cviky**.
 - Karta cviku:
@@ -206,7 +228,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Obsah sa **nikdy nescrolluje ani neposúva do strán** – okno drží na šírku displeja.
 - Numerická klávesnica pre váhu (`inputmode="decimal"`) a opakovania (`inputmode="numeric"`).
 - Veľké ťukacie plochy (min. 44 pt). Appka sa bude používať spotenými rukami medzi sériami.
-- Žiadne zbytočné animácie; prechody ako v iOS (push zprava, sheet zdola).
+- Žiadne zbytočné animácie; prechody ako v iOS (push zprava, sheet zdola). Animácie sú **plynulé, bez preblikávania** (potvrdenie série zafarbí riadok a „pop“ ✓, prechod medzi cvikmi krátky posun v smere pohybu).
 - Haptická odozva pri dôležitých ťuknutiach (✓ série, pridanie, spustenie).
 - **Pixel-art štýl** obrázkov: ikona appky, obrázky vzorov a cvikov, segmentový progress bar. Text ostáva v systémovom písme kvôli čitateľnosti.
 - Úvodná obrazovka (splash) pri spustení z plochy, light aj dark.
@@ -235,7 +257,8 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 2. **Krok 1:** dátový model + úložisko + export/import (základ, ktorý sa nesmie pokaziť).
 3. **Krok 2:** obrazovka Tréning + výber cviku + logika „Minule“. Hneď nasadiť a vyskúšať na jednom reálnom tréningu.
 4. **Krok 3 (0.4.0):** redesign podľa Hevy – uložené tréningy s editorom, 3 taby (Tréning, Progres, História), História (zoznam, detail, úpravy), Progres (maximá a história cviku).
-5. **Krok 4 (0.5.0):** tréning po jednom cviku s progress barom, pixel-art obrázky cvikov a ikona appky, predvolené cviky, splash, lišta novej verzie. Testovanie v iPhone.
+5. **0.6.0:** Tréning A a B, supersérie, rozsahy opakovaní a technika, plynulé animácie.
+6. **Krok 4 (0.5.0):** tréning po jednom cviku s progress barom, pixel-art obrázky cvikov a ikona appky, predvolené cviky, splash, lišta novej verzie. Testovanie v iPhone.
 7. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body

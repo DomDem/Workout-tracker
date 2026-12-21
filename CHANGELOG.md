@@ -4,6 +4,25 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-21
+
+### Pridané
+
+- **Tréning A** a **Tréning B** ako uložené tréningy (podľa plánu).
+- **Supersérie**: v editore ⋯ → „Superséria s ďalším cvikom“; počas tréningu je superséria
+  jedna stránka s oboma cvikmi a jeden segment v progress bare.
+- **Rozsahy opakovaní** („6–8“) a **technika** („dorovnanie“, „do zlyhania“) pri cvikoch
+  uloženého tréningu; počas tréningu riadok „Plán: 2 × 6–8 · dorovnanie“.
+- Cviky: Deficitné kľuky, Príťahy na kruhoch (úzky úchop), Sissy drepy,
+  Bočné zdvihy na kruhoch → upright rows – s pixel-art obrázkami.
+
+### Zmenené
+
+- Predvolené cviky majú slovenské názvy (Dipy, Zhyby, Pike kľuky, Bulharské drepy…).
+- Počas tréningu je tab bar skrytý – tréning má celú obrazovku.
+- Plynulé animácie: potvrdenie série už nepreblikne, prechod medzi cvikmi sa posunie
+  v smere pohybu, progress bar sa plní plynulo.
+
 ## [0.5.0] – 2026-12-21
 
 ### Pridané
