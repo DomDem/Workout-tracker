@@ -180,6 +180,7 @@ function parseEntry(v: unknown, at: string): WorkoutEntry {
     sets: list(o.sets, `${at}.sets`, parseSet),
   }
   if (o.note != null && o.note !== '') entry.note = text(o.note, `${at}.note`)
+  if (o.supersetId != null) entry.supersetId = str(o.supersetId, `${at}.supersetId`)
   return entry
 }
 
@@ -209,7 +210,10 @@ function parseTemplateItem(v: unknown, at: string): TemplateItem {
   const o = obj(v, at)
   const sets = list(o.sets, `${at}.sets`, parseTemplateSet)
   if (sets.length === 0) throw invalid(`${at}.sets`)
-  return { exerciseId: str(o.exerciseId, `${at}.exerciseId`), sets }
+  const item: TemplateItem = { exerciseId: str(o.exerciseId, `${at}.exerciseId`), sets }
+  if (o.note != null && o.note !== '') item.note = text(o.note, `${at}.note`)
+  if (o.supersetId != null) item.supersetId = str(o.supersetId, `${at}.supersetId`)
+  return item
 }
 
 function parseTemplateSet(v: unknown, at: string): TemplateSet {
@@ -221,7 +225,18 @@ function parseTemplateSet(v: unknown, at: string): TemplateSet {
   }
   if (reps !== null && (!Number.isInteger(reps) || (reps as number) < 1))
     throw invalid(`${at}.reps`)
-  return { weight: weight as number | null, reps: reps as number | null }
+  const set: TemplateSet = { weight: weight as number | null, reps: reps as number | null }
+  if (o.repsMax != null) {
+    if (
+      !Number.isInteger(o.repsMax) ||
+      reps === null ||
+      (o.repsMax as number) <= (reps as number)
+    ) {
+      throw invalid(`${at}.repsMax`)
+    }
+    set.repsMax = o.repsMax as number
+  }
+  return set
 }
 
 /** Backup format v1: { exerciseId, setCount }. */

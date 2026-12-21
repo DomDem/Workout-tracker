@@ -79,3 +79,21 @@ describe('parsing', () => {
     ['', null],
   ])('parseReps(%j) = %j', (text, expected) => expect(parseReps(text)).toBe(expected))
 })
+
+describe('rep ranges', async () => {
+  const { parseRepsRange, formatRepsRange } = await import('./format')
+  it.each([
+    ['6–8', { reps: 6, repsMax: 8 }],
+    ['6-8', { reps: 6, repsMax: 8 }],
+    ['30 40', { reps: 30, repsMax: 40 }],
+    ['10', { reps: 10 }],
+    ['', { reps: null }],
+    ['8–6', null],
+    ['x', null],
+  ])('parseRepsRange(%j)', (t, e) => expect(parseRepsRange(t)).toEqual(e))
+  it('formats', () => {
+    expect(formatRepsRange({ reps: 6, repsMax: 8 })).toBe('6–8')
+    expect(formatRepsRange({ reps: 8 })).toBe('8')
+    expect(formatRepsRange({ reps: null })).toBe('')
+  })
+})

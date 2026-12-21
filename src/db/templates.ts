@@ -34,6 +34,7 @@ export function itemsFromWorkout(workout: Workout): TemplateItem[] {
     .map((e) => ({
       exerciseId: e.exerciseId,
       sets: e.sets.map((s) => ({ weight: s.weight, reps: s.reps })),
+      ...(e.supersetId ? { supersetId: e.supersetId } : {}),
     }))
 }
 
@@ -63,14 +64,19 @@ export async function templatesByRecentUse(database: WorkoutDatabase = db): Prom
 export function draftRowsFor(item: TemplateItem) {
   return item.sets.map((s) => ({
     ...(s.weight !== null ? { weight: String(s.weight).replace('.', ',') } : {}),
-    ...(s.reps !== null ? { reps: String(s.reps) } : {}),
+    // A rep range ("6–8") is a target, not a value: reps then come from last time.
+    ...(s.reps !== null && !s.repsMax ? { reps: String(s.reps) } : {}),
   }))
 }
 
 /** Starts a workout from a template. Returns the workout and its initial draft rows. */
 export async function startFromTemplate(template: Template, database: WorkoutDatabase = db) {
   const workout = await startWorkout(
-    template.items.map((i) => ({ exerciseId: i.exerciseId, sets: [] })),
+    template.items.map((i) => ({
+      exerciseId: i.exerciseId,
+      sets: [],
+      ...(i.supersetId ? { supersetId: i.supersetId } : {}),
+    })),
     template.id,
     database,
   )
