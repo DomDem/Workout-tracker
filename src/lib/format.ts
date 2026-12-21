@@ -53,3 +53,24 @@ export function formatLastTime(last: { date: string; sets: WorkoutSet[] } | unde
 export function formatSetShort(weight: number, reps: number): string {
   return `${weight === 0 ? 'VV' : `${formatWeight(weight)} kg`} × ${reps}`
 }
+
+/** "6–8" → { reps: 6, repsMax: 8 }, "8" → { reps: 8 }, "" → { reps: null }; invalid → null. */
+export function parseRepsRange(text: string): { reps: number | null; repsMax?: number } | null {
+  const t = text.trim()
+  if (t === '') return { reps: null }
+  const m = /^(\d+)\s*(?:[-–—/]|\s)\s*(\d+)$/.exec(t)
+  if (m) {
+    const a = Number(m[1])
+    const b = Number(m[2])
+    if (a < 1 || b <= a) return null
+    return { reps: a, repsMax: b }
+  }
+  const single = parseReps(t)
+  return single === null ? null : { reps: single }
+}
+
+/** { reps: 6, repsMax: 8 } → "6–8" */
+export function formatRepsRange(set: { reps: number | null; repsMax?: number }): string {
+  if (set.reps === null) return ''
+  return set.repsMax ? `${set.reps}–${set.repsMax}` : String(set.reps)
+}

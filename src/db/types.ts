@@ -22,6 +22,8 @@ export interface WorkoutSet {
 export interface WorkoutEntry {
   exerciseId: string
   note?: string
+  /** Entries sharing an id are one superset (done back to back). */
+  supersetId?: string
   sets: WorkoutSet[]
 }
 
@@ -40,12 +42,19 @@ export interface Workout {
 /** Planned set in a saved workout. null = not set (filled from last time when started). */
 export interface TemplateSet {
   weight: number | null
+  /** Target reps, or the bottom of a range (6 in "6–8"). */
   reps: number | null
+  /** Top of a rep range ("6–8"); absent = single target. */
+  repsMax?: number
 }
 
 export interface TemplateItem {
   exerciseId: string
   sets: TemplateSet[]
+  /** Technique / plan note shown during the workout ("dorovnanie", "do zlyhania"…). */
+  note?: string
+  /** Items sharing an id are one superset. */
+  supersetId?: string
 }
 
 /** "Uložený tréning" (routine), built on the Tréning screen or saved from a workout. */
