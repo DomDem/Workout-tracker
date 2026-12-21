@@ -1,6 +1,7 @@
 import { App as F7App, Link, Toolbar, ToolbarPane, View, Views } from 'framework7-react'
 
 import TemplateEditor from './components/TemplateEditor'
+import UpdateBanner from './components/UpdateBanner'
 import { closeTemplateEditor, useTemplateEditorTarget } from './hooks/useTemplateEditor'
 import ExerciseProgressPage from './pages/ExerciseProgressPage'
 import HistoryPage from './pages/HistoryPage'
@@ -50,6 +51,7 @@ export default function App() {
         <View id="view-history" tab url="/" routes={historyRoutes} />
       </Views>
       <TemplateEditor target={editorTarget} onClose={closeTemplateEditor} />
+      <UpdateBanner />
     </F7App>
   )
 }

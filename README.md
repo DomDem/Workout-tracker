@@ -53,6 +53,7 @@ Postup práce (vetvy, PR, nasadenie) je v [docs/WORKFLOW.md](docs/WORKFLOW.md).
 ├── docs/             dokumentácia k postupu práce
 ├── public/           statické súbory (zdrojová ikona appky)
 ├── src/
+│   ├── art/          pixel-art obrázky vzorov a cvikov
 │   ├── components/   karty cvikov, výber cviku, editor tréningu, haptika
 │   ├── db/           dátový model, IndexedDB (Dexie), tréningy, rekordy, export/import
 │   ├── hooks/        nepotvrdené série, stav editora
@@ -64,6 +65,11 @@ Postup práce (vetvy, PR, nasadenie) je v [docs/WORKFLOW.md](docs/WORKFLOW.md).
 ├── SPEC.md           špecifikácia (zdroj pravdy)
 └── CLAUDE.md         pravidlá pre Claude Code
 ```
+
+## Obrázky
+
+Ikona appky a obrázky pohybových vzorov a cvikov sú 16×16 pixel art kreslený pre túto
+appku (`src/art/`, licencia MIT ako zvyšok projektu).
 
 ## Licencia
 

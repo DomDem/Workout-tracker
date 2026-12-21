@@ -113,7 +113,7 @@ body {
   color: var(--f7-text-color);
 }
 
-.pattern-icon-gear {
+.pixel-art-gear {
   fill: var(--f7-theme-color);
 }
 
@@ -138,7 +138,7 @@ body {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--app-green) 55%, transparent);
 }
 
-.pattern-tile.is-done .pattern-icon-gear {
+.pattern-tile.is-done .pixel-art-gear {
   fill: var(--app-green);
 }
 
@@ -819,4 +819,229 @@ textarea {
     var(--f7-navbar-bg-color, var(--f7-bars-bg-color)) calc(45% + var(--f7-safe-area-top, 0px)),
     transparent 100%
   );
+}
+
+/* --- Exercise pixel art ------------------------------------------------------------------ */
+
+.exercise-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--app-fill);
+  padding: 4px;
+  color: var(--f7-text-color);
+}
+
+.exercise-icon .pixel-art-gear,
+.pixel-art .pixel-art-gear {
+  fill: var(--f7-theme-color);
+}
+
+.exercise-card-header {
+  align-items: center;
+}
+
+.exercise-card-header .exercise-icon {
+  align-self: flex-start;
+}
+
+.detail-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-header-icon {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.detail-header-icon .exercise-icon {
+  border-radius: 18px;
+}
+
+/* --- Focus mode: one exercise at a time, no page scrolling -------------------------------- */
+
+.training-page.is-active .page-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.focus {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 12px;
+}
+
+.focus-progress {
+  margin: 4px calc(16px + var(--f7-safe-area-left)) 12px;
+}
+
+.focus-progress-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--app-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-progress-text strong {
+  color: var(--f7-text-color);
+}
+
+.focus-progress-text span:nth-child(2) {
+  margin-left: auto;
+}
+
+.focus-menu {
+  width: 36px;
+  height: 36px;
+  margin-right: -6px;
+  color: var(--f7-theme-color);
+}
+
+.focus-menu i.icon {
+  font-size: 24px;
+}
+
+/* Blocky, pixel-style segmented progress bar: one segment per exercise. */
+.focus-segments {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.focus-segment {
+  flex: 1;
+  height: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--app-fill-strong);
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+}
+
+/* Bigger hit area than the visible bar. */
+.focus-segment::after {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
+}
+
+.focus-segment > span {
+  display: block;
+  height: 100%;
+  background: var(--f7-theme-color);
+  transition: width 250ms steps(4);
+}
+
+.focus-segment.is-done > span {
+  background: var(--app-green);
+}
+
+.focus-segment.is-current {
+  box-shadow: 0 0 0 2px var(--f7-text-color);
+}
+
+.focus-patterns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 10px;
+}
+
+.focus-patterns span {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--app-fill-strong);
+}
+
+.focus-patterns span.is-done {
+  background: var(--app-green);
+}
+
+.focus-patterns em {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--app-label-secondary);
+}
+
+.focus-card {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.focus-card .exercise-card {
+  margin-bottom: 0;
+}
+
+.focus-nav {
+  display: flex;
+  gap: 10px;
+  margin: 12px calc(16px + var(--f7-safe-area-left)) 0;
+}
+
+.focus-nav .button {
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.focus-prev {
+  flex: 0 0 64px;
+}
+
+.focus-next {
+  flex: 1;
+  gap: 4px;
+}
+
+.focus-nav .button i.icon {
+  font-size: 18px;
+}
+
+/* --- "New version" banner ------------------------------------------------------------- */
+
+.update-banner {
+  position: fixed;
+  z-index: 13500;
+  left: 12px;
+  right: 12px;
+  top: calc(var(--f7-safe-area-top) + 8px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 26px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.update-banner span {
+  flex: 1;
+}
+
+.update-banner .button {
+  height: 34px;
+  padding: 0 14px;
+}
+
+.update-dismiss {
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  color: var(--app-label-secondary);
 }

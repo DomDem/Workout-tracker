@@ -56,6 +56,23 @@ pri úprave uloženého tréningu a v tréningu spustenom z uloženého sa nezob
 
 ---
 
+## Predvolené cviky
+
+Appka pri prvom spustení pridá tieto cviky (každý s vlastným pixel-art obrázkom). Ak už cvik s rovnakým názvom existuje, preskočí ho; zmazaný predvolený cvik sa už nevráti.
+
+| Cvik | Vzor |
+|------|------|
+| Weighted dip | Horizontálny tlak |
+| Pike push-up | Vertikálny tlak |
+| Weighted pull-up | Vertikálny ťah |
+| Walking lunges, Split squat, Bulgarian split squat | Nohy – koleno |
+| Pelican curl (incline bench curl), Ring biceps curl, Pinned chin-up | Biceps |
+| Ring skull crusher, JM press (triceps push-up), Bench dip | Triceps |
+
+**Obrázky cvikov:** jednoduchý 16×16 pixel art kreslený pre túto appku (žiadna voľne dostupná pixel-art databáza cvikov neexistuje). Vlastné cviky používajú obrázok svojho vzoru.
+
+---
+
 ## Dátový model
 
 ```
@@ -63,6 +80,7 @@ Exercise
   id
   name            // "Zhyby", "Bench press"
   patternId       // 1–9
+  icon?           // kľúč pixel-art obrázka (inak obrázok vzoru)
   createdAt
 
 Workout
@@ -117,10 +135,13 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - **+ Pridať cviky** → výber cviku s viacnásobným výberom.
 - Nový cvik dostane toľko sérií a opakovaní ako minule (alebo 3 prázdne). Prázdna váha = pri spustení sa použije váha z minula.
 
-**S rozpracovaným tréningom** (pokračuje sa aj po zatvorení appky):
-- Titulok = názov uloženého tréningu (alebo „Tréning“), vpravo **Dokončiť**.
-- **Checklist vzorov** hore iba pri prázdnom tréningu (odškrtnutý vzor = aspoň 1 potvrdená séria). Ťuk na vzor → výber cviku.
-- Karty cvikov v poradí:
+**S rozpracovaným tréningom** (pokračuje sa aj po zatvorení appky) – **jeden cvik naraz, bez scrollovania** (ako Hevy):
+- Navbar: názov uloženého tréningu (alebo „Tréning“) s uplynutým časom, vpravo **Dokončiť**.
+- **Progress bar**: „Cvik 2 / 5“, „7 / 15 sérií“ a segmentový pruh – jeden segment na cvik, vyplnený podľa potvrdených sérií (zelený = cvik hotový). Ťuk na segment = prejsť na cvik. Menu ⋯: Pridať cviky / Zrušiť tréning.
+- Pri tréningu bez šablóny malý ukazovateľ **Vzory n/9**.
+- Na obrazovke je **karta jedného cviku**, dole **‹** a **Ďalší cvik ›** (na poslednom cviku **Dokončiť tréning**). Tlačidlo sa zvýrazní, keď sú všetky série cviku potvrdené. Zobrazený cvik si appka pamätá.
+- Prázdny tréning bez cvikov začína **mriežkou vzorov** + **Pridať cviky**.
+- Karta cviku:
   - názov, riadok **„Minule: 20 kg × 8, 8, 7 · 3. 12.“** (alebo „Prvýkrát“)
   - série `váha | opakovania | ✓`, predvyplnené: z uloženého tréningu, prázdne hodnoty z minula (séria N ← séria N, inak posledná; prvýkrát riadok nad)
   - ťuk na ✓ = séria potvrdená a zapísaná; nepotvrdené série sa neukladajú
@@ -187,6 +208,9 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Veľké ťukacie plochy (min. 44 pt). Appka sa bude používať spotenými rukami medzi sériami.
 - Žiadne zbytočné animácie; prechody ako v iOS (push zprava, sheet zdola).
 - Haptická odozva pri dôležitých ťuknutiach (✓ série, pridanie, spustenie).
+- **Pixel-art štýl** obrázkov: ikona appky, obrázky vzorov a cvikov, segmentový progress bar. Text ostáva v systémovom písme kvôli čitateľnosti.
+- Úvodná obrazovka (splash) pri spustení z plochy, light aj dark.
+- Keď je k dispozícii nová verzia, appka ukáže lištu **Je dostupná nová verzia → Aktualizovať**.
 
 ---
 
@@ -211,11 +235,11 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 2. **Krok 1:** dátový model + úložisko + export/import (základ, ktorý sa nesmie pokaziť).
 3. **Krok 2:** obrazovka Tréning + výber cviku + logika „Minule“. Hneď nasadiť a vyskúšať na jednom reálnom tréningu.
 4. **Krok 3 (0.4.0):** redesign podľa Hevy – uložené tréningy s editorom, 3 taby (Tréning, Progres, História), História (zoznam, detail, úpravy), Progres (maximá a história cviku).
-5. **Krok 4:** Doladenie iOS vzhľadu, PWA (ikona, offline), testovanie v iPhone.
+5. **Krok 4 (0.5.0):** tréning po jednom cviku s progress barom, pixel-art obrázky cvikov a ikona appky, predvolené cviky, splash, lišta novej verzie. Testovanie v iPhone.
 7. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
 
-- Appka začína **úplne prázdna**, bez predvytvorených cvikov (rozhodnuté 6. 12. 2026).
+- ~~Appka začína úplne prázdna~~ → appka obsahuje **predvolené cviky** (pozri vyššie) (zmenené 21. 12. 2026).
 - Rozpracovaný tréning sa **automaticky neukončuje**; pri ďalšom otvorení sa dá dokončiť alebo zrušiť (rozhodnuté 6. 12. 2026).
 - Tréningy sa skladajú vopred na obrazovke Tréning ako v appke Hevy; pribudol tab **Progres** s maximálnymi hodnotami pri cvikoch (rozhodnuté 19. 12. 2026).
