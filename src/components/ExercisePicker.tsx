@@ -15,6 +15,7 @@ import { PATTERNS, patternById } from '../db/patterns'
 import type { Exercise, PatternId } from '../db/types'
 import { escapeHtml } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
+import ExerciseIcon from './ExerciseIcon'
 import Haptic from './Haptic'
 
 interface Props {
@@ -204,6 +205,9 @@ export default function ExercisePicker(props: Props) {
                           />
                         </div>
                       )}
+                      <div className="item-media">
+                        <ExerciseIcon exercise={e} size={32} />
+                      </div>
                       <div className="item-inner">
                         <div className="item-title">{e.name}</div>
                         {usedIds.has(e.id) && <div className="item-after">pridaný</div>}

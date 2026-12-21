@@ -151,12 +151,14 @@ export function parseBackup(json: string): Backup {
 function parseExercise(v: unknown, at: string): Exercise {
   const o = obj(v, at)
   if (!isPatternId(o.patternId)) throw invalid(`${at}.patternId`)
-  return {
+  const exercise: Exercise = {
     id: str(o.id, `${at}.id`),
     name: str(o.name, `${at}.name`),
     patternId: o.patternId,
     createdAt: isoDate(o.createdAt, `${at}.createdAt`),
   }
+  if (o.icon != null) exercise.icon = str(o.icon, `${at}.icon`)
+  return exercise
 }
 
 function parseWorkout(v: unknown, at: string): Workout {
