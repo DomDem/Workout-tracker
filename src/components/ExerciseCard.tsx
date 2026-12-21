@@ -7,6 +7,7 @@ import type { DraftRow } from '../hooks/useDrafts'
 import { formatLastTime, formatWeight, parseReps, parseWeight } from '../lib/format'
 import { vibrate } from '../lib/haptics'
 import { prefillFor } from '../lib/prefill'
+import ExerciseIcon from './ExerciseIcon'
 import Haptic from './Haptic'
 
 interface Props {
@@ -104,6 +105,7 @@ export default function ExerciseCard(props: Props) {
   return (
     <List strong inset className="exercise-card">
       <li className="exercise-card-header">
+        <ExerciseIcon exercise={exercise} size={44} />
         <div className="exercise-card-title">
           <div className="exercise-name">{exercise?.name ?? 'Neznámy cvik'}</div>
           {!hideLast && <div className="exercise-last">{formatLastTime(last)}</div>}
@@ -185,7 +187,7 @@ function SetInput(props: {
         inputMode={kind === 'weight' ? 'decimal' : 'numeric'}
         enterKeyHint="done"
         autoComplete="off"
-        placeholder={kind === 'weight' ? 'kg' : 'opak.'}
+        placeholder={kind === 'weight' ? '–' : 'opak.'}
         aria-label={kind === 'weight' ? 'Váha v kg' : 'Opakovania'}
         value={shown}
         onFocus={(e) => {

@@ -22,6 +22,7 @@ import { lastPerformance, type LastPerformance } from '../db/workouts'
 import { escapeHtml } from '../lib/dialogs'
 import { formatLastTime, formatWeight, parseReps, parseWeight } from '../lib/format'
 import { vibrate } from '../lib/haptics'
+import ExerciseIcon from './ExerciseIcon'
 import ExercisePicker from './ExercisePicker'
 import Haptic from './Haptic'
 import PatternChecklist from './PatternChecklist'
@@ -256,6 +257,7 @@ function EditorBody({ target }: { target: EditorTarget }) {
         return (
           <List strong inset className="exercise-card" key={item.key}>
             <li className="exercise-card-header">
+              <ExerciseIcon exercise={ex} size={44} />
               <div className="exercise-card-title">
                 <div className="exercise-name">{ex?.name ?? 'Neznámy cvik'}</div>
                 <div className="exercise-last">{formatLastTime(last)}</div>

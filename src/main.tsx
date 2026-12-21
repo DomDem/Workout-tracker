@@ -22,11 +22,13 @@ import './styles/app.css'
 
 import App from './App'
 import { requestPersistentStorage } from './db/db'
+import { seedDefaultExercises } from './db/defaults'
 
 // oxlint-disable-next-line react/rules-of-hooks -- Framework7 plugin registration, not a React hook
 Framework7.use([Tabs, Dialog, Actions, Sheet, Popup, Swipeout, Framework7React])
 
 void requestPersistentStorage()
+void seedDefaultExercises()
 
 createRoot(document.getElementById('app')!).render(
   <StrictMode>

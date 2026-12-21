@@ -29,7 +29,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // The app shows its own "new version" banner (src/components/UpdateBanner.tsx).
+      registerType: 'prompt',
+      injectRegister: false,
       pwaAssets: { config: true, overrideManifestIcons: true },
       manifest: {
         name: 'Tréningový zápisník',
@@ -45,6 +47,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // Launch screens are only read by iOS when adding to the home screen.
+        globIgnores: ['**/apple-splash-*'],
       },
     }),
   ],

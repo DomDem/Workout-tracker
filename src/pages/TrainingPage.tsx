@@ -9,10 +9,11 @@ import {
   Navbar,
   NavLeft,
   NavRight,
+  NavTitle,
   Page,
 } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
 import ExercisePicker from '../components/ExercisePicker'
@@ -51,39 +52,61 @@ export default function TrainingPage() {
   // Wrapped so "loading" (undefined) differs from "no active workout" (null).
   const active = useLiveQuery(async () => ({ workout: (await getActiveWorkout()) ?? null }), [])
   const workout = active?.workout
+  const now = useNow()
   const activeTemplate = useLiveQuery(
     async () => (workout?.templateId ? db.templates.get(workout.templateId) : undefined),
     [workout?.templateId],
   )
 
   return (
-    <Page className="training-page">
-      <Navbar title={workout ? (activeTemplate?.name ?? 'Tréning') : 'Tréning'} large transparent>
-        {!workout && (
-          <NavLeft>
-            <Link href="/settings/" iconF7="gear_alt" iconOnly aria-label="Nastavenia" />
-          </NavLeft>
-        )}
-        <NavRight>
-          {workout ? (
+    <Page className={`training-page${workout ? ' is-active' : ''}`}>
+      {workout ? (
+        <Navbar key="active">
+          <NavTitle subtitle={`${formatElapsed(workout.date, now)}`}>
+            {activeTemplate?.name ?? 'Tréning'}
+          </NavTitle>
+          <NavRight>
             <Link onClick={() => confirmFinish(workout)}>
               <strong>Dokončiť</strong>
             </Link>
-          ) : (
+          </NavRight>
+        </Navbar>
+      ) : (
+        <Navbar key="idle" title="Tréning" large transparent>
+          <NavLeft>
+            <Link href="/settings/" iconF7="gear_alt" iconOnly aria-label="Nastavenia" />
+          </NavLeft>
+          <NavRight>
             <Link
               iconF7="plus"
               iconOnly
               aria-label="Nový tréning"
               onClick={() => openTemplateEditor({ kind: 'new' })}
             />
-          )}
-        </NavRight>
-      </Navbar>
+          </NavRight>
+        </Navbar>
+      )}
 
       {active && !workout && <Templates />}
       {workout && <ActiveWorkout workout={workout} />}
     </Page>
   )
+}
+
+/** Re-renders every 30 s (for the elapsed time in the navbar). */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  return now
+}
+
+function formatElapsed(fromIso: string, now: number): string {
+  const min = Math.max(0, Math.floor((now - Date.parse(fromIso)) / 60000))
+  const h = Math.floor(min / 60)
+  return h > 0 ? `${h} h ${String(min % 60).padStart(2, '0')} min` : `${min} min`
 }
 
 // --- No workout running: saved workouts, one tap to start ------------------------------
@@ -239,6 +262,8 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
     setPicker(null)
     if (!config || picked.length === 0) return
     if (config.mode === 'add') {
+      // Show the first newly added exercise.
+      setStoredIndex(workout.entries.length)
       let index = workout.entries.length
       for (const exercise of picked) {
         const rows = await initialRows(exercise)
@@ -265,6 +290,7 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
   }
 
   async function handleRemove(index: number) {
+    setStoredIndex(Math.max(0, Math.min(index, workout.entries.length - 2)))
     updateDrafts((d) => {
       d.splice(index, 1)
       return d
@@ -279,62 +305,214 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
         ? patternById(pickerConfig.patternId).name
         : 'Pridať cviky'
 
-  return (
-    <>
-      {/* A saved workout already has its exercises – show the pattern grid only for an empty one. */}
-      {!workout.templateId && (
+  // --- Focus mode: one exercise at a time ---
+  const count = workout.entries.length
+  const [storedIndex, setStoredIndex] = useFocusIndex(workout.id)
+  const current = Math.min(
+    Math.max(0, storedIndex ?? firstUnfinished(workout, drafts)),
+    Math.max(0, count - 1),
+  )
+  // Pin the initially shown exercise, so confirming its last set doesn't jump away.
+  useEffect(() => {
+    if (storedIndex === null && count > 0) setStoredIndex(current)
+  }, [storedIndex, count, current, setStoredIndex])
+  const entry = workout.entries[current]
+  const doneSets = workout.entries.reduce((n, e) => n + e.sets.length, 0)
+  const totalSets = workout.entries.reduce(
+    (n, e, i) => n + e.sets.length + (drafts[i]?.length ?? 0),
+    0,
+  )
+  const currentDone = entry ? entry.sets.length > 0 && (drafts[current]?.length ?? 0) === 0 : false
+
+  function go(index: number) {
+    vibrate()
+    setStoredIndex(Math.min(Math.max(0, index), count - 1))
+  }
+
+  function workoutMenu() {
+    f7.actions
+      .create({
+        buttons: [
+          [
+            { text: 'Pridať cviky', onClick: () => openPicker({ mode: 'add' }) },
+            { text: 'Zrušiť tréning', color: 'red', onClick: () => confirmCancel(workout) },
+          ],
+          [{ text: 'Späť', strong: true }],
+        ],
+      })
+      .open()
+  }
+
+  const picker_ = (
+    <ExercisePicker
+      opened={picker !== null}
+      title={pickerTitle}
+      patternId={pickerConfig.mode === 'add' ? pickerConfig.patternId : undefined}
+      usedIds={new Set(exerciseIds)}
+      multiple={pickerConfig.mode === 'add'}
+      onSelect={(e) => void handleSelect(e)}
+      onClose={() => setPicker(null)}
+    />
+  )
+
+  // Empty workout without exercises yet: the pattern grid is the starting point.
+  if (count === 0) {
+    return (
+      <>
+        <div className="block-title">Pohybové vzory</div>
+        <div className="block-footer pattern-hint">Ťukni na vzor a vyber k nemu cvik.</div>
         <PatternChecklist
           done={donePatterns}
           onPick={(patternId) => openPicker({ mode: 'add', patternId })}
         />
-      )}
+        <Block className="training-actions">
+          <Button large tonal round onClick={() => openPicker({ mode: 'add' })}>
+            <Icon f7="plus" /> Pridať cviky
+            <Haptic />
+          </Button>
+          <Button color="red" onClick={() => confirmCancel(workout)}>
+            Zrušiť tréning
+          </Button>
+        </Block>
+        {picker_}
+      </>
+    )
+  }
 
-      {workout.entries.map((entry, index) => (
+  return (
+    <div className="focus">
+      <div className="focus-progress">
+        <div className="focus-progress-text">
+          <span>
+            Cvik <strong>{current + 1}</strong> / {count}
+          </span>
+          <span>
+            <strong>{doneSets}</strong> / {totalSets} sérií
+          </span>
+          <a className="link icon-only focus-menu" onClick={workoutMenu} aria-label="Menu tréningu">
+            <Icon f7="ellipsis_circle" />
+          </a>
+        </div>
+        <div className="focus-segments" role="tablist">
+          {workout.entries.map((e, i) => {
+            const planned = e.sets.length + (drafts[i]?.length ?? 0)
+            const ratio = planned === 0 ? 0 : e.sets.length / planned
+            return (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === current}
+                aria-label={exercises?.get(e.exerciseId)?.name ?? `Cvik ${i + 1}`}
+                className={`focus-segment${i === current ? ' is-current' : ''}${ratio >= 1 ? ' is-done' : ''}`}
+                onClick={() => go(i)}
+              >
+                <span style={{ width: `${Math.round(ratio * 100)}%` }} />
+              </button>
+            )
+          })}
+        </div>
+        {!workout.templateId && (
+          <div className="focus-patterns" aria-label={`Pohybové vzory: ${donePatterns.size} z 9`}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => (
+              <span key={id} className={donePatterns.has(id as PatternId) ? 'is-done' : ''} />
+            ))}
+            <em>Vzory {donePatterns.size}/9</em>
+          </div>
+        )}
+      </div>
+
+      <div className="focus-card">
         <ExerciseCard
-          key={`${index}-${entry.exerciseId}`}
+          key={`${current}-${entry.exerciseId}`}
           workoutId={workout.id}
-          index={index}
+          index={current}
           entry={entry}
           exercise={exercises?.get(entry.exerciseId)}
           last={lasts?.get(entry.exerciseId)}
-          drafts={drafts[index] ?? []}
+          drafts={drafts[current] ?? []}
           onDraftsChange={(rows) =>
             updateDrafts((d) => {
-              d[index] = rows
+              d[current] = rows
               return d
             })
           }
           onMenu={() =>
             openExerciseMenu(
               exercises?.get(entry.exerciseId)?.name ?? 'Cvik',
-              () => openPicker({ mode: 'swap', index }),
-              () => void handleRemove(index),
+              () => openPicker({ mode: 'swap', index: current }),
+              () => void handleRemove(current),
             )
           }
         />
-      ))}
+      </div>
 
-      <Block className="training-actions">
-        <Button large tonal round onClick={() => openPicker({ mode: 'add' })}>
-          <Icon f7="plus" /> Pridať cviky
+      <div className="focus-nav">
+        <Button
+          large
+          round
+          tonal
+          className="focus-prev"
+          disabled={current === 0}
+          onClick={() => go(current - 1)}
+        >
+          <Icon f7="chevron_left" />
           <Haptic />
         </Button>
-        <Button color="red" onClick={() => confirmCancel(workout)}>
-          Zrušiť tréning
-        </Button>
-      </Block>
-
-      <ExercisePicker
-        opened={picker !== null}
-        title={pickerTitle}
-        patternId={pickerConfig.mode === 'add' ? pickerConfig.patternId : undefined}
-        usedIds={new Set(exerciseIds)}
-        multiple={pickerConfig.mode === 'add'}
-        onSelect={(e) => void handleSelect(e)}
-        onClose={() => setPicker(null)}
-      />
-    </>
+        {current < count - 1 ? (
+          <Button
+            large
+            round
+            fill={currentDone}
+            tonal={!currentDone}
+            className="focus-next"
+            onClick={() => go(current + 1)}
+          >
+            Ďalší cvik <Icon f7="chevron_right" />
+            <Haptic />
+          </Button>
+        ) : (
+          <Button
+            large
+            round
+            fill={currentDone}
+            tonal={!currentDone}
+            className="focus-next"
+            onClick={() => confirmFinish(workout)}
+          >
+            Dokončiť tréning
+            <Haptic />
+          </Button>
+        )}
+      </div>
+      {picker_}
+    </div>
   )
+}
+
+/** Index of the first exercise that still has unconfirmed rows (or 0). */
+function firstUnfinished(workout: Workout, drafts: DraftRow[][]): number {
+  const i = workout.entries.findIndex(
+    (e, idx) => (drafts[idx]?.length ?? 0) > 0 || e.sets.length === 0,
+  )
+  return i === -1 ? 0 : i
+}
+
+/** Which exercise is on screen, remembered per workout (survives closing the app). */
+function useFocusIndex(workoutId: string) {
+  const key = `workout-tracker:focus:${workoutId}`
+  const [value, setValue] = useState<number | null>(() => {
+    const raw = localStorage.getItem(key)
+    return raw === null ? null : Number(raw)
+  })
+  const set = useCallback(
+    (v: number) => {
+      localStorage.setItem(key, String(v))
+      setValue(v)
+    },
+    [key],
+  )
+  return [value, set] as const
 }
 
 function countDrafts(workoutId: string): number {
@@ -373,6 +551,7 @@ function confirmFinish(workout: Workout) {
               vibrate(20)
               await finishWorkout(workout.id)
               clearDrafts(workout.id)
+              localStorage.removeItem(`workout-tracker:focus:${workout.id}`)
               const done = await db.workouts.get(workout.id)
               if (done && !done.templateId) offerSaveAsTemplate(done)
             },
@@ -417,6 +596,7 @@ function confirmCancel(workout: Workout) {
             onClick: async () => {
               await cancelWorkout(workout.id)
               clearDrafts(workout.id)
+              localStorage.removeItem(`workout-tracker:focus:${workout.id}`)
             },
           },
         ],

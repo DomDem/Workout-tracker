@@ -4,6 +4,25 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-21
+
+### Pridané
+
+- **Tréning po jednom cviku** (ako Hevy): bez scrollovania, dole ‹ / Ďalší cvik ›,
+  hore progress bar s počtom sérií a segmentmi pre každý cvik (ťuk = prejsť na cvik).
+- **Predvolené cviky**: Weighted dip, Weighted pull-up, Pike push-up, Pelican curl,
+  Ring biceps curl, Pinned chin-up, Ring skull crusher, JM press, Bench dip, Walking lunges,
+  Split squat, Bulgarian split squat.
+- **Pixel-art obrázky cvikov** (karta cviku, výber cviku, editor, Progres, História).
+  Vlastné cviky majú obrázok svojho vzoru.
+- **Pixel-art ikona appky** a úvodné obrazovky pri spustení z plochy (light/dark).
+- Lišta **„Je dostupná nová verzia“** s tlačidlom Aktualizovať.
+
+### Zmenené
+
+- Zrušiť tréning a Pridať cviky sú počas tréningu v menu ⋯ pri progress bare.
+- Uplynutý čas tréningu v navbare.
+
 ## [0.4.1] – 2026-12-19
 
 ### Zmenené
