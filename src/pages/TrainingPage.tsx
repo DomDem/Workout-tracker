@@ -53,6 +53,12 @@ export default function TrainingPage() {
   const active = useLiveQuery(async () => ({ workout: (await getActiveWorkout()) ?? null }), [])
   const workout = active?.workout
   const now = useNow()
+  // Like Hevy: a running workout gets the whole screen (tab bar hidden).
+  const hasWorkout = Boolean(workout)
+  useEffect(() => {
+    document.documentElement.classList.toggle('workout-running', hasWorkout)
+    return () => document.documentElement.classList.remove('workout-running')
+  }, [hasWorkout])
   const activeTemplate = useLiveQuery(
     async () => (workout?.templateId ? db.templates.get(workout.templateId) : undefined),
     [workout?.templateId],
@@ -88,7 +94,7 @@ export default function TrainingPage() {
       )}
 
       {active && !workout && <Templates />}
-      {workout && <ActiveWorkout workout={workout} />}
+      {workout && <ActiveWorkout workout={workout} activeTemplate={activeTemplate} />}
     </Page>
   )
 }
@@ -219,7 +225,13 @@ function Templates() {
 
 // --- Workout running -------------------------------------------------------------------
 
-function ActiveWorkout({ workout }: { workout: Workout }) {
+function ActiveWorkout({
+  workout,
+  activeTemplate,
+}: {
+  workout: Workout
+  activeTemplate: Template | undefined
+}) {
   const [drafts, updateDrafts] = useDrafts(workout.id)
   const [picker, setPicker] = useState<PickerState>(null)
   // Keep the last picker config while the sheet animates closed.
@@ -262,8 +274,8 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
     setPicker(null)
     if (!config || picked.length === 0) return
     if (config.mode === 'add') {
-      // Show the first newly added exercise.
-      setStoredIndex(workout.entries.length)
+      // Show the first newly added exercise (new exercises are never in a superset).
+      setStoredIndex(pages.length)
       let index = workout.entries.length
       for (const exercise of picked) {
         const rows = await initialRows(exercise)
@@ -290,7 +302,8 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
   }
 
   async function handleRemove(index: number) {
-    setStoredIndex(Math.max(0, Math.min(index, workout.entries.length - 2)))
+    // Stay on the same page if it still exists, else the one before.
+    setStoredIndex(Math.max(0, Math.min(current, pages.length - 2)))
     updateDrafts((d) => {
       d.splice(index, 1)
       return d
@@ -305,28 +318,37 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
         ? patternById(pickerConfig.patternId).name
         : 'Pridať cviky'
 
-  // --- Focus mode: one exercise at a time ---
+  // --- Focus mode: one exercise (or one superset) at a time ---
   const count = workout.entries.length
+  const pages = toPages(workout.entries)
   const [storedIndex, setStoredIndex] = useFocusIndex(workout.id)
   const current = Math.min(
-    Math.max(0, storedIndex ?? firstUnfinished(workout, drafts)),
-    Math.max(0, count - 1),
+    Math.max(0, storedIndex ?? firstUnfinishedPage(workout, drafts, pages)),
+    Math.max(0, pages.length - 1),
   )
-  // Pin the initially shown exercise, so confirming its last set doesn't jump away.
+  // Pin the initially shown page, so confirming its last set doesn't jump away.
   useEffect(() => {
-    if (storedIndex === null && count > 0) setStoredIndex(current)
-  }, [storedIndex, count, current, setStoredIndex])
-  const entry = workout.entries[current]
+    if (storedIndex === null && pages.length > 0) setStoredIndex(current)
+  }, [storedIndex, pages.length, current, setStoredIndex])
+  // Remember the direction of the last move for the slide animation.
+  const [direction, setDirection] = useState<'next' | 'prev'>('next')
+  const page = pages[current] ?? []
   const doneSets = workout.entries.reduce((n, e) => n + e.sets.length, 0)
   const totalSets = workout.entries.reduce(
     (n, e, i) => n + e.sets.length + (drafts[i]?.length ?? 0),
     0,
   )
-  const currentDone = entry ? entry.sets.length > 0 && (drafts[current]?.length ?? 0) === 0 : false
+  const entryDone = (i: number) =>
+    workout.entries[i].sets.length > 0 && (drafts[i]?.length ?? 0) === 0
+  const currentDone = page.length > 0 && page.every(entryDone)
+  const supersetLetters = supersetLetterMap(pages)
+  const planFor = (exerciseId: string) =>
+    activeTemplate?.items.find((i) => i.exerciseId === exerciseId)
 
   function go(index: number) {
     vibrate()
-    setStoredIndex(Math.min(Math.max(0, index), count - 1))
+    setDirection(index < current ? 'prev' : 'next')
+    setStoredIndex(Math.min(Math.max(0, index), pages.length - 1))
   }
 
   function workoutMenu() {
@@ -384,7 +406,8 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
       <div className="focus-progress">
         <div className="focus-progress-text">
           <span>
-            Cvik <strong>{current + 1}</strong> / {count}
+            {page.length > 1 ? 'Superséria' : 'Cvik'} <strong>{current + 1}</strong> /{' '}
+            {pages.length}
           </span>
           <span>
             <strong>{doneSets}</strong> / {totalSets} sérií
@@ -394,18 +417,24 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
           </a>
         </div>
         <div className="focus-segments" role="tablist">
-          {workout.entries.map((e, i) => {
-            const planned = e.sets.length + (drafts[i]?.length ?? 0)
-            const ratio = planned === 0 ? 0 : e.sets.length / planned
+          {pages.map((idxs, p) => {
+            const planned = idxs.reduce(
+              (n, i) => n + workout.entries[i].sets.length + (drafts[i]?.length ?? 0),
+              0,
+            )
+            const done = idxs.reduce((n, i) => n + workout.entries[i].sets.length, 0)
+            const ratio = planned === 0 ? 0 : done / planned
+            const names = idxs.map((i) => exercises?.get(workout.entries[i].exerciseId)?.name)
             return (
               <button
-                key={i}
+                key={p}
                 type="button"
                 role="tab"
-                aria-selected={i === current}
-                aria-label={exercises?.get(e.exerciseId)?.name ?? `Cvik ${i + 1}`}
-                className={`focus-segment${i === current ? ' is-current' : ''}${ratio >= 1 ? ' is-done' : ''}`}
-                onClick={() => go(i)}
+                aria-selected={p === current}
+                aria-label={names.join(' + ') || `Cvik ${p + 1}`}
+                className={`focus-segment${p === current ? ' is-current' : ''}${ratio >= 1 ? ' is-done' : ''}${idxs.length > 1 ? ' is-superset' : ''}`}
+                style={{ flexGrow: idxs.length }}
+                onClick={() => go(p)}
               >
                 <span style={{ width: `${Math.round(ratio * 100)}%` }} />
               </button>
@@ -422,29 +451,41 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
         )}
       </div>
 
-      <div className="focus-card">
-        <ExerciseCard
-          key={`${current}-${entry.exerciseId}`}
-          workoutId={workout.id}
-          index={current}
-          entry={entry}
-          exercise={exercises?.get(entry.exerciseId)}
-          last={lasts?.get(entry.exerciseId)}
-          drafts={drafts[current] ?? []}
-          onDraftsChange={(rows) =>
-            updateDrafts((d) => {
-              d[current] = rows
-              return d
-            })
-          }
-          onMenu={() =>
-            openExerciseMenu(
-              exercises?.get(entry.exerciseId)?.name ?? 'Cvik',
-              () => openPicker({ mode: 'swap', index: current }),
-              () => void handleRemove(current),
-            )
-          }
-        />
+      <div
+        className={`focus-card is-${direction}${page.length > 1 ? ' is-compact' : ''}`}
+        key={`page-${current}`}
+      >
+        {page.map((i) => {
+          const entry = workout.entries[i]
+          return (
+            <ExerciseCard
+              key={`${i}-${entry.exerciseId}`}
+              workoutId={workout.id}
+              index={i}
+              entry={entry}
+              exercise={exercises?.get(entry.exerciseId)}
+              last={lasts?.get(entry.exerciseId)}
+              plan={planFor(entry.exerciseId)}
+              supersetLabel={
+                supersetLetters.get(i) ? `Superséria ${supersetLetters.get(i)}` : undefined
+              }
+              drafts={drafts[i] ?? []}
+              onDraftsChange={(rows) =>
+                updateDrafts((d) => {
+                  d[i] = rows
+                  return d
+                })
+              }
+              onMenu={() =>
+                openExerciseMenu(
+                  exercises?.get(entry.exerciseId)?.name ?? 'Cvik',
+                  () => openPicker({ mode: 'swap', index: i }),
+                  () => void handleRemove(i),
+                )
+              }
+            />
+          )
+        })}
       </div>
 
       <div className="focus-nav">
@@ -459,7 +500,7 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
           <Icon f7="chevron_left" />
           <Haptic />
         </Button>
-        {current < count - 1 ? (
+        {current < pages.length - 1 ? (
           <Button
             large
             round
@@ -468,7 +509,8 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
             className="focus-next"
             onClick={() => go(current + 1)}
           >
-            Ďalší cvik <Icon f7="chevron_right" />
+            {pages[current + 1].length > 1 ? 'Ďalej: superséria' : 'Ďalší cvik'}{' '}
+            <Icon f7="chevron_right" />
             <Haptic />
           </Button>
         ) : (
@@ -490,12 +532,36 @@ function ActiveWorkout({ workout }: { workout: Workout }) {
   )
 }
 
-/** Index of the first exercise that still has unconfirmed rows (or 0). */
-function firstUnfinished(workout: Workout, drafts: DraftRow[][]): number {
-  const i = workout.entries.findIndex(
-    (e, idx) => (drafts[idx]?.length ?? 0) > 0 || e.sets.length === 0,
+/** Groups entry indexes into pages: consecutive entries with the same supersetId share a page. */
+function toPages(entries: Workout['entries']): number[][] {
+  const pages: number[][] = []
+  entries.forEach((e, i) => {
+    const prev = pages.at(-1)
+    const prevEntry = prev ? entries[prev[prev.length - 1]] : undefined
+    if (prev && e.supersetId && prevEntry?.supersetId === e.supersetId) prev.push(i)
+    else pages.push([i])
+  })
+  return pages
+}
+
+/** entry index → "A1", "A2", "B1"… for entries in supersets. */
+function supersetLetterMap(pages: number[][]): Map<number, string> {
+  const map = new Map<number, string>()
+  let letter = 0
+  for (const page of pages) {
+    if (page.length < 2) continue
+    const l = String.fromCharCode(65 + letter++)
+    page.forEach((i, k) => map.set(i, `${l}${k + 1}`))
+  }
+  return map
+}
+
+/** First page that still has an exercise with unconfirmed rows (or no sets). */
+function firstUnfinishedPage(workout: Workout, drafts: DraftRow[][], pages: number[][]): number {
+  const p = pages.findIndex((idxs) =>
+    idxs.some((i) => (drafts[i]?.length ?? 0) > 0 || workout.entries[i].sets.length === 0),
   )
-  return i === -1 ? 0 : i
+  return p === -1 ? 0 : p
 }
 
 /** Which exercise is on screen, remembered per workout (survives closing the app). */

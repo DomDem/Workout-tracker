@@ -1,11 +1,18 @@
 import { Icon, List } from 'framework7-react'
 import { useState } from 'react'
 
-import type { Exercise, WorkoutEntry, WorkoutSet } from '../db/types'
+import type { Exercise, TemplateItem, WorkoutEntry, WorkoutSet } from '../db/types'
 import { addSet, removeSet, setEntryNote, updateSet, type LastPerformance } from '../db/workouts'
 import type { DraftRow } from '../hooks/useDrafts'
-import { formatLastTime, formatWeight, parseReps, parseWeight } from '../lib/format'
+import {
+  formatLastTime,
+  formatRepsRange,
+  formatWeight,
+  parseReps,
+  parseWeight,
+} from '../lib/format'
 import { vibrate } from '../lib/haptics'
+import { plural } from '../lib/plural'
 import { prefillFor } from '../lib/prefill'
 import ExerciseIcon from './ExerciseIcon'
 import Haptic from './Haptic'
@@ -21,6 +28,10 @@ interface Props {
   onMenu: () => void
   /** Hide the "Minule" line (editing a past workout). */
   hideLast?: boolean
+  /** The saved workout's plan for this exercise (rep ranges, technique note). */
+  plan?: TemplateItem
+  /** "Superséria A1" etc. */
+  supersetLabel?: string
 }
 
 interface Row {
@@ -38,11 +49,20 @@ const toText = (n: number | undefined, fmt: (n: number) => string = String) =>
 export default function ExerciseCard(props: Props) {
   const { workoutId, index, entry, exercise, last, drafts, onDraftsChange, onMenu, hideLast } =
     props
+  const { plan, supersetLabel } = props
   const [invalid, setInvalid] = useState<string | null>(null)
 
+  // Optimistic sets: shown immediately on ✓ / undo, until the database write comes back.
+  // Without this the row would briefly disappear (draft removed, set not yet stored).
+  const [optimistic, setOptimistic] = useState<WorkoutSet[] | null>(null)
+  const stored = JSON.stringify(entry.sets)
+  // Render-time adjustment: drop the overlay once the stored sets caught up.
+  if (optimistic && JSON.stringify(optimistic) === stored) setOptimistic(null)
+  const sets = optimistic ?? entry.sets
+
   // Build rows: confirmed sets first, then drafts pre-filled from last time.
-  const resolved: Array<Partial<WorkoutSet>> = [...entry.sets]
-  const rows: Row[] = entry.sets.map((s, i) => ({
+  const resolved: Array<Partial<WorkoutSet>> = [...sets]
+  const rows: Row[] = sets.map((s, i) => ({
     key: `c${i}`,
     confirmed: true,
     i,
@@ -56,6 +76,10 @@ export default function ExerciseCard(props: Props) {
     resolved.push({ weight: parseWeight(weight) ?? undefined, reps: parseReps(reps) ?? undefined })
     rows.push({ key: `d${i}`, confirmed: false, i, weight, reps })
   })
+  const repsHint = (n: number) => {
+    const p = plan?.sets[Math.min(n, (plan?.sets.length ?? 1) - 1)]
+    return p ? formatRepsRange(p) : ''
+  }
 
   function setDraft(i: number, patch: DraftRow) {
     onDraftsChange(drafts.map((d, j) => (j === i ? { ...d, ...patch } : d)))
@@ -71,23 +95,27 @@ export default function ExerciseCard(props: Props) {
     }
     setInvalid(null)
     vibrate()
+    setOptimistic([...sets, { weight, reps }])
     onDraftsChange(drafts.filter((_, j) => j !== row.i))
     await addSet(workoutId, index, { weight, reps })
   }
 
   async function unconfirm(row: Row) {
     vibrate()
+    setOptimistic(sets.filter((_, j) => j !== row.i))
     onDraftsChange([{ weight: row.weight, reps: row.reps }, ...drafts])
     await removeSet(workoutId, index, row.i)
   }
 
   async function remove(row: Row) {
-    if (row.confirmed) await removeSet(workoutId, index, row.i)
-    else onDraftsChange(drafts.filter((_, j) => j !== row.i))
+    if (row.confirmed) {
+      setOptimistic(sets.filter((_, j) => j !== row.i))
+      await removeSet(workoutId, index, row.i)
+    } else onDraftsChange(drafts.filter((_, j) => j !== row.i))
   }
 
   async function saveConfirmed(row: Row, field: 'weight' | 'reps', text: string) {
-    const set = entry.sets[row.i]
+    const set = sets[row.i]
     const next = { ...set }
     if (field === 'weight') {
       const w = parseWeight(text)
@@ -98,6 +126,7 @@ export default function ExerciseCard(props: Props) {
       if (r === null) return false
       next.reps = r
     }
+    setOptimistic(sets.map((s, j) => (j === row.i ? next : s)))
     await updateSet(workoutId, index, row.i, next)
     return true
   }
@@ -107,8 +136,18 @@ export default function ExerciseCard(props: Props) {
       <li className="exercise-card-header">
         <ExerciseIcon exercise={exercise} size={44} />
         <div className="exercise-card-title">
+          {supersetLabel && <div className="superset-label">{supersetLabel}</div>}
           <div className="exercise-name">{exercise?.name ?? 'Neznámy cvik'}</div>
           {!hideLast && <div className="exercise-last">{formatLastTime(last)}</div>}
+          {plan && <div className="exercise-plan">{formatPlan(plan)}</div>}
+          {/* Compact (superset) layout: one line with last time + plan. */}
+          {(!hideLast || plan) && (
+            <div className="exercise-info-compact">
+              {[!hideLast ? formatLastTime(last) : '', plan ? formatPlan(plan) : '']
+                .filter(Boolean)
+                .join(' · ')}
+            </div>
+          )}
         </div>
         <a className="link icon-only exercise-menu" onClick={onMenu} aria-label="Menu cviku">
           <Icon f7="ellipsis_circle" />
@@ -116,7 +155,7 @@ export default function ExerciseCard(props: Props) {
       </li>
 
       {rows.map((row, n) => (
-        <li key={row.key} className={`swipeout set-row${row.confirmed ? ' is-confirmed' : ''}`}>
+        <li key={`row-${n}`} className={`swipeout set-row${row.confirmed ? ' is-confirmed' : ''}`}>
           <div className="swipeout-content set-row-content">
             <span className="set-number">{n + 1}</span>
             <SetInput
@@ -131,6 +170,7 @@ export default function ExerciseCard(props: Props) {
             <SetInput
               kind="reps"
               value={row.reps}
+              placeholder={repsHint(n)}
               invalid={invalid === `${row.key}-r`}
               onChange={(v) => !row.confirmed && setDraft(row.i, { reps: v })}
               onCommit={(v) => (row.confirmed ? saveConfirmed(row, 'reps', v) : true)}
@@ -168,13 +208,14 @@ export default function ExerciseCard(props: Props) {
 function SetInput(props: {
   kind: 'weight' | 'reps'
   value: string
+  placeholder?: string
   invalid: boolean
   confirmed: boolean
   onChange: (value: string) => void
   /** Returns false when the value was rejected (input reverts). */
   onCommit: (value: string) => boolean | Promise<boolean>
 }) {
-  const { kind, value, invalid, confirmed, onChange, onCommit } = props
+  const { kind, value, invalid, confirmed, onChange, onCommit, placeholder } = props
   // Confirmed rows edit a local copy and save on blur.
   const [editing, setEditing] = useState<string | null>(null)
   const shown = confirmed && editing !== null ? editing : value
@@ -187,7 +228,7 @@ function SetInput(props: {
         inputMode={kind === 'weight' ? 'decimal' : 'numeric'}
         enterKeyHint="done"
         autoComplete="off"
-        placeholder={kind === 'weight' ? '–' : 'opak.'}
+        placeholder={placeholder || (kind === 'weight' ? '–' : 'opak.')}
         aria-label={kind === 'weight' ? 'Váha v kg' : 'Opakovania'}
         value={shown}
         onFocus={(e) => {
@@ -240,4 +281,13 @@ function NoteField({ note, onSave }: { note?: string; onSave: (note: string) => 
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
     />
   )
+}
+
+/** "Plán: 2 × 6–8 · dorovnanie" */
+function formatPlan(plan: TemplateItem): string {
+  const reps = formatRepsRange(plan.sets[0] ?? { reps: null })
+  const n = plan.sets.length
+  const parts = [reps ? `${n} × ${reps}` : plural(n, 'séria', 'série', 'sérií')]
+  if (plan.note) parts.push(plan.note)
+  return `Plán: ${parts.join(' · ')}`
 }

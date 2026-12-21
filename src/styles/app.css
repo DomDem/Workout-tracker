@@ -941,7 +941,9 @@ textarea {
   display: block;
   height: 100%;
   background: var(--f7-theme-color);
-  transition: width 250ms steps(4);
+  transition:
+    width 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 250ms;
 }
 
 .focus-segment.is-done > span {
@@ -1044,4 +1046,242 @@ textarea {
   height: 32px;
   justify-content: center;
   color: var(--app-label-secondary);
+}
+
+/* --- Plans & supersets ------------------------------------------------------------------ */
+
+.exercise-plan {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--f7-theme-color);
+}
+
+.superset-label {
+  display: inline-block;
+  margin-bottom: 2px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #af52de 18%, transparent);
+  color: #af52de;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.exercise-card.in-superset > ul {
+  box-shadow: inset 4px 0 0 #af52de;
+}
+
+.exercise-card.superset-joined {
+  margin-bottom: 6px;
+}
+
+.focus-segment.is-superset > span {
+  background: #af52de;
+}
+
+.focus-segment.is-superset.is-done > span {
+  background: var(--app-green);
+}
+
+.focus-card .exercise-card + .exercise-card {
+  margin-top: 10px;
+}
+
+/* --- Motion: smooth, short, iOS-like ----------------------------------------------------- */
+
+/* Switching exercise in the workout: slide in from the direction of travel. */
+.focus-card.is-next {
+  animation: focus-in-next 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.focus-card.is-prev {
+  animation: focus-in-prev 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes focus-in-next {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes focus-in-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Confirming a set: the row tints and the check pops – no re-mount, no flash. */
+.set-row-content {
+  transition: background-color 220ms ease;
+}
+
+.set-row.is-confirmed .set-row-content {
+  background: color-mix(in srgb, var(--app-green) 8%, var(--f7-list-strong-bg-color));
+}
+
+.set-input {
+  transition: color 200ms ease;
+}
+
+.set-row.is-confirmed .set-check i.icon {
+  animation: check-pop 280ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.pattern-tile,
+.focus-nav .button,
+.template-start {
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease,
+    transform 120ms ease;
+}
+
+.focus-nav .button:active,
+.template-start:active {
+  transform: scale(0.97);
+}
+
+/* Lists don't flash their tap highlight on every touch. */
+.ios .exercise-card .set-row,
+.ios .exercise-card li {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-card.is-next,
+  .focus-card.is-prev,
+  .set-row.is-confirmed .set-check i.icon {
+    animation: none;
+  }
+}
+
+/* Superset page: two exercises must fit on one screen. */
+.focus-card.is-compact .exercise-card-header {
+  padding-top: 8px;
+  padding-bottom: 4px;
+}
+
+.focus-card.is-compact .exercise-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.focus-card.is-compact .exercise-name {
+  font-size: 17px;
+}
+
+.focus-card.is-compact .set-field,
+.focus-card.is-compact .set-check {
+  height: 40px;
+}
+
+.focus-card.is-compact .set-input {
+  font-size: 20px;
+}
+
+.focus-card.is-compact .set-check i.icon {
+  font-size: 30px;
+}
+
+.focus-card.is-compact .set-row-content {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.focus-card.is-compact .exercise-card-actions {
+  padding-top: 0;
+  padding-bottom: 4px;
+}
+
+.focus-card.is-compact .exercise-card-actions .link {
+  height: 34px;
+}
+
+.focus-card.is-compact .exercise-card + .exercise-card {
+  margin-top: 8px;
+}
+
+.exercise-info-compact {
+  display: none;
+}
+
+.focus-card.is-compact .exercise-last,
+.focus-card.is-compact .exercise-plan {
+  display: none;
+}
+
+.focus-card.is-compact .exercise-info-compact {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--app-label-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.focus-card.is-compact .superset-label {
+  margin-bottom: 1px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+.focus-card.is-compact .exercise-card ul {
+  padding: 2px 0;
+}
+
+.focus-card.is-compact .exercise-menu {
+  margin-top: 0;
+}
+
+/* Tighter chrome around the workout so a superset fits. */
+.focus-progress {
+  margin-bottom: 8px;
+}
+
+.focus-nav {
+  margin-top: 8px;
+}
+
+.focus-nav .button {
+  height: 50px;
+}
+
+/* --- Running workout: full screen, tab bar hidden --------------------------------------- */
+
+.workout-running .views > .toolbar {
+  transform: translate3d(0, calc(100% + var(--f7-safe-area-bottom) + 24px), 0);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.views > .toolbar {
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.workout-running .training-page .page-content {
+  padding-bottom: calc(var(--f7-safe-area-bottom) + 8px);
 }

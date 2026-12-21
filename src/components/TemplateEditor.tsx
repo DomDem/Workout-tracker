@@ -20,7 +20,13 @@ import { saveTemplate } from '../db/templates'
 import type { Exercise, PatternId, Template, TemplateItem } from '../db/types'
 import { lastPerformance, type LastPerformance } from '../db/workouts'
 import { escapeHtml } from '../lib/dialogs'
-import { formatLastTime, formatWeight, parseReps, parseWeight } from '../lib/format'
+import {
+  formatLastTime,
+  formatRepsRange,
+  formatWeight,
+  parseRepsRange,
+  parseWeight,
+} from '../lib/format'
 import { vibrate } from '../lib/haptics'
 import ExerciseIcon from './ExerciseIcon'
 import ExercisePicker from './ExercisePicker'
@@ -40,6 +46,8 @@ interface ItemState {
   key: number
   exerciseId: string
   rows: RowText[]
+  note: string
+  supersetId?: string
 }
 
 let nextKey = 1
@@ -50,8 +58,10 @@ function toState(items: TemplateItem[] = []): ItemState[] {
     exerciseId: i.exerciseId,
     rows: i.sets.map((s) => ({
       weight: s.weight === null ? '' : formatWeight(s.weight),
-      reps: s.reps === null ? '' : String(s.reps),
+      reps: formatRepsRange(s),
     })),
+    note: i.note ?? '',
+    supersetId: i.supersetId,
   }))
 }
 
@@ -124,7 +134,7 @@ function EditorBody({ target }: { target: EditorTarget }) {
     const withRows = await Promise.all(
       picked.map(async (e) => {
         const last = lasts?.get(e.id) ?? (await lastPerformance(e.id))
-        return { key: nextKey++, exerciseId: e.id, rows: rowsFor(last) }
+        return { key: nextKey++, exerciseId: e.id, rows: rowsFor(last), note: '' }
       }),
     )
     if (config.mode === 'add') setItems((cur) => [...cur, ...withRows])
@@ -160,6 +170,11 @@ function EditorBody({ target }: { target: EditorTarget }) {
             ...(index < items.length - 1
               ? [{ text: 'Posunúť nižšie', onClick: () => move(item.key, 1) }]
               : []),
+            ...(item.supersetId
+              ? [{ text: 'Zrušiť superséria', onClick: () => leaveSuperset(item.key) }]
+              : index < items.length - 1
+                ? [{ text: 'Superséria s ďalším cvikom', onClick: () => joinNext(index) }]
+                : []),
             { text: 'Vymeniť cvik', onClick: () => openPicker({ mode: 'swap', key: item.key }) },
             {
               text: 'Odobrať',
@@ -173,26 +188,57 @@ function EditorBody({ target }: { target: EditorTarget }) {
       .open()
   }
 
+  /** Puts this item and the next one into one superset. */
+  function joinNext(index: number) {
+    setItems((cur) => {
+      const next = [...cur]
+      const id = next[index + 1].supersetId ?? next[index].supersetId ?? newSupersetId()
+      next[index] = { ...next[index], supersetId: id }
+      next[index + 1] = { ...next[index + 1], supersetId: id }
+      return next
+    })
+  }
+
+  function leaveSuperset(key: number) {
+    setItems((cur) => {
+      const next = cur.map((i) => (i.key === key ? { ...i, supersetId: undefined } : i))
+      // A superset needs at least two exercises.
+      for (const id of new Set(next.map((i) => i.supersetId).filter(Boolean))) {
+        if (next.filter((i) => i.supersetId === id).length < 2) {
+          for (const [n, i] of next.entries())
+            if (i.supersetId === id) next[n] = { ...i, supersetId: undefined }
+        }
+      }
+      return next
+    })
+  }
+
   async function save() {
     const out: TemplateItem[] = []
     for (const item of items) {
       const sets = []
       for (const [n, r] of item.rows.entries()) {
         const weight = r.weight.trim() === '' ? null : parseWeight(r.weight)
-        const reps = r.reps.trim() === '' ? null : parseReps(r.reps)
+        const range = parseRepsRange(r.reps)
         if (r.weight.trim() !== '' && weight === null) {
           setInvalid(`${item.key}-${n}-w`)
           vibrate(30)
           return
         }
-        if (r.reps.trim() !== '' && reps === null) {
+        if (range === null) {
           setInvalid(`${item.key}-${n}-r`)
           vibrate(30)
           return
         }
-        sets.push({ weight, reps })
+        sets.push({ weight, ...range })
       }
-      if (sets.length > 0) out.push({ exerciseId: item.exerciseId, sets })
+      if (sets.length > 0)
+        out.push({
+          exerciseId: item.exerciseId,
+          sets,
+          ...(item.note.trim() ? { note: item.note.trim() } : {}),
+          ...(item.supersetId ? { supersetId: item.supersetId } : {}),
+        })
     }
     vibrate(20)
     await saveTemplate({
@@ -255,10 +301,22 @@ function EditorBody({ target }: { target: EditorTarget }) {
         const ex = exercises?.get(item.exerciseId)
         const last = lasts?.get(item.exerciseId)
         return (
-          <List strong inset className="exercise-card" key={item.key}>
+          <List
+            strong
+            inset
+            className={`exercise-card${item.supersetId ? ' in-superset' : ''}${
+              item.supersetId && items[index + 1]?.supersetId === item.supersetId
+                ? ' superset-joined'
+                : ''
+            }`}
+            key={item.key}
+          >
             <li className="exercise-card-header">
               <ExerciseIcon exercise={ex} size={44} />
               <div className="exercise-card-title">
+                {item.supersetId && (
+                  <div className="superset-label">Superséria {supersetLetter(items, index)}</div>
+                )}
                 <div className="exercise-name">{ex?.name ?? 'Neznámy cvik'}</div>
                 <div className="exercise-last">{formatLastTime(last)}</div>
               </div>
@@ -307,11 +365,11 @@ function EditorBody({ target }: { target: EditorTarget }) {
                       <input
                         className="set-input"
                         type="text"
-                        inputMode="numeric"
+                        inputMode="text"
                         enterKeyHint="done"
                         autoComplete="off"
-                        aria-label="Opakovania"
-                        placeholder="opak."
+                        aria-label="Opakovania alebo rozsah, napr. 6–8"
+                        placeholder="napr. 6–8"
                         value={row.reps}
                         onChange={(e) =>
                           updateItem(item.key, (it) => ({
@@ -354,6 +412,15 @@ function EditorBody({ target }: { target: EditorTarget }) {
                 <Icon f7="plus" /> Séria
                 <Haptic />
               </a>
+              <input
+                className="note-input"
+                type="text"
+                placeholder="Technika (napr. dorovnanie)"
+                value={item.note}
+                enterKeyHint="done"
+                onChange={(e) => updateItem(item.key, (it) => ({ ...it, note: e.target.value }))}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
             </li>
           </List>
         )
@@ -383,4 +450,17 @@ function EditorBody({ target }: { target: EditorTarget }) {
       />
     </Page>
   )
+}
+
+function newSupersetId(): string {
+  return crypto.randomUUID()
+}
+
+/** "A1", "A2", "B1"… – letter by superset order, number by position inside it. */
+function supersetLetter(items: Array<{ supersetId?: string }>, index: number): string {
+  const ids: string[] = []
+  for (const i of items) if (i.supersetId && !ids.includes(i.supersetId)) ids.push(i.supersetId)
+  const id = items[index].supersetId!
+  const pos = items.slice(0, index + 1).filter((i) => i.supersetId === id).length
+  return `${String.fromCharCode(65 + ids.indexOf(id))}${pos}`
 }
