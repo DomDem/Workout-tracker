@@ -1,0 +1,68 @@
+import { f7 } from 'framework7-react'
+import { useSyncExternalStore } from 'react'
+
+export type ThemeMode = 'auto' | 'light' | 'dark'
+export type DarkStyle = 'navy' | 'black'
+
+export interface Appearance {
+  mode: ThemeMode
+  darkStyle: DarkStyle
+}
+
+const KEY = 'workout-tracker:appearance'
+const DEFAULT: Appearance = { mode: 'auto', darkStyle: 'navy' }
+
+function load(): Appearance {
+  try {
+    return { ...DEFAULT, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Appearance>) }
+  } catch {
+    return DEFAULT
+  }
+}
+
+let current = load()
+const listeners = new Set<() => void>()
+
+/** Value for Framework7's `darkMode` app parameter. */
+export function initialDarkMode(): boolean | 'auto' {
+  return current.mode === 'auto' ? 'auto' : current.mode === 'dark'
+}
+
+/** Applies the appearance to the document (call once Framework7 is ready, and on change). */
+export function applyAppearance(a: Appearance = current): void {
+  const root = document.documentElement
+  root.classList.toggle('dark-navy', a.darkStyle === 'navy')
+  try {
+    f7.setDarkMode(a.mode === 'auto' ? 'auto' : a.mode === 'dark')
+  } catch {
+    // Framework7 not ready yet – initialDarkMode() covers the first render.
+  }
+  updateThemeColor()
+}
+
+/** Status bar colour follows the page background. */
+export function updateThemeColor(): void {
+  const dark = document.documentElement.classList.contains('dark')
+  const color = !dark ? '#f2f2f7' : current.darkStyle === 'navy' ? '#0b1322' : '#000000'
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+    m.setAttribute('content', color)
+    m.removeAttribute('media')
+  })
+}
+
+export function setAppearance(patch: Partial<Appearance>): void {
+  current = { ...current, ...patch }
+  localStorage.setItem(KEY, JSON.stringify(current))
+  applyAppearance(current)
+  listeners.forEach((l) => l())
+}
+
+export function useAppearance(): Appearance {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => current,
+  )
+}
