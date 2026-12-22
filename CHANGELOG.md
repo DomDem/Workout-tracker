@@ -9,8 +9,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 ### Zmenené
 
 - Tmavomodrý režim je tmavší a menej sýty (takmer čierny s nádychom modrej), aby nerušil.
-- Nová ikona appky: menšia a detailnejšia pixel-art činka (32×32, tieňovanie, úchop),
-  jemný modrý prechod; ikony bez šumu (bezstratové PNG).
+- Nová ikona appky: menšia a detailnejšia pixel-art činka (32×32, tieňovanie, úchop)
+  na jednofarebnom modrom pozadí; ikony bez šumu (bezstratové PNG).
 
 ### Opravené
 
