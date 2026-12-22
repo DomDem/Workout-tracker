@@ -15,6 +15,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
+import ExerciseHero from '../components/ExerciseHero'
 import ExercisePicker from '../components/ExercisePicker'
 import BackupReminder from '../components/BackupReminder'
 import Haptic from '../components/Haptic'
@@ -398,9 +399,12 @@ function ActiveWorkout({
       </div>
 
       <div
-        className={`focus-card is-${direction}${page.length > 1 ? ' is-compact' : ''}`}
+        className={`focus-card is-compact is-${direction}${page.length > 1 ? ' is-pair' : ''}`}
         key={`page-${current}`}
       >
+        {page.length === 1 && (
+          <ExerciseHero exercise={exercises?.get(workout.entries[page[0]].exerciseId)} />
+        )}
         {page.map((i) => {
           const entry = workout.entries[i]
           return (
@@ -415,6 +419,7 @@ function ActiveWorkout({
               supersetLabel={
                 supersetLetters.get(i) ? `Superséria ${supersetLetters.get(i)}` : undefined
               }
+              hideIcon={page.length === 1}
               drafts={drafts[i] ?? []}
               onDraftsChange={(rows) =>
                 updateDrafts((d) => {

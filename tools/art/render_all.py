@@ -1,4 +1,5 @@
-"""Render every exercise scene to public/exercises/<icon>.png (256x256, transparent).
+"""Render every exercise scene to public/exercises/<icon>.png (256x256, transparent)
+and a 112x112 thumbnail framed on the athlete to public/exercises/thumbs/<icon>.png.
 
     python3 tools/art/render_all.py            # all scenes
     python3 tools/art/render_all.py pullup     # one scene
@@ -16,11 +17,14 @@ SCENES = ['pullup', 'chinup', 'dip', 'bench_dip', 'pike', 'deficit', 'triceps_pu
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'exercises'
 PREVIEW = pathlib.Path(__file__).parent / 'out'
+THUMBS = OUT / 'thumbs'
+THUMB = 112
 
 
 def main(names):
     OUT.mkdir(parents=True, exist_ok=True)
     PREVIEW.mkdir(exist_ok=True)
+    THUMBS.mkdir(exist_ok=True)
     ok = True
     for name in names:
         mod = importlib.import_module(f'scenes.{name}')
@@ -38,7 +42,9 @@ def main(names):
             c = Image.new('RGBA', img.size, bg)
             c.alpha_composite(img)
             c.resize((512, 512), Image.NEAREST).save(PREVIEW / f'{name}-{theme}.png')
-        print(f'  -> public/exercises/{mod.ICON}.png')
+        # native pixel-art thumbnail framed on the athlete (list icons)
+        render(sc, size=THUMB, margin_px=4, fit_body=True).save(THUMBS / f'{mod.ICON}.png', optimize=True)
+        print(f'  -> public/exercises/{mod.ICON}.png (+ thumb)')
     return ok
 
 

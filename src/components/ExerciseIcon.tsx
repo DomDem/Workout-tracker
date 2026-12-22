@@ -1,9 +1,9 @@
-import { EXERCISE_ART } from '../art/exercises'
+import { exerciseImage } from '../art/exerciseImages'
 import { PATTERN_ART } from '../art/patterns'
 import PixelArt from '../art/PixelArt'
 import type { Exercise } from '../db/types'
 
-/** Pixel-art image of an exercise; falls back to its movement pattern's image. */
+/** Thumbnail of an exercise's drawing; custom exercises fall back to their pattern's pixel art. */
 export default function ExerciseIcon({
   exercise,
   size = 40,
@@ -16,10 +16,16 @@ export default function ExerciseIcon({
 }) {
   if (!exercise)
     return <span className="exercise-icon" slot={slot} style={{ width: size, height: size }} />
-  const rows = (exercise.icon && EXERCISE_ART[exercise.icon]) || PATTERN_ART[exercise.patternId]
+  const image = exerciseImage(exercise.icon)
+  if (image)
+    return (
+      <span className="exercise-icon has-image" slot={slot}>
+        <img src={image.thumb} width={size} height={size} alt="" decoding="async" />
+      </span>
+    )
   return (
     <span className="exercise-icon" slot={slot}>
-      <PixelArt rows={rows} size={size} />
+      <PixelArt rows={PATTERN_ART[exercise.patternId]} size={size} />
     </span>
   )
 }

@@ -32,6 +32,8 @@ interface Props {
   plan?: TemplateItem
   /** "Superséria A1" etc. */
   supersetLabel?: string
+  /** The page already shows the large drawing (focus mode). */
+  hideIcon?: boolean
 }
 
 interface Row {
@@ -134,7 +136,7 @@ export default function ExerciseCard(props: Props) {
   return (
     <List strong inset className="exercise-card">
       <li className="exercise-card-header">
-        <ExerciseIcon exercise={exercise} size={44} />
+        {!props.hideIcon && <ExerciseIcon exercise={exercise} size={44} />}
         <div className="exercise-card-title">
           {supersetLabel && <div className="superset-label">{supersetLabel}</div>}
           <div className="exercise-name">{exercise?.name ?? 'Neznámy cvik'}</div>

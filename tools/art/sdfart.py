@@ -377,7 +377,8 @@ def march(sc: Scene, f, right, up, target, half, size, steps=240):
     return orig, t, hit
 
 
-def render(sc: Scene, size=256, margin_px=8):
+def render(sc: Scene, size=256, margin_px=8, fit_body=False):
+    """fit_body=True frames only the athlete (thumbnails); equipment may be cropped."""
     f, right, up = camera(sc.azimuth, sc.elevation)
     # 1) coarse pass to find what is actually visible, 2) fit it into the square
     pts = np.array(sc.bounds)
@@ -387,12 +388,16 @@ def render(sc: Scene, size=256, margin_px=8):
     n0 = 128
     orig, t, hit = march(sc, f, right, up, tgt0, half0, n0)
     hp = (orig + f * t[:, None])[hit]
+    if fit_body:
+        groups = np.array([sc.parts[i].group for i in np.argmin(sc.distances(hp), -1)])
+        hp = hp[groups == 'body']
     ha, hb = hp @ right, hp @ up
-    # include the shadow footprint so it is never clipped
     (cx, cy), (rx, ry) = sc.shadow
-    ring = np.array([[cx + rx * np.cos(q), cy + ry * np.sin(q), 0.0] for q in np.linspace(0, 2 * np.pi, 32)])
-    ha = np.concatenate([ha, ring @ right])
-    hb = np.concatenate([hb, ring @ up])
+    if not fit_body:
+        # include the shadow footprint so it is never clipped
+        ring = np.array([[cx + rx * np.cos(q), cy + ry * np.sin(q), 0.0] for q in np.linspace(0, 2 * np.pi, 32)])
+        ha = np.concatenate([ha, ring @ right])
+        hb = np.concatenate([hb, ring @ up])
     m = margin_px / size
     half = max(ha.max() - ha.min(), hb.max() - hb.min()) / 2 / (1 - 2 * m)
     target = ((ha.max() + ha.min()) / 2) * right + ((hb.max() + hb.min()) / 2) * up

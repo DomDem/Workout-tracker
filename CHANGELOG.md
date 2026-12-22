@@ -4,6 +4,20 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-22
+
+### Pridané
+
+- **Kresby cvikov:** všetkých 16 predvolených cvikov má vlastný 256×256 pixel-art obrázok
+  (postava so záťažovou vestou, kruhy, hrazda, lavička…), technika podľa návodov k cvikom.
+- **Veľký obrázok cviku v tréningu** cez celú šírku nad sériami; prispôsobí sa, aby série
+  ostali na obrazovke bez scrollovania. Pri supersérii náhľady v hlavičkách kariet.
+
+### Zmenené
+
+- Malé ikony cvikov (karty, výber cviku, Progres, História) používajú náhľady nových kresieb;
+  vlastné cviky majú naďalej obrázok vzoru.
+
 ## [0.7.0] – 2026-12-22
 
 ### Pridané
