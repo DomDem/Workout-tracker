@@ -1357,22 +1357,23 @@ textarea {
 /* --- Dark mode: navy variant ---------------------------------------------------------- */
 
 html.ios.dark.dark-navy {
-  --f7-page-bg-color: #0b1322;
-  --f7-list-strong-bg-color: #16213a;
-  --f7-list-bg-color: #16213a;
-  --f7-bars-bg-color: rgba(11, 19, 34, 0.6);
-  --f7-glass-bg-color: rgba(34, 50, 84, 0.55);
-  --f7-sheet-bg-color: rgba(22, 33, 58, 0.85);
-  --f7-dialog-bg-color: rgba(30, 44, 76, 0.85);
-  --f7-actions-button-bg-color: rgba(30, 44, 76, 0.85);
-  --f7-actions-group-bg-color: rgba(30, 44, 76, 0.85);
-  --app-fill: rgba(130, 155, 215, 0.16);
-  --app-fill-strong: rgba(130, 155, 215, 0.28);
-  --app-label-secondary: rgba(205, 218, 245, 0.62);
+  /* Very dark, desaturated blue – calm, close to black, just not pure black. */
+  --f7-page-bg-color: #090c12;
+  --f7-list-strong-bg-color: #141922;
+  --f7-list-bg-color: #141922;
+  --f7-bars-bg-color: rgba(9, 12, 18, 0.6);
+  --f7-glass-bg-color: rgba(30, 36, 48, 0.55);
+  --f7-sheet-bg-color: rgba(20, 25, 34, 0.88);
+  --f7-dialog-bg-color: rgba(26, 32, 43, 0.88);
+  --f7-actions-button-bg-color: rgba(26, 32, 43, 0.88);
+  --f7-actions-group-bg-color: rgba(26, 32, 43, 0.88);
+  --app-fill: rgba(140, 152, 175, 0.14);
+  --app-fill-strong: rgba(140, 152, 175, 0.24);
+  --app-label-secondary: rgba(210, 216, 228, 0.6);
 }
 
 html.ios.dark.dark-navy .picker-sheet {
-  --f7-sheet-bg-color: #0f192d;
+  --f7-sheet-bg-color: #0d1118;
 }
 
 /* --- Tab switching: slide in from the side of the tapped tab -------------------------- */
@@ -1534,9 +1535,20 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
 }
 
 .template-detail-start {
-  position: sticky;
-  bottom: 8px;
-  margin: 16px calc(16px + var(--f7-safe-area-left)) 8px;
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px calc(16px + var(--f7-safe-area-left))
+    calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom) + 20px);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--f7-page-bg-color) 38%,
+    var(--f7-page-bg-color)
+  );
+  pointer-events: none;
 }
 
 .template-detail-start .button {
@@ -1544,6 +1556,12 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
   font-size: 17px;
   font-weight: 600;
   gap: 6px;
+  pointer-events: auto;
+}
+
+/* Room for the floating start button, so the last exercise isn't hidden behind it. */
+.template-detail .page-content {
+  padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom) + 130px);
 }
 
 /* --- Backup reminder ------------------------------------------------------------------- */
