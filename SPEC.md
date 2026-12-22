@@ -73,7 +73,7 @@ Appka pri prvom spustení pridá tieto cviky (každý s vlastným pixel-art obr�
 
 Cvik so záťažou a bez nej je **ten istý cvik** (záťaž sa zapisuje ako pridaná váha), aby sa progres sledoval spolu.
 
-**Obrázky cvikov:** jednoduchý 16×16 pixel art kreslený pre túto appku (žiadna voľne dostupná pixel-art databáza cvikov neexistuje). Vlastné cviky používajú obrázok svojho vzoru.
+**Obrázky cvikov:** vlastné 256×256 pixel-art kresby (priehľadné pozadie, postava podľa používateľa so záťažovou vestou, správna technika podľa návodov k cviku), generované skriptom `tools/art/` + 112×112 náhľady orezané na postavu. Vlastné cviky používajú obrázok svojho vzoru.
 
 ## Predvolené tréningy
 
@@ -164,6 +164,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Počas tréningu je **tab bar skrytý** (tréning má celú obrazovku, ako v Hevy); vráti sa po Dokončiť / Zrušiť.
 - **Superséria** = jedna stránka s oboma cvikmi (fialový štítok „Superséria A1 / A2“), jeden segment v progress bare.
 - Pri cviku z uloženého tréningu riadok **„Plán: 2 × 6–8 · dorovnanie“**.
+- Nad kartou cviku je **veľký obrázok cviku** cez celú šírku – zaberie miesto, ktoré série nechajú voľné (najviac ~40 % výšky), série sa nikdy neodsunú mimo obrazovku. Pri supersérii sú obrázky ako náhľady v hlavičkách kariet.
 - Na obrazovke je **karta jedného cviku**, dole **‹** a **Ďalší cvik ›** (na poslednom cviku **Dokončiť tréning**). Tlačidlo sa zvýrazní, keď sú všetky série cviku potvrdené. Zobrazený cvik si appka pamätá.
 - Prázdny tréning bez cvikov začína **mriežkou vzorov** + **Pridať cviky**.
 - Karta cviku:
@@ -282,8 +283,9 @@ vymazanie dát Safari, chyba pri migrácii dát. Preto:
 5. **0.6.0:** Tréning A a B, supersérie, rozsahy opakovaní a technika, plynulé animácie.
 6. **0.7.0:** zálohy (automatické kópie + pripomienka exportu), obrazovka „Dobrá práca!“, kalendár v Histórii,
    kompaktné karty a detail tréningu, vzhľad (tmavomodrý/čierny, jemná modrá), animácie tabov.
-7. **Krok 4 (0.5.0):** tréning po jednom cviku s progress barom, pixel-art obrázky cvikov a ikona appky, predvolené cviky, splash, lišta novej verzie. Testovanie v iPhone.
-7. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
+7. **0.8.0:** veľké pixel-art kresby všetkých predvolených cvikov, veľký obrázok v tréningu, náhľady v zoznamoch.
+8. **Krok 4 (0.5.0):** tréning po jednom cviku s progress barom, pixel-art obrázky cvikov a ikona appky, predvolené cviky, splash, lišta novej verzie. Testovanie v iPhone.
+9. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
 
