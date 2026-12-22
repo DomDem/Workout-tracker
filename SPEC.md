@@ -207,7 +207,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 
 ### 5. Nastavenia (⚙️ na obrazovke Tréning, nie tab)
 
-- **Vzhľad:** Automaticky / Svetlý / Tmavý; tmavý režim **Tmavomodrý** (predvolený) alebo **Čierny**.
+- **Vzhľad:** Automaticky / Svetlý / Tmavý; tmavý režim **Tmavomodrý** (predvolený – veľmi tmavá, desaturovaná modrá) alebo **Čierny**.
 - **Exportovať dáta** (s údajom, kedy bola posledná záloha) → JSON súbor cez iOS share sheet.
 - **Importovať dáta** → výber JSON súboru → potvrdenie, že nahradí aktuálne dáta.
 - **Automatické zálohy v telefóne:** zoznam kópií (dátum, dôvod, počet tréningov), ťuk → obnoviť.

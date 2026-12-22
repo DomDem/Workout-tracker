@@ -43,7 +43,7 @@ export function applyAppearance(a: Appearance = current): void {
 /** Status bar colour follows the page background. */
 export function updateThemeColor(): void {
   const dark = document.documentElement.classList.contains('dark')
-  const color = !dark ? '#f2f2f7' : current.darkStyle === 'navy' ? '#0b1322' : '#000000'
+  const color = !dark ? '#f2f2f7' : current.darkStyle === 'navy' ? '#090c12' : '#000000'
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
     m.setAttribute('content', color)
     m.removeAttribute('media')
