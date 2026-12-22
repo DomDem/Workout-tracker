@@ -4,6 +4,26 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-22
+
+### Pridané
+
+- **Zálohy:** automatické kópie dát v telefóne (denne, pri aktualizácii, pred migráciou dát,
+  pred importom/obnovením; posledných 10) s obnovením v Nastaveniach; jemná pripomienka
+  exportu zálohy do súboru; v Nastaveniach je vidieť, kedy bol posledný export.
+- **Obrazovka „Dobrá práca!“** po dokončení tréningu: pixel-art pohár, konfety, súhrn
+  a nové osobné rekordy.
+- **Kalendár v Histórii** s bodkami pri dňoch s tréningom; ťuk na deň zúži zoznam.
+- **Detail uloženého tréningu** po ťuknutí na kartu: celý plán a tlačidlo Spustiť.
+- **Vzhľad** v Nastaveniach: Automaticky / Svetlý / Tmavý a tmavý režim Tmavomodrý / Čierny.
+- Animácia zboka nabok pri prepínaní tabov.
+
+### Zmenené
+
+- Kompaktné karty tréningov: obrázky cvikov namiesto zoznamu názvov, jeden riadok
+  metadát, okrúhle tlačidlo ▶.
+- Jemnejšia modrá a mäkšie tlačidlá.
+
 ## [0.6.0] – 2026-12-21
 
 ### Pridané

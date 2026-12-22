@@ -5,7 +5,6 @@ import {
   Button,
   Icon,
   Link,
-  List,
   Navbar,
   NavLeft,
   NavRight,
@@ -17,17 +16,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
 import ExercisePicker from '../components/ExercisePicker'
+import BackupReminder from '../components/BackupReminder'
 import Haptic from '../components/Haptic'
+import TemplateCard from '../components/TemplateCard'
 import PatternChecklist from '../components/PatternChecklist'
 import { db } from '../db/db'
 import { patternById } from '../db/patterns'
-import {
-  deleteTemplate,
-  duplicateTemplate,
-  itemsFromWorkout,
-  startFromTemplate,
-  templatesByRecentUse,
-} from '../db/templates'
+import { templateLastUsed, templatesByRecentUse } from '../db/templates'
 import type { Exercise, PatternId, Template, Workout } from '../db/types'
 import {
   addEntry,
@@ -40,8 +35,9 @@ import {
   swapEntryExercise,
   type LastPerformance,
 } from '../db/workouts'
-import { clearDrafts, saveDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
+import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
+import { showWinner } from '../hooks/useWinner'
 import { escapeHtml, openExerciseMenu } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
 import { plural } from '../lib/plural'
@@ -119,42 +115,12 @@ function formatElapsed(fromIso: string, now: number): string {
 
 function Templates() {
   const templates = useLiveQuery(() => templatesByRecentUse(), [])
+  const lastUsed = useLiveQuery(() => templateLastUsed(), [])
   const exercises = useLiveQuery(
     async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
     [],
   )
   if (!templates) return null
-
-  async function start(t: Template) {
-    vibrate(20)
-    const { workout, drafts } = await startFromTemplate(t)
-    saveDrafts(workout.id, drafts)
-  }
-
-  function menu(t: Template) {
-    f7.actions
-      .create({
-        buttons: [
-          [
-            { text: escapeHtml(t.name), label: true },
-            { text: 'Upraviť', onClick: () => openTemplateEditor({ kind: 'edit', template: t }) },
-            { text: 'Duplikovať', onClick: () => void duplicateTemplate(t.id) },
-            {
-              text: 'Zmazať',
-              color: 'red',
-              onClick: () =>
-                f7.dialog.confirm(
-                  `Uložený tréning „${escapeHtml(t.name)}“ sa zmaže. História zostane.`,
-                  'Zmazať tréning?',
-                  () => void deleteTemplate(t.id),
-                ),
-            },
-          ],
-          [{ text: 'Zrušiť', strong: true }],
-        ],
-      })
-      .open()
-  }
 
   return (
     <>
@@ -172,36 +138,16 @@ function Templates() {
         </div>
       ) : (
         <>
+          <BackupReminder />
           <BlockTitle>Moje tréningy</BlockTitle>
-          {templates.map((t) => {
-            const names = t.items.map((i) => exercises?.get(i.exerciseId)?.name ?? '?')
-            const sets = t.items.reduce((n, i) => n + i.sets.length, 0)
-            return (
-              <List strong inset className="template-card" key={t.id}>
-                <li>
-                  <div className="template-card-head">
-                    <div className="template-card-name">{t.name}</div>
-                    <a
-                      className="link icon-only template-card-menu"
-                      onClick={() => menu(t)}
-                      aria-label="Menu tréningu"
-                    >
-                      <Icon f7="ellipsis" />
-                    </a>
-                  </div>
-                  <div className="template-card-exercises">{names.join(' · ') || 'Bez cvikov'}</div>
-                  <div className="template-card-meta">
-                    {plural(t.items.length, 'cvik', 'cviky', 'cvikov')} ·{' '}
-                    {plural(sets, 'séria', 'série', 'sérií')}
-                  </div>
-                  <Button fill round large className="template-start" onClick={() => void start(t)}>
-                    <Icon f7="play_fill" /> Spustiť
-                    <Haptic />
-                  </Button>
-                </li>
-              </List>
-            )
-          })}
+          {templates.map((t) => (
+            <TemplateCard
+              key={t.id}
+              template={t}
+              exercises={exercises}
+              lastUsed={lastUsed?.get(t.id)}
+            />
+          ))}
         </>
       )}
 
@@ -618,33 +564,11 @@ function confirmFinish(workout: Workout) {
               await finishWorkout(workout.id)
               clearDrafts(workout.id)
               localStorage.removeItem(`workout-tracker:focus:${workout.id}`)
-              const done = await db.workouts.get(workout.id)
-              if (done && !done.templateId) offerSaveAsTemplate(done)
+              showWinner(workout.id)
             },
           },
         ],
         [{ text: 'Pokračovať v tréningu' }],
-      ],
-    })
-    .open()
-}
-
-/** After an ad-hoc workout: "Uložiť ako tréning?" (SPEC). */
-function offerSaveAsTemplate(workout: Workout) {
-  f7.actions
-    .create({
-      buttons: [
-        [
-          {
-            text: 'Tréning je uložený v histórii. Uložiť ho aj ako tréning na neskôr?',
-            label: true,
-          },
-          {
-            text: 'Uložiť ako tréning',
-            onClick: () => openTemplateEditor({ kind: 'new', items: itemsFromWorkout(workout) }),
-          },
-        ],
-        [{ text: 'Nie', strong: true }],
       ],
     })
     .open()

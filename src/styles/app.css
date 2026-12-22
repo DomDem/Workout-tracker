@@ -1285,3 +1285,578 @@ textarea {
 .workout-running .training-page .page-content {
   padding-bottom: calc(var(--f7-safe-area-bottom) + 8px);
 }
+
+/* --- Softer palette -------------------------------------------------------------------- */
+
+/* Filled buttons: a gentler blue with a soft vertical sheen instead of a flat strong fill. */
+.ios .button-fill:not(.color-red) {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, white 14%, transparent),
+    transparent
+  );
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--f7-theme-color) 70%, transparent);
+}
+
+.ios .button-tonal {
+  --f7-button-tonal-bg-color: color-mix(in srgb, var(--f7-theme-color) 14%, transparent);
+}
+
+/* --- Dark mode: navy variant ---------------------------------------------------------- */
+
+html.ios.dark.dark-navy {
+  --f7-page-bg-color: #0b1322;
+  --f7-list-strong-bg-color: #16213a;
+  --f7-list-bg-color: #16213a;
+  --f7-bars-bg-color: rgba(11, 19, 34, 0.6);
+  --f7-glass-bg-color: rgba(34, 50, 84, 0.55);
+  --f7-sheet-bg-color: rgba(22, 33, 58, 0.85);
+  --f7-dialog-bg-color: rgba(30, 44, 76, 0.85);
+  --f7-actions-button-bg-color: rgba(30, 44, 76, 0.85);
+  --f7-actions-group-bg-color: rgba(30, 44, 76, 0.85);
+  --app-fill: rgba(130, 155, 215, 0.16);
+  --app-fill-strong: rgba(130, 155, 215, 0.28);
+  --app-label-secondary: rgba(205, 218, 245, 0.62);
+}
+
+html.ios.dark.dark-navy .picker-sheet {
+  --f7-sheet-bg-color: #0f192d;
+}
+
+/* --- Tab switching: slide in from the side of the tapped tab -------------------------- */
+
+html[data-tabdir='forward'] .views > .view.tab.tab-active {
+  animation: tab-in-forward 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-tabdir='back'] .views > .view.tab.tab-active {
+  animation: tab-in-back 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes tab-in-forward {
+  from {
+    opacity: 0.4;
+    transform: translate3d(36%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tab-in-back {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-36%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tabdir] .views > .view.tab.tab-active {
+    animation: none;
+  }
+}
+
+.settings-segmented {
+  margin-top: 8px;
+  margin-bottom: 20px;
+}
+
+/* --- Saved workout card (compact) ----------------------------------------------------- */
+
+.template-card li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.template-card-link {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 14px 76px 14px 16px;
+  color: inherit;
+}
+
+.template-card-link:active {
+  background: var(--app-fill);
+}
+
+.template-card-name {
+  font-size: 20px;
+}
+
+.template-card-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.template-card-icons .exercise-icon {
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.template-card-more {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-label-secondary);
+}
+
+.template-card-meta {
+  margin-top: 8px;
+}
+
+.template-play {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--f7-theme-color) 16%, transparent);
+  color: var(--f7-theme-color);
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 200ms ease;
+}
+
+.template-play i.icon {
+  font-size: 22px;
+  margin-left: 3px;
+}
+
+.template-play:active {
+  transform: scale(0.92);
+  background: color-mix(in srgb, var(--f7-theme-color) 26%, transparent);
+}
+
+/* --- Saved workout detail ---------------------------------------------------------------- */
+
+.template-detail .detail-header .focus-patterns {
+  margin-top: 10px;
+}
+
+.template-detail-group {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.template-detail-group.in-superset > ul {
+  box-shadow: inset 4px 0 0 #af52de;
+}
+
+.template-detail-superset {
+  padding: 10px 16px 0;
+}
+
+.template-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+}
+
+.template-detail-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.template-detail-sets {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--app-label-secondary);
+}
+
+.template-detail-start {
+  position: sticky;
+  bottom: 8px;
+  margin: 16px calc(16px + var(--f7-safe-area-left)) 8px;
+}
+
+.template-detail-start .button {
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+  gap: 6px;
+}
+
+/* --- Backup reminder ------------------------------------------------------------------- */
+
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px calc(16px + var(--f7-safe-area-left)) 4px;
+  padding: 10px 6px 10px 14px;
+  border-radius: 22px;
+}
+
+.backup-reminder > i.icon {
+  font-size: 24px;
+  color: var(--f7-theme-color);
+}
+
+.backup-reminder-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--app-label-secondary);
+}
+
+.backup-reminder-text strong {
+  font-size: 15px;
+  color: var(--f7-text-color);
+}
+
+.backup-reminder-close {
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  color: var(--app-label-secondary);
+}
+
+.backup-reminder-close i.icon {
+  font-size: 15px;
+}
+
+/* --- Winner screen ---------------------------------------------------------------------- */
+
+.winner {
+  position: fixed;
+  inset: 0;
+  z-index: 13000;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--f7-safe-area-top) + 24px) 20px calc(var(--f7-safe-area-bottom) + 16px);
+  background:
+    radial-gradient(
+      120% 70% at 50% 0%,
+      color-mix(in srgb, var(--f7-theme-color) 22%, transparent),
+      transparent 70%
+    ),
+    var(--f7-page-bg-color);
+  overflow: hidden;
+  animation: winner-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes winner-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.winner-confetti span {
+  position: absolute;
+  top: -16px;
+  border-radius: 1px;
+  animation-name: confetti-fall;
+  animation-timing-function: steps(18);
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-24px, 110vh, 0) rotate(270deg);
+    opacity: 0.8;
+  }
+}
+
+.winner-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.winner-trophy {
+  margin-top: 4vh;
+  color: #ffcc00;
+  animation: trophy-pop 600ms cubic-bezier(0.3, 1.6, 0.5, 1) 150ms both;
+}
+
+.winner-trophy .pixel-art-gear {
+  fill: #d49a00;
+}
+
+@keyframes trophy-pop {
+  from {
+    transform: scale(0.4) translate3d(0, 30px, 0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.winner-title {
+  margin: 16px 0 4px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.winner-subtitle {
+  font-size: 17px;
+  color: var(--app-label-secondary);
+}
+
+.winner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.winner-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 6px;
+  border-radius: 20px;
+  background: var(--f7-list-strong-bg-color);
+}
+
+.winner-stats strong {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.winner-stats span {
+  font-size: 13px;
+  color: var(--app-label-secondary);
+}
+
+.winner-records {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--f7-list-strong-bg-color);
+  text-align: left;
+}
+
+.winner-records-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #d49a00;
+}
+
+.winner-record {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.winner-record > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.winner-record-name {
+  font-weight: 600;
+}
+
+.winner-record-kind {
+  font-size: 13px;
+  color: var(--app-label-secondary);
+}
+
+.winner-record-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.winner-actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.winner-actions .button {
+  height: 54px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner,
+  .winner-trophy,
+  .winner-confetti span {
+    animation: none;
+  }
+  .winner-confetti {
+    display: none;
+  }
+}
+
+/* --- History calendar ------------------------------------------------------------------- */
+
+.calendar {
+  margin: 4px calc(16px + var(--f7-safe-area-left)) 8px;
+  padding: 10px 10px 8px;
+  border-radius: 24px;
+  background: var(--f7-list-strong-bg-color);
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.calendar-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.calendar-title span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-label-secondary);
+  min-height: 15px;
+}
+
+.calendar-nav {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--f7-theme-color);
+  cursor: pointer;
+}
+
+.calendar-nav:disabled {
+  opacity: 0.3;
+}
+
+.calendar-nav i.icon {
+  font-size: 18px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+
+.calendar-weekday {
+  padding-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--app-label-secondary);
+}
+
+.calendar-day {
+  position: relative;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--f7-text-color);
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.calendar-day:disabled {
+  cursor: default;
+  color: var(--app-label-secondary);
+  opacity: 0.8;
+}
+
+.calendar-day span {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.calendar-day.has-workout span {
+  font-weight: 700;
+  color: var(--f7-text-color);
+}
+
+/* Pixel-square dot under a workout day. */
+.calendar-day i {
+  position: absolute;
+  bottom: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--app-green);
+}
+
+.calendar-day.is-today span {
+  box-shadow: inset 0 0 0 1.5px var(--f7-theme-color);
+}
+
+.calendar-day.is-selected span {
+  background: var(--f7-theme-color);
+  color: #fff;
+}
+
+.calendar-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px calc(16px + var(--f7-safe-area-left)) 0;
+  font-size: 15px;
+  font-weight: 600;
+}

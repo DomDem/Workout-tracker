@@ -32,6 +32,9 @@ Sekcia „Čo appka NEBUDE mať“ je záväzná.
 - Export/import (`src/db/backup.ts`) musí vždy pokrývať celý model. Pri zmene modelu: zvýšiť
   `BACKUP_VERSION`, vedieť načítať aj staršie zálohy, doplniť validáciu a testy.
 - Import validuje celý súbor ešte pred zápisom a nahrádza dáta v jednej transakcii.
+- Zálohy: `src/db/snapshots.ts` – automatické kópie v samostatnej DB (`snapshotBeforeUpgrade` musí bežať
+  pred prvým otvorením hlavnej DB, pozri `src/main.tsx`). Pri novej `version()` netreba nič meniť,
+  kópia pred migráciou sa urobí sama.
 - Framework7 dialógy a action sheety renderujú HTML – text z dát/súboru escapovať (`escapeHtml` v `src/lib/dialogs.ts`).
 - Nepotvrdené (predvyplnené) série sú iba UI stav v `localStorage` (`src/hooks/useDrafts.ts`), nie sú súčasťou dát ani exportu.
 

@@ -38,6 +38,19 @@ export function itemsFromWorkout(workout: Workout): TemplateItem[] {
     }))
 }
 
+/** templateId → ISO date of the last workout started from it. */
+export async function templateLastUsed(
+  database: WorkoutDatabase = db,
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>()
+  await database.workouts.each((w) => {
+    if (!w.templateId || w.finishedAt === null) return
+    const prev = map.get(w.templateId)
+    if (!prev || prev < w.date) map.set(w.templateId, w.date)
+  })
+  return map
+}
+
 /**
  * Templates ordered for the Tréning screen: most recently used first,
  * never-used ones by newest created.

@@ -33,3 +33,18 @@ export function formatDuration(fromIso: string, toIso: string): string {
   const h = Math.floor(min / 60)
   return h > 0 ? `${h} h ${String(min % 60).padStart(2, '0')} min` : `${min} min`
 }
+
+/** "dnes", "včera", "pred 5 dňami" */
+export function formatRelativeDays(iso: string, now = Date.now()): string {
+  const day = (t: number) => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000)
+  const days = day(now) - day(Date.parse(iso))
+  if (days <= 0) return 'dnes'
+  if (days === 1) return 'včera'
+  return `pred ${days} dňami`
+}
+
+/** Local "YYYY-MM-DD" of a date. */
+export function dayKey(d: Date | string): string {
+  const x = typeof d === 'string' ? new Date(d) : d
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+}
