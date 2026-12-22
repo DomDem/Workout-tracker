@@ -6,26 +6,30 @@ import {
 
 // Pixel-art icon: keep edges crisp when scaling up (no smoothing).
 const crisp = { kernel: 'nearest' } as const
+// Lossless PNGs: the default palette quantization adds dithering noise to pixel art.
+const png = { compressionLevel: 9, quality: 100 } as const
 
 export default defineConfig({
   headLinkOptions: { preset: '2023' },
   preset: {
     ...minimal2023Preset,
+    png,
     transparent: { ...minimal2023Preset.transparent, resizeOptions: crisp },
     apple: {
       ...minimal2023Preset.apple,
       padding: 0,
-      resizeOptions: { ...crisp, background: '#0a84ff' },
+      resizeOptions: { ...crisp, background: '#3a84ee' },
     },
     maskable: {
       ...minimal2023Preset.maskable,
       padding: 0,
-      resizeOptions: { ...crisp, background: '#0a84ff' },
+      resizeOptions: { ...crisp, background: '#3a84ee' },
     },
     // Launch screens when the app is opened from the home screen (light and dark).
     appleSplashScreens: createAppleSplashScreens(
       {
         padding: 0.6,
+        png,
         resizeOptions: { ...crisp, background: '#f2f2f7', fit: 'contain' },
         darkResizeOptions: { ...crisp, background: '#000000', fit: 'contain' },
         linkMediaOptions: {
