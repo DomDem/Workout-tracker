@@ -23,15 +23,32 @@ import './styles/app.css'
 import App from './App'
 import { requestPersistentStorage } from './db/db'
 import { seedDefaults } from './db/defaults'
+import { autoSnapshot, snapshotBeforeUpgrade } from './db/snapshots'
 
 // oxlint-disable-next-line react/rules-of-hooks -- Framework7 plugin registration, not a React hook
 Framework7.use([Tabs, Dialog, Actions, Sheet, Popup, Swipeout, Framework7React])
 
 void requestPersistentStorage()
-void seedDefaults()
 
-createRoot(document.getElementById('app')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+async function start() {
+  // Data safety first: copy the data before an app update migrates it (must run before
+  // anything opens the database), then seed defaults and take the daily/update snapshot.
+  try {
+    await snapshotBeforeUpgrade(__APP_VERSION__)
+  } catch (err) {
+    console.error('Snapshot before upgrade failed', err)
+  }
+  createRoot(document.getElementById('app')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+  try {
+    await seedDefaults()
+    await autoSnapshot(__APP_VERSION__)
+  } catch (err) {
+    console.error('Startup data tasks failed', err)
+  }
+}
+
+void start()

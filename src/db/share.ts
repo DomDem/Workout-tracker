@@ -1,4 +1,5 @@
 import { backupFileName, createBackup } from './backup'
+import { markExported } from './snapshots'
 
 /**
  * Exports all data as a JSON file. On iPhone this opens the share sheet
@@ -13,6 +14,7 @@ export async function exportBackupFile(): Promise<boolean> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] })
+      markExported()
       return true
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return false
@@ -26,5 +28,6 @@ export async function exportBackupFile(): Promise<boolean> {
   a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+  markExported()
   return true
 }

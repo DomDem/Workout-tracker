@@ -141,9 +141,12 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 
 **Bez rozpracovaného tréningu:**
 - Navbar: ⚙️ vľavo (Nastavenia), **+** vpravo (nový tréning).
-- **Moje tréningy:** karty uložených tréningov (naposledy použité navrchu):
-  názov, zoznam cvikov, počet cvikov a sérií, veľké tlačidlo **▶ Spustiť** (jedno ťuknutie).
-  Menu ⋯ na karte: Upraviť / Duplikovať / Zmazať.
+- **Moje tréningy:** kompaktné karty uložených tréningov (naposledy použité navrchu):
+  názov, rad pixel-art obrázkov cvikov (max 6, potom „+n“), jeden riadok „10 cvikov · 20 sérií · pred 3 dňami“
+  a okrúhle tlačidlo **▶** vpravo (spustenie jedným ťuknutím).
+- Ťuk na kartu (mimo ▶) → **detail uloženého tréningu**: celý plán (cviky s obrázkami, série × opakovania, technika,
+  supersérie), ukazovateľ vzorov, dole **Spustiť tréning**, menu ⋯: Upraviť / Duplikovať / Zmazať.
+- **Pripomienka zálohy** (jemná karta), keď tréningy nie sú v žiadnom exportovanom súbore – pozri Zálohy.
 - Prázdny stav: „Zatiaľ žiadne uložené tréningy“ + **Vytvoriť tréning**.
 - **Prázdny tréning** – spustí tréning bez šablóny.
 
@@ -170,7 +173,9 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
   - ťuk na číslo = numerická klávesnica, swipe na sérii → Zmazať
   - **+ Séria**, **Poznámka** (zbalená), menu ⋯: Vymeniť cvik / Odobrať z tréningu
 - **+ Pridať cviky**, **Zrušiť tréning** (s potvrdením).
-- **Dokončiť** → potvrdenie. Po tréningu bez šablóny ponuka **Uložiť ako tréning** (otvorí editor s cvikmi a sériami z tréningu).
+- **Dokončiť** → potvrdenie → **obrazovka „Dobrá práca!“**: pixel-art pohár, pixel konfety, trvanie, počet cvikov a sérií,
+  **nové rekordy** (prekonaná najvyššia váha / najviac opakovaní oproti predošlým tréningom). Tlačidlo **Hotovo**;
+  pri tréningu bez šablóny aj **Uložiť ako tréning**.
 - Úpravy počas tréningu **nemenia** uložený tréning.
 
 ### 2. Výber cviku (sheet)
@@ -191,6 +196,8 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 
 ### 4. História
 
+- Hore **kalendár mesiaca** (Po–Ne) s bodkou pod každým dňom s tréningom, šípky na predošlý/ďalší mesiac,
+  počet tréningov v mesiaci. Ťuk na deň s tréningom → zoznam sa zúži na ten deň („Zobraziť všetky“).
 - Zoznam dokončených tréningov, najnovšie hore, zoskupené podľa mesiaca.
 - Riadok: názov uloženého tréningu (alebo „Tréning“), dátum („So 6. 12.“), počet sérií a trvanie, zoznam cvikov.
 - Ťuk → **detail tréningu:** cviky, série, poznámky. Menu ⋯:
@@ -200,9 +207,21 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 
 ### 5. Nastavenia (⚙️ na obrazovke Tréning, nie tab)
 
-- **Exportovať dáta** → JSON súbor cez iOS share sheet (uložiť do Súborov/iCloudu, poslať si).
+- **Vzhľad:** Automaticky / Svetlý / Tmavý; tmavý režim **Tmavomodrý** (predvolený) alebo **Čierny**.
+- **Exportovať dáta** (s údajom, kedy bola posledná záloha) → JSON súbor cez iOS share sheet.
 - **Importovať dáta** → výber JSON súboru → potvrdenie, že nahradí aktuálne dáta.
-- Nič iné.
+- **Automatické zálohy v telefóne:** zoznam kópií (dátum, dôvod, počet tréningov), ťuk → obnoviť.
+
+### Zálohy
+
+Aktualizácia appky dáta **nemaže** (sú v IndexedDB, mení sa iba kód). Dáta môže zmazať: odstránenie appky z plochy,
+vymazanie dát Safari, chyba pri migrácii dát. Preto:
+
+1. **Automatické kópie v telefóne** (samostatná databáza, posledných 10): denne, pri každej novej verzii appky,
+   **pred migráciou dát** (skopíruje dáta ešte pred tým, ako ich nová verzia zmení), pred importom a pred obnovením.
+2. **Záloha mimo telefónu** = exportovaný súbor (Súbory / iCloud). Jediná, ktorá prežije odstránenie appky.
+   Appka jemne pripomenie export: ak ešte nikdy nebol, týždeň po prvom tréningu; inak 14 dní po poslednom exporte,
+   ak pribudli tréningy. Pripomienka sa dá odložiť (3 dni).
 
 ---
 
@@ -220,6 +239,9 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 
 - Systémový font (`-apple-system`, SF Pro), iOS typografická škála.
 - **Liquid Glass** (iOS 26): plávajúci sklenený tab bar, sklenené tlačidlá v navbare, sklenené sheety a action sheety.
+- **Jemná modrá** (#3d8bfd) namiesto výraznej systémovej; hlavné akcie skôr tónované než plné.
+- **Prepínanie tabov** s animáciou zboka nabok (v smere ťuknutého tabu).
+- Málo textu, žiadny pretlak informácií – ikony a jeden riadok metadát namiesto vymenovania.
 - Large titles v navigation bare, ktoré sa pri scrollovaní zmenšia.
 - Inset grouped zoznamy (ako v appke Nastavenia), systémové farby iOS, podpora **light aj dark mode** podľa systému.
 - Spodný tab bar s rozmazaným (blur) pozadím.
@@ -258,7 +280,9 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 3. **Krok 2:** obrazovka Tréning + výber cviku + logika „Minule“. Hneď nasadiť a vyskúšať na jednom reálnom tréningu.
 4. **Krok 3 (0.4.0):** redesign podľa Hevy – uložené tréningy s editorom, 3 taby (Tréning, Progres, História), História (zoznam, detail, úpravy), Progres (maximá a história cviku).
 5. **0.6.0:** Tréning A a B, supersérie, rozsahy opakovaní a technika, plynulé animácie.
-6. **Krok 4 (0.5.0):** tréning po jednom cviku s progress barom, pixel-art obrázky cvikov a ikona appky, predvolené cviky, splash, lišta novej verzie. Testovanie v iPhone.
+6. **0.7.0:** zálohy (automatické kópie + pripomienka exportu), obrazovka „Dobrá práca!“, kalendár v Histórii,
+   kompaktné karty a detail tréningu, vzhľad (tmavomodrý/čierny, jemná modrá), animácie tabov.
+7. **Krok 4 (0.5.0):** tréning po jednom cviku s progress barom, pixel-art obrázky cvikov a ikona appky, predvolené cviky, splash, lišta novej verzie. Testovanie v iPhone.
 7. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
