@@ -140,7 +140,7 @@ class Scene:
         d = self.distances(p)
         body = [i for i, pt in enumerate(self.parts) if pt.group == 'body']
         other = [i for i, pt in enumerate(self.parts) if pt.group != 'body']
-        k = 0.018
+        k = 0.026
         res = d[..., body[0]]
         for j in body[1:]:
             b = d[..., j]
@@ -202,6 +202,7 @@ class Pose:
     ankle: dict
     foot_forward: dict          # toe direction
     hand_style: str = 'grip'    # 'grip' (around a bar) or 'flat' (palm down)
+    hand_dir: dict | None = None  # finger direction for flat hands
     vest: bool = True
 
     def torso_frame(self) -> Frame:
@@ -260,22 +261,23 @@ def add_athlete(sc: Scene, pose: Pose):
     body('neck', lambda p: sd_cone(p, nb, neck_top, 0.054, 0.047), 'skin')
     body('torso', flat_cone(tf, (0, 0, 0.08), (0, 0, 0.515), 0.148, 0.178, 0.68), 'shirt')
     body('pecs', flat_cone(tf, (-0.075, 0.01, 0.48), (0.075, 0.01, 0.48), 0.08, 0.08, 0.68), 'shirt')
-    body('pelvis', ellipsoid(tf, (0, 0, 0), (0.132, 0.088, 0.092)), 'shorts')
+    body('pelvis', ellipsoid(tf, (0, 0.006, 0.01), (0.122, 0.07, 0.08)), 'shorts')
 
     # --- arms ---
     for k in 'lr':
         sh, el, ha = pose.shoulder(k), pose.elbow[k], pose.hand[k]
         fd = norm(ha - el)
-        body('delt' + k, lambda p, c=sh: sd_sphere(p, c, 0.063), 'shirt')
-        body('upperarm' + k, lambda p, a=sh, b=el: sd_cone(p, a, b, 0.052, 0.04), 'shirt')
+        body('delt' + k, lambda p, c=sh: sd_sphere(p, c, 0.066), 'shirt')
+        body('upperarm' + k, lambda p, a=sh, b=el: sd_cone(p, a, b, 0.062, 0.05), 'shirt')
         body('biceps' + k, lambda p, a=sh + 0.35 * (el - sh), b=sh + 0.75 * (el - sh):
-             sd_cone(p, a, b, 0.047, 0.044), 'shirt')
-        body('forearm' + k, lambda p, a=el, b=ha - fd * 0.06: sd_cone(p, a, b, 0.04, 0.033), 'shirt')
+             sd_cone(p, a, b, 0.056, 0.05), 'shirt')
+        body('forearm' + k, lambda p, a=el, b=ha - fd * 0.06: sd_cone(p, a, b, 0.052, 0.04), 'shirt')
         body('wrist' + k, lambda p, a=ha - fd * 0.065, b=ha - fd * 0.03: sd_cone(p, a, b, 0.026, 0.026), 'skin')
         if pose.hand_style == 'grip':
             body('hand' + k, ellipsoid(WORLD, ha + A(0, -0.006, -0.012), (0.036, 0.03, 0.04)), 'skin')
         else:  # flat on the floor, fingers pointing forward (away from the body)
-            hf2 = Frame.make(ha, fd * A(1, 1, 0) + A(0, -1e-3, 0), A(0, 0, 1))
+            fdir = pose.hand_dir[k] if pose.hand_dir else fd * A(1, 1, 0) + A(0, -1e-3, 0)
+            hf2 = Frame.make(ha, fdir, A(0, 0, 1))
             body('hand' + k, ellipsoid(hf2, (0, 0.03, 0.0), (0.04, 0.06, 0.016)), 'skin')
 
     # --- legs ---
@@ -283,12 +285,12 @@ def add_athlete(sc: Scene, pose: Pose):
         hp, kn, an, ff = pose.hip(k), pose.knee[k], pose.ankle[k], norm(pose.foot_forward[k])
         sd = norm(an - kn)
         post = norm(-(ff - (ff @ sd) * sd)) if abs(ff @ sd) < 0.98 else A(0, 1, 0)
-        body('thigh' + k, lambda p, a=hp, b=kn: sd_cone(p, a, b, 0.076, 0.054), 'skin')
-        body('short' + k, lambda p, a=hp, b=hp + 0.62 * (kn - hp): sd_cone(p, a, b, 0.086, 0.07), 'shorts')
-        body('shin' + k, lambda p, a=kn, b=an: sd_cone(p, a, b, 0.053, 0.034), 'skin')
+        body('thigh' + k, lambda p, a=hp, b=kn: sd_cone(p, a, b, 0.076, 0.058), 'skin')
+        body('short' + k, lambda p, a=hp, b=hp + 0.62 * (kn - hp): sd_cone(p, a, b, 0.08, 0.07), 'shorts')
+        body('shin' + k, lambda p, a=kn, b=an: sd_cone(p, a, b, 0.056, 0.037), 'skin')
         body('calf' + k, lambda p, a=kn + 0.15 * (an - kn) + post * 0.016, b=kn + 0.6 * (an - kn) + post * 0.012:
-             sd_cone(p, a, b, 0.052, 0.038), 'skin')
-        body('sock' + k, lambda p, a=an - sd * 0.05, b=an: sd_cone(p, a, b, 0.036, 0.036), 'sock')
+             sd_cone(p, a, b, 0.058, 0.042), 'skin')
+        body('sock' + k, lambda p, a=an - sd * 0.05, b=an: sd_cone(p, a, b, 0.039, 0.039), 'sock')
         heel, toe = an - ff * 0.035 + sd * 0.012, an + ff * 0.14 + sd * 0.03
         body('shoe' + k, lambda p, a=heel, b=toe: sd_cone(p, a, b, 0.042, 0.034), 'shoe')
         sh_a, sh_b = heel + sd * 0.03 - ff * 0.005, toe + sd * 0.02
@@ -316,8 +318,8 @@ def add_athlete(sc: Scene, pose: Pose):
 RAMPS = {
     'skin': ['#7a3f2e', '#a85a3f', '#cf7f5a', '#e9a47c', '#f6c7a1'],
     'hair': ['#120d0a', '#21160f', '#332216', '#47301f', '#5c3f29'],
-    'shirt': ['#0f1115', '#181b21', '#23272f', '#30353f', '#424854'],
-    'shorts': ['#121317', '#1c1e23', '#272a30', '#34383f', '#454a52'],
+    'shirt': ['#0d0f19', '#171a26', '#232733', '#33363f', '#4a4a4f'],
+    'shorts': ['#100f19', '#1b1a25', '#272631', '#36363d', '#4a4a4c'],
     'shoe': ['#7f8590', '#a7adb7', '#c9ced6', '#e4e7ec', '#fbfcfd'],
     'sole': ['#5e636c', '#80858e', '#a2a7af', '#c0c4ca', '#d9dce0'],
     'sock': ['#0b0c0e', '#141518', '#1d1f23', '#282b30', '#353940'],
@@ -325,6 +327,8 @@ RAMPS = {
     'frame': ['#15181f', '#222630', '#2f3441', '#3e4454', '#535a6d'],
     'rubber': ['#101114', '#1a1b20', '#24262c', '#2f3239', '#3b3e46'],
     'pad': ['#151820', '#20242e', '#2c313d', '#3a4050', '#4b5265'],
+    'ringwood': ['#4a2a14', '#6d401f', '#93592c', '#b7773f', '#d39a5e'],
+    'strap': ['#0c0d10', '#16181d', '#20232a', '#2c3038', '#3a3f49'],
     'mat': ['#141a24', '#1c2430', '#26303f', '#313c4e', '#3d4a5f'],
     'eye': ['#0e0907', '#1a110d', '#271a14', '#35241b', '#432f24'],
     'eyewhite': ['#a99c94', '#c8bcb4', '#e0d6cf', '#efe8e3', '#f8f4f1'],
@@ -332,7 +336,7 @@ RAMPS = {
     'brow': ['#1e140e', '#2c1d14', '#3b281b', '#4b3424', '#5c412e'],
     'lip': ['#7e3f3a', '#9a5049', '#b5635a', '#c8766b', '#d68a7d'],
     'mouthline': ['#3e1a17', '#4f221e', '#5f2b26', '#6e342e', '#7c3d36'],
-    'vest': ['#07080a', '#0e1013', '#16191d', '#21252b', '#2f343c'],
+    'vest': ['#06060c', '#0d0e15', '#16181e', '#222428', '#323334'],
     'webbing': ['#121418', '#1c1f24', '#272b31', '#353a42', '#474d57'],
     'patch': ['#2a2d33', '#3c4048', '#50555f', '#666c77', '#7e8591'],
 }
@@ -456,3 +460,75 @@ def render(sc: Scene, size=256, margin_px=8):
     result = Image.fromarray(base, 'RGBA')
     result.alpha_composite(Image.fromarray(out, 'RGBA'))
     return result
+
+
+# ---------------------------------------------------------------------------------------
+# Equipment helpers (shared look across scenes)
+
+def _wbox(c, h, r=0.005):
+    c, h = np.asarray(c, float), np.asarray(h, float)
+    return lambda p: sd_box_local(p - c, h, r)
+
+
+def sd_torus_local(q, R, r):
+    """Torus in the local x-z plane (axis = local y)."""
+    a = np.sqrt(q[..., 0] ** 2 + q[..., 2] ** 2) - R
+    return np.sqrt(a ** 2 + q[..., 1] ** 2) - r
+
+
+def add_rack(sc: Scene, post_x=0.47, bar_z=2.22, bar=True, y=0.0):
+    """Free-standing rack: two posts with feet, caps and (optionally) a bar."""
+    eq = lambda n, f, m: sc.add(n, f, m, 'rack')  # noqa: E731
+    if bar:
+        eq('bar', lambda p: sd_cone(p, A(-post_x, y, bar_z), A(post_x, y, bar_z), 0.017, 0.017), 'steel')
+    for s in (-1, 1):
+        eq(f'post{s}', _wbox((s * post_x, y, 1.14), (0.03, 0.03, 1.14)), 'frame')
+        eq(f'foot{s}', _wbox((s * post_x, y + 0.05, 0.022), (0.035, 0.32, 0.022)), 'frame')
+        eq(f'cap{s}', _wbox((s * post_x, y, 2.285), (0.038, 0.038, 0.01), 0.004), 'rubber')
+
+
+def add_ring(sc: Scene, name, hand, anchor, ring_axis=A(1, 0, 0)):
+    """Gymnastic ring gripped at `hand`, strap up to `anchor` on the rack bar."""
+    up = norm(anchor - hand)
+    R, r = 0.09, 0.014
+    frame = Frame.make(hand + up * (R - 0.004), ring_axis - (ring_axis @ up) * up + 1e-6, up)
+    # ring plane contains `up` and the frame's right axis; axis = frame forward
+    sc.add(name + 'ring', lambda p: sd_torus_local(frame.local(p)[..., [0, 1, 2]], R, r), 'ringwood', 'rack')
+    top = frame.world(0, 0, R + 0.01)
+    sc.add(name + 'strap', lambda p: sd_cone(p, top, anchor, 0.012, 0.012), 'strap', 'rack')
+    sc.add(name + 'buckle', lambda p: sd_cone(p, top + up * 0.18, top + up * 0.22, 0.016, 0.016), 'steel', 'rack')
+
+
+def add_bench(sc: Scene, cy, half_len, top_z, cx=0.0, half_w=0.15):
+    eq = lambda n, f, m: sc.add(n, f, m, 'rack')  # noqa: E731
+    eq('benchpad', _wbox((cx, cy, top_z - 0.03), (half_w, half_len, 0.03), 0.02), 'pad')
+    eq('benchframe', _wbox((cx, cy, top_z - 0.075), (half_w - 0.02, half_len - 0.02, 0.015)), 'frame')
+    for yy in (cy - half_len + 0.06, cy + half_len - 0.06):
+        eq(f'benchleg{yy:.2f}', _wbox((cx, yy, (top_z - 0.09) / 2), (half_w - 0.04, 0.02, (top_z - 0.09) / 2)), 'frame')
+        eq(f'benchfoot{yy:.2f}', _wbox((cx, yy, 0.012), (half_w, 0.035, 0.012)), 'frame')
+
+
+def add_mat(sc: Scene, cy, half_len, half_w=0.34, thick=0.012):
+    sc.add('mat', _wbox((0, cy, thick / 2), (half_w, half_len, thick / 2), 0.004), 'mat', 'rack')
+
+
+def add_parallettes(sc: Scene, xs, y, height=0.14, half_len=0.2):
+    eq = lambda n, f, m: sc.add(n, f, m, 'rack')  # noqa: E731
+    for i, x in enumerate(xs):
+        eq(f'pbar{i}', lambda p, x=x: sd_cone(p, A(x, y - half_len, height), A(x, y + half_len, height), 0.016, 0.016), 'steel')
+        for s in (-1, 1):
+            a, b = A(x, y + s * (half_len - 0.02), height), A(x, y + s * (half_len + 0.05), 0.012)
+            eq(f'pleg{i}{s}', lambda p, a=a, b=b: sd_cone(p, a, b, 0.014, 0.014), 'frame')
+            eq(f'pfoot{i}{s}', _wbox((x, y + s * (half_len + 0.05), 0.012), (0.03, 0.04, 0.012), 0.004), 'rubber')
+
+
+def add_ring_rig(sc: Scene, y0, y1, anchors_y, z=2.3):
+    """Ring rig with the beam along y (side views stay unobstructed): posts at y0 and y1,
+    a short cross-piece at every anchor y for the two straps."""
+    eq = lambda n, f, m: sc.add(n, f, m, 'rack')  # noqa: E731
+    eq('beam', _wbox((0, (y0 + y1) / 2, z), (0.03, (y1 - y0) / 2, 0.03)), 'frame')
+    for i, yy in enumerate((y0, y1)):
+        eq(f'post{i}', _wbox((0, yy, z / 2), (0.03, 0.03, z / 2)), 'frame')
+        eq(f'foot{i}', _wbox((0, yy, 0.022), (0.32, 0.035, 0.022)), 'frame')
+    for i, ay in enumerate(anchors_y):
+        eq(f'cross{i}', _wbox((0, ay, z - 0.045), (0.22, 0.02, 0.015)), 'frame')

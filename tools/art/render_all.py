@@ -11,7 +11,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from sdfart import render  # noqa: E402
 
-SCENES = ['pullup', 'dip', 'pike', 'bulgarian']
+SCENES = ['pullup', 'chinup', 'dip', 'bench_dip', 'pike', 'deficit', 'triceps_pushup', 'ring_row', 'ring_curl',
+          'pelican', 'ring_skull', 'ring_lateral', 'bulgarian', 'lunge', 'split_squat', 'sissy']
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'exercises'
 PREVIEW = pathlib.Path(__file__).parent / 'out'
