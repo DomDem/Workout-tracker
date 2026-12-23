@@ -13,11 +13,11 @@ function memoryStorage(init: Record<string, string> = {}) {
   }
 }
 
-it('fresh device: all defaults with Slovak names and both plans', async () => {
+it('fresh device: all defaults with Slovak names and all plans', async () => {
   const db = new WorkoutDatabase(`test-${newId()}`)
   const storage = memoryStorage()
   const r = await seedDefaults(db, storage)
-  expect(r).toEqual({ added: DEFAULT_EXERCISES.length, renamed: 0, plans: 2 })
+  expect(r).toEqual({ added: DEFAULT_EXERCISES.length, renamed: 0, plans: 3 })
   const a = (await db.templates.toArray()).find((t) => t.name === 'Tréning A')!
   expect(a.items).toHaveLength(10)
   expect(a.items[1].sets).toEqual([
@@ -44,10 +44,31 @@ it('device seeded by 0.5.0: renames kept English names, adds new exercises and p
   await createExercise('Sissy drepy', 5, db)
   const r = await seedDefaults(db, memoryStorage({ 'workout-tracker:seeded-defaults-v1': '1' }))
   expect(r.renamed).toBe(1)
-  expect(r.added).toBe(3) // 4 new minus the existing „Sissy drepy“
+  expect(r.added).toBe(3 + 9) // v2: 4 new minus the existing „Sissy drepy“; v3: 9 gym exercises
   expect((await db.exercises.get('1'))?.name).toBe('Dipy')
   expect((await db.exercises.get('2'))?.name).toBe('Moje zhyby') // user's own name kept
-  expect(r.plans).toBe(2)
+  expect(r.plans).toBe(3)
+  await db.delete()
+})
+
+it('device seeded by 0.6.0: adds the gym exercises and Tréning C, reusing own exercises', async () => {
+  const db = new WorkoutDatabase(`test-${newId()}`)
+  const bench = await createExercise('Bench Press', 1, db)
+  const r = await seedDefaults(
+    db,
+    memoryStorage({
+      'workout-tracker:seeded-defaults-v1': '1',
+      'workout-tracker:seeded-defaults-v2': '1',
+    }),
+  )
+  expect(r).toEqual({ added: 8, renamed: 0, plans: 1 }) // 9 new minus the own „Bench Press“
+  const templates = await db.templates.toArray()
+  expect(templates.map((t) => t.name)).toEqual(['Tréning C'])
+  const c = templates[0]
+  expect(c.items).toHaveLength(9)
+  expect(c.items[2].exerciseId).toBe(bench.id)
+  expect(c.items[8].note).toBe('jednou rukou')
+  expect(c.items.every((i) => i.sets.length === 2)).toBe(true)
   await db.delete()
 })
 

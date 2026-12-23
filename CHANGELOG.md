@@ -11,6 +11,20 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
 - Postup práce: lokálne commity, push až ucelenej zmeny.
 
+## [0.11.0] – 2026-12-23
+
+### Pridané
+
+- **Tréning C (fitko):** predkopávanie a zakopávanie na stroji, bench press, sťahovanie hornej
+  kladky, rozpažovanie na kladke zdola nahor, veslovanie na kladke, upažovanie s jednoručkami,
+  tricepsové sťahovanie kladky a Bayesian curl (2 série, hodnoty z minula). Appka ho raz pridá aj
+  do telefónu, kde už sú A a B; vlastný cvik s rovnakým názvom (napr. Bench press) použije.
+
+### Zmenené
+
+- Fotka tréningu (zhrnutie aj detail v Histórii) ide cez celú šírku a dole plynulo prechádza do
+  pozadia, kde začína nadpis – bez rámčeka.
+
 ## [0.10.0] – 2026-12-23
 
 ### Pridané
