@@ -1,22 +1,24 @@
-/* "Železo" – the app's visual identity on top of the Framework7 iOS theme (SPEC.md › Dizajn).
-   Content is flat (4 px corners, 1 px lines, no gradients or shadows); only the floating
-   controls (tab bar, navbar buttons, sheets, action sheets) keep Framework7's iOS 26 glass. */
+/* "Železo, čierne" – the app's visual identity on top of the Framework7 iOS theme
+   (SPEC.md › Dizajn). Pure black (OLED). One rule: whatever has a surface (fill + 1 px edge)
+   can be tapped; plain text is information only. The only glass is the floating tab bar. */
 
 /* --- Tokens ---------------------------------------------------------------------------- */
 
 html.ios {
-  --app-bg: #e8e7e2; /* Betón */
-  --app-card: #f6f5f1; /* Papier */
-  --app-line: #cfcdc6;
-  --app-line-strong: #b5b3ab;
-  --app-text: #121211; /* Tuš */
-  --app-text-2: #3d3c38;
-  --app-muted: #66655f; /* Prach */
-  --app-faint: #9a9891;
-  --app-accent: #46607a; /* Oceľ */
-  --app-accent-rgb: 70, 96, 122;
+  --app-bg: #ffffff;
+  --app-card: #f2f2f0; /* surface of anything tappable */
+  --app-line: #d9d9d5; /* its edge, empty segments */
+  --app-line-strong: #c4c4bf;
+  --app-text: #0a0a0a;
+  --app-text-2: #3a3a37;
+  --app-muted: #6b6b67;
+  --app-faint: #a3a39e;
+  --app-accent: #3f5a75; /* Oceľ */
+  --app-accent-rgb: 63, 90, 117;
   --app-on-accent: #ffffff;
-  --app-radius: 4px;
+  --app-sheet: #ffffff;
+  --app-radius: 12px;
+  --app-radius-lg: 14px;
   --app-font: 'Barlow', -apple-system, system-ui, sans-serif;
   --app-font-display: 'Barlow Condensed', 'Barlow', -apple-system, sans-serif;
   --app-font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -35,7 +37,7 @@ html.ios.dark {
   --f7-bars-bg-color: var(--app-bg);
   --f7-list-bg-color: var(--app-card);
   --f7-list-strong-bg-color: var(--app-card);
-  --f7-list-inset-border-radius: var(--app-radius);
+  --f7-list-inset-border-radius: var(--app-radius-lg);
   --f7-list-item-border-color: var(--app-line);
   --f7-list-border-color: var(--app-line);
   --f7-list-item-footer-text-color: var(--app-muted);
@@ -50,23 +52,30 @@ html.ios.dark {
   --f7-navbar-large-title-font-weight: 800;
   --f7-navbar-large-title-letter-spacing: 0;
   --f7-segmented-strong-border-radius: var(--app-radius);
-  --f7-segmented-strong-button-border-radius: 3px;
+  --f7-segmented-strong-button-border-radius: 9px;
+  /* Menus, dialogs and sheets are solid – glass is only on the tab bar. */
+  --f7-actions-bg-color: var(--app-sheet);
+  --f7-actions-border-radius: var(--app-radius-lg);
+  --f7-dialog-bg-color: var(--app-sheet);
+  --f7-sheet-bg-color: var(--app-sheet);
+  --f7-popup-bg-color: var(--app-bg);
 }
 
 html.ios.dark {
-  --app-bg: #0d0d0c; /* Železo */
-  --app-card: #171716; /* Plát */
-  --app-line: #2b2b29; /* Hrana */
-  --app-line-strong: #3a3a37;
-  --app-text: #ecebe6; /* Krieda */
-  --app-text-2: #b9b8b2;
-  --app-muted: #8c8b85; /* Prach */
-  --app-faint: #5e5d58;
+  --app-bg: #000000;
+  --app-card: #161616;
+  --app-line: #2e2e2e;
+  --app-line-strong: #3d3d3d;
+  --app-text: #f2f2f0;
+  --app-text-2: #b5b5b2;
+  --app-muted: #8a8a88;
+  --app-faint: #5a5a58;
   --app-accent: #8fa6bf; /* Oceľ */
   --app-accent-rgb: 143, 166, 191;
-  --app-on-accent: #0d0d0c;
+  --app-on-accent: #000000;
+  --app-sheet: #111111;
   /* Smoked glass, no colour cast. */
-  --f7-glass-bg-color: rgba(42, 42, 40, 0.55);
+  --f7-glass-bg-color: rgba(40, 40, 40, 0.55);
 }
 
 html,
@@ -100,26 +109,40 @@ body {
   color: var(--app-text);
 }
 
-.ios .popup .navbar .left .link,
 .ios .navbar .right .link strong {
   font-weight: 600;
-  font-size: 14px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 16px;
   color: var(--app-accent);
 }
 
-.ios .popup .navbar .left .link {
-  color: var(--app-text-2);
+/* Navbar buttons are surfaces like every other control (no glass). */
+.ios .navbar .left,
+.ios .navbar .right {
+  border-radius: var(--app-radius);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.ios .navbar .left .link,
+.ios .navbar .right .link {
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ios .navbar .link.icon-only {
+  padding: 0;
 }
 
 .ios .block-title,
 .ios .list .list-group-title {
-  font-family: var(--app-font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--app-font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--app-muted);
 }
 
@@ -128,26 +151,35 @@ body {
   line-height: 1.45;
 }
 
-/* --- Buttons: flat, square, uppercase ------------------------------------------------------ */
+/* --- Buttons: a surface you can press ------------------------------------------------------ */
 
 .ios .button {
   border-radius: var(--app-radius);
   font-family: var(--app-font);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease,
+    transform 120ms ease;
+}
+
+.ios .button:active {
+  transform: scale(0.97);
 }
 
 .ios .button-large {
-  height: 54px;
-  font-size: 15px;
+  height: 56px;
+  border-radius: var(--app-radius-lg);
+  font-size: 17px;
 }
 
 .ios .button-small {
-  height: 32px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  height: 34px;
+  font-size: 14px;
 }
 
 .ios .button-fill:not(.color-red) {
@@ -157,18 +189,13 @@ body {
 }
 
 .ios .button-tonal:not(.color-red) {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
   color: var(--app-text);
 }
 
-.ios .button.color-red:not(.button-fill) {
-  letter-spacing: 0.08em;
-}
-
 .ios .segmented .button {
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: 14px;
 }
 
 .ios .segmented-strong .button-active {
@@ -243,16 +270,36 @@ body {
 .item-link,
 .set-check,
 .pattern-tile,
-.template-play {
+.template-play,
+.focus-finish {
   position: relative;
 }
 
-/* Glass "material" for floating elements (update banner), from Framework7's iOS 26 tokens. */
+/* Floating panels (update banner) are solid surfaces – the tab bar is the only glass. */
 .ios .glass {
-  background-color: var(--f7-glass-bg-color);
-  box-shadow: var(--f7-glass-shadow);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
-  backdrop-filter: saturate(160%) blur(16px);
+  background-color: var(--app-card);
+  box-shadow:
+    inset 0 0 0 1px var(--app-line),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Inset lists hold tappable rows (saved workouts, history, settings): edge around them. */
+.ios .list.inset:not(.exercise-card, .detail-card, .template-detail-group) ul {
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+
+/* Menus, dialogs and sheets: solid, with an edge instead of glass. */
+.ios .actions-group,
+.ios .dialog,
+.ios .sheet-modal:not(.picker-sheet) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+
+.ios .actions-label {
+  font-size: 14px;
+  color: var(--app-muted);
 }
 
 /* --- Saved workout cards (Tréning) -------------------------------------------------------- */
@@ -305,9 +352,9 @@ body {
   position: absolute;
   right: 12px;
   top: 50%;
-  width: 52px;
-  height: 52px;
-  margin-top: -26px;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -370,7 +417,7 @@ body {
   box-sizing: border-box;
   border-radius: var(--app-radius);
   background: var(--app-card);
-  box-shadow: inset 0 0 0 1px transparent;
+  box-shadow: inset 0 0 0 1px var(--app-line);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -477,26 +524,36 @@ body {
   display: none;
 }
 
-.exercise-menu {
+.exercise-menu,
+.focus-menu,
+.ios .list.exercise-card .exercise-menu {
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
-  margin: -12px -12px 0 0;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  color: var(--app-muted);
+  padding: 0;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  color: var(--app-text);
+  cursor: pointer;
+  transition: transform 120ms ease;
 }
 
+.exercise-menu:active,
+.focus-menu:active {
+  transform: scale(0.94);
+}
+
+/* Information, not a control: plain accent text. */
 .superset-label {
-  display: inline-block;
-  margin-bottom: 8px;
-  padding: 3px 6px;
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px var(--app-accent);
+  margin-bottom: 6px;
   color: var(--app-accent);
-  font-family: var(--app-font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .exercise-card.superset-joined {
@@ -506,7 +563,7 @@ body {
 /* Set rows: [n] [weight kg] [reps] [✓] */
 .set-row-content {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) 52px;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) 56px;
   align-items: center;
   gap: 8px;
   padding: 4px 0;
@@ -519,26 +576,28 @@ body {
 
 .set-number {
   font-family: var(--app-font-mono);
-  font-size: 13px;
-  color: var(--app-faint);
+  font-size: 14px;
+  color: var(--app-muted);
   text-align: center;
 }
 
+/* Waiting to be filled in: a surface. Confirmed: only its text stays. */
 .set-field {
   position: relative;
   display: flex;
   align-items: center;
-  height: 52px;
+  height: 56px;
   border-radius: var(--app-radius);
-  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
   transition:
-    background-color 200ms ease,
-    box-shadow 150ms ease;
+    background-color 240ms ease,
+    box-shadow 240ms ease;
 }
 
 .set-row.is-confirmed .set-field {
-  background: var(--app-card);
-  box-shadow: none;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
 }
 
 .set-field:focus-within,
@@ -560,7 +619,7 @@ body {
   color: var(--app-text);
   font-family: var(--app-font-mono);
   /* ≥ 16px avoids iOS zoom on focus */
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 700;
   outline: none;
   transition: color 200ms ease;
@@ -595,15 +654,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--app-radius);
-  box-shadow: inset 0 0 0 1px var(--app-line-strong);
-  color: var(--app-faint);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  color: var(--app-text);
   cursor: pointer;
   transition:
-    background-color 200ms ease,
-    color 200ms ease,
+    background-color 240ms ease,
+    box-shadow 240ms ease,
+    color 240ms ease,
     transform 120ms ease;
 }
 
@@ -613,7 +674,7 @@ body {
 
 .set-row.is-confirmed .set-check {
   background: var(--app-accent);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px var(--app-accent);
   color: var(--app-on-accent);
 }
 
@@ -634,17 +695,23 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 2px 0 0 30px;
+  padding: 8px 0 0 30px;
 }
 
-.exercise-card-actions .add-set {
+.exercise-card-actions .add-set,
+.ios .list.exercise-card .exercise-card-actions .add-set {
   height: 44px;
-  padding: 0;
-  color: var(--app-accent);
-  font-size: 13px;
+  padding: 0 16px;
+  border-radius: var(--app-radius);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  color: var(--app-text);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  transition: transform 120ms ease;
+}
+
+.exercise-card-actions .add-set:active {
+  transform: scale(0.96);
 }
 
 .note-input {
@@ -735,14 +802,41 @@ body {
   padding-bottom: 12px;
 }
 
-.focus-progress {
-  margin: 4px calc(16px + var(--f7-safe-area-left)) 16px;
+/* No navbar while training: one row on top – menu, progress, finish. */
+.training-page.is-active .page-content {
+  padding-top: calc(var(--f7-safe-area-top) + 8px);
 }
 
-.focus-progress-row {
+.focus-top {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin: 0 calc(16px + var(--f7-safe-area-left)) 12px;
+}
+
+.focus-spacer {
+  flex: 1;
+}
+
+.focus-finish {
+  flex-shrink: 0;
+  width: auto;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.focus-finish:active {
+  transform: scale(0.96);
 }
 
 .focus-segments {
@@ -759,10 +853,11 @@ body {
   min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 2px;
   background: var(--app-line);
   overflow: hidden;
   cursor: pointer;
+  transition: background-color 240ms ease;
 }
 
 /* Bigger hit area than the visible bar. */
@@ -780,14 +875,12 @@ body {
 }
 
 .focus-segment.is-current {
-  overflow: visible;
-  outline: 1px solid var(--app-text);
-  outline-offset: 2px;
+  background: var(--app-text-2);
 }
 
 .focus-count {
   font-family: var(--app-font-mono);
-  font-size: 13px;
+  font-size: 15px;
   color: var(--app-muted);
 }
 
@@ -795,19 +888,11 @@ body {
   color: var(--app-text);
 }
 
-.focus-menu {
-  width: 44px;
-  height: 44px;
-  margin: -12px -12px -12px -8px;
-  justify-content: center;
-  color: var(--app-muted);
-}
-
 .focus-patterns {
   display: flex;
   align-items: center;
   gap: 3px;
-  margin-top: 10px;
+  margin: -2px calc(16px + var(--f7-safe-area-left)) 12px;
 }
 
 .focus-patterns span {
@@ -848,8 +933,54 @@ body {
 }
 
 .focus-card.is-single .exercise-name {
-  font-size: clamp(44px, 14vw, 60px);
+  font-size: clamp(44px, 15vw, 64px);
   line-height: 0.92;
+}
+
+/* Rest stopwatch: in the free space above the exercise, from the last confirmed set. */
+.rest {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 20px calc(16px + var(--f7-safe-area-left)) 0;
+  animation: rest-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rest-label {
+  font-size: 15px;
+  color: var(--app-muted);
+}
+
+.rest-time {
+  font-family: var(--app-font-mono);
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rest.is-compact {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 calc(16px + var(--f7-safe-area-left)) 14px;
+}
+
+.rest.is-compact .rest-time {
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+@keyframes rest-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .focus-card.is-single .exercise-card-header {
@@ -900,6 +1031,11 @@ body {
   padding: 3px 0;
 }
 
+.focus-card.is-pair .exercise-menu {
+  width: 40px;
+  height: 40px;
+}
+
 .focus-card.is-pair .exercise-card-actions .link {
   height: 36px;
 }
@@ -915,7 +1051,7 @@ body {
 }
 
 .focus-prev {
-  flex: 0 0 64px;
+  flex: 0 0 56px;
 }
 
 .focus-next {
@@ -982,6 +1118,7 @@ body {
   padding: 0 10px;
   border-radius: var(--app-radius);
   background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
 }
 
 .picker-search {
@@ -1102,8 +1239,23 @@ body {
   margin-bottom: 8px;
 }
 
+/* Information only: no surface, the exercise name carries it. */
+.ios .list.detail-card ul,
+.ios .list.template-detail-group ul {
+  background: transparent;
+  box-shadow: none;
+}
+
+.ios .list.detail-card ul::before,
+.ios .list.detail-card ul::after,
+.ios .list.template-detail-group ul::before,
+.ios .list.template-detail-group ul::after,
+.ios .list.template-detail-group .template-detail-item::after {
+  display: none;
+}
+
 .detail-card-head {
-  padding: 14px 16px 6px;
+  padding: 14px 0 6px;
 }
 
 .detail-card .exercise-name {
@@ -1121,7 +1273,7 @@ body {
   align-items: center;
   gap: 12px;
   min-height: 34px;
-  padding: 0 16px;
+  padding: 0;
 }
 
 .detail-set .set-number {
@@ -1144,7 +1296,7 @@ body {
 }
 
 .template-detail-superset {
-  padding: 14px 16px 0;
+  padding: 14px 0 0;
 }
 
 .template-detail-superset .superset-label {
@@ -1156,7 +1308,7 @@ body {
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  padding: 12px 16px;
+  padding: 10px 0;
 }
 
 .template-detail-name {
@@ -1202,16 +1354,12 @@ body {
 }
 
 .record-tile {
-  padding: 14px;
-  border-radius: var(--app-radius);
-  background: var(--app-card);
+  padding: 10px 0;
 }
 
 .record-label {
-  font-family: var(--app-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--app-muted);
 }
 
@@ -1237,8 +1385,8 @@ body {
   gap: 10px;
   margin: 0 calc(16px + var(--f7-safe-area-left)) 8px;
   padding: 12px 6px 12px 16px;
-  border-radius: var(--app-radius);
-  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+  border-radius: var(--app-radius-lg);
+  box-shadow: inset 0 0 0 1px var(--app-line);
 }
 
 .backup-reminder-text {
@@ -1276,7 +1424,7 @@ body {
   align-items: center;
   gap: 10px;
   padding: 10px 10px 10px 18px;
-  border-radius: 26px;
+  border-radius: var(--app-radius-lg);
   font-size: 15px;
   font-weight: 500;
 }
@@ -1379,10 +1527,8 @@ body {
 
 .winner-records-title {
   margin-bottom: 4px;
-  font-family: var(--app-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--app-accent);
 }
 
@@ -1431,8 +1577,9 @@ body {
 .calendar {
   margin: 4px calc(16px + var(--f7-safe-area-left)) 8px;
   padding: 10px 10px 8px;
-  border-radius: var(--app-radius);
+  border-radius: var(--app-radius-lg);
   background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
 }
 
 .calendar-head {
@@ -1517,7 +1664,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 2px;
+  border-radius: 9px;
   transition:
     background-color 200ms ease,
     color 200ms ease;
@@ -1533,6 +1680,7 @@ body {
   bottom: 1px;
   width: 5px;
   height: 5px;
+  border-radius: 50%;
   background: var(--app-accent);
 }
 
@@ -1710,6 +1858,7 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
   .focus-card.is-next,
   .focus-card.is-prev,
   .set-row.is-confirmed .set-check .glyph,
+  .rest,
   .winner,
   html[data-tabdir] .views > .view.tab.tab-active {
     animation: none;

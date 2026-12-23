@@ -38,6 +38,10 @@ interface Props {
   plan?: TemplateItem
   /** "A1" etc. for exercises in a superset. */
   supersetLabel?: string
+  /** A set was confirmed (index into entry.sets) – starts the rest stopwatch. */
+  onSetConfirmed?: (set: number) => void
+  /** A confirmed set was undone or deleted. */
+  onSetRemoved?: (set: number) => void
 }
 
 interface Row {
@@ -102,6 +106,7 @@ export default function ExerciseCard(props: Props) {
     vibrate()
     setOptimistic([...sets, { weight, reps }])
     onDraftsChange(drafts.filter((_, j) => j !== row.i))
+    props.onSetConfirmed?.(sets.length)
     await addSet(workoutId, index, { weight, reps })
   }
 
@@ -109,12 +114,14 @@ export default function ExerciseCard(props: Props) {
     vibrate()
     setOptimistic(sets.filter((_, j) => j !== row.i))
     onDraftsChange([{ weight: row.weight, reps: row.reps }, ...drafts])
+    props.onSetRemoved?.(row.i)
     await removeSet(workoutId, index, row.i)
   }
 
   async function remove(row: Row) {
     if (row.confirmed) {
       setOptimistic(sets.filter((_, j) => j !== row.i))
+      props.onSetRemoved?.(row.i)
       await removeSet(workoutId, index, row.i)
     } else onDraftsChange(drafts.filter((_, j) => j !== row.i))
   }

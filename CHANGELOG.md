@@ -11,6 +11,31 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
 - Postup práce: lokálne commity, push až ucelenej zmeny.
 
+## [0.10.0] – 2026-12-23
+
+### Pridané
+
+- **Stopky po sérii:** po potvrdení série sa v tréningu zobrazí veľké „Pauza 0:42“ – čas od
+  poslednej potvrdenej série (beží aj po prechode na ďalší cvik). Ďalšia séria ich vynuluje.
+  Bez nastavovania, zvuku a upozornení; pri supersérii menšie.
+
+### Zmenené
+
+- **Identita „Železo, čierne“:** tmavý režim je čisto čierny (OLED), svetlý biely. Všetko, na
+  čo sa dá ťuknúť, má plochu s okrajom; informácie sú iba text. Jedna tichá oceľovo modrá
+  farba pre hlavnú akciu a stav.
+- Sklo (Liquid Glass) ostalo iba na spodnej lište; menu, dialógy a spodné panely sú plné.
+- Tréning má namiesto hornej lišty jeden riadok: ⋯, postup „2 / 8“ a Dokončiť – bez
+  nadpisu a času.
+- Potvrdená séria stratí plochu a ostanú iba čísla; väčšie polia (56 px) pre ovládanie počas
+  cvičenia.
+- Tlačidlá s bežným písmom bez verzálok, mierne zaoblené rohy.
+- Ikona appky a úvodná obrazovka na čiernom pozadí.
+
+### Opravené
+
+- Neviditeľná vrstva haptiky tlačidla Dokončiť už neprekrýva celý horný riadok.
+
 ## [0.9.0] – 2026-12-23
 
 ### Zmenené

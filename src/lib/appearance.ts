@@ -13,8 +13,8 @@ const KEY = 'workout-tracker:appearance'
 const DEFAULT: Appearance = { mode: 'auto' }
 
 /** Page backgrounds (status bar colour): Betón / Železo. */
-const BG_LIGHT = '#e8e7e2'
-const BG_DARK = '#0d0d0c'
+const BG_LIGHT = '#ffffff'
+const BG_DARK = '#000000'
 
 function load(): Appearance {
   let stored = DEFAULT
