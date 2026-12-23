@@ -22,13 +22,14 @@ import {
   getActiveWorkout,
   lastPerformance,
   removeEntry,
+  reorderEntries,
   setEntryNote,
   startWorkout,
   swapEntryExercise,
   type LastPerformance,
 } from '../db/workouts'
 import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
-import { clearRest, markRest, shiftRest, unmarkRest, useRest } from '../hooks/useRest'
+import { clearRest, markRest, remapRest, shiftRest, unmarkRest, useRest } from '../hooks/useRest'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { showWinner } from '../hooks/useWinner'
 import { escapeHtml, exerciseMenuGroup } from '../lib/dialogs'
@@ -277,7 +278,14 @@ function ActiveWorkout({
     else if (dx > 0 && current > 0) go(current - 1)
   }
 
+  const seen = new Map<string, number>()
   const overviewItems: OverviewItem[] = pages.map((idxs) => ({
+    key: (() => {
+      const k = idxs.map((i) => workout.entries[i].exerciseId).join('+')
+      const n = (seen.get(k) ?? 0) + 1
+      seen.set(k, n)
+      return `${k}#${n}`
+    })(),
     names: idxs.map((i) => exercises?.get(workout.entries[i].exerciseId)?.name ?? 'Neznámy cvik'),
     done: idxs.reduce((n, i) => n + workout.entries[i].sets.length, 0),
     planned: idxs.reduce(
@@ -287,23 +295,12 @@ function ActiveWorkout({
     finished: idxs.every(entryDone),
   }))
 
-  // The only menu while training: the exercise(s) on screen first, then the workout.
+  // Workout menu; the exercises' own actions live in the exercise list (progress bar › Upraviť).
   function workoutMenu() {
-    const exerciseGroups = page.map((i) => {
-      const entry = workout.entries[i]
-      return exerciseMenuGroup(exercises?.get(entry.exerciseId)?.name ?? 'Neznámy cvik', {
-        note: entry.note,
-        onNote: (note) => void setEntryNote(workout.id, i, note),
-        onSwap: () => openPicker({ mode: 'swap', index: i }),
-        onRemove: () => void handleRemove(i),
-      })
-    })
     f7.actions
       .create({
         buttons: [
-          ...exerciseGroups,
           [
-            ...(exerciseGroups.length > 0 ? [{ text: 'Tréning', label: true }] : []),
             { text: 'Pridať cviky', onClick: () => openPicker({ mode: 'add' }) },
             { text: 'Zrušiť tréning', color: 'red', onClick: () => confirmCancel(workout) },
           ],
@@ -311,6 +308,40 @@ function ActiveWorkout({
         ],
       })
       .open()
+  }
+
+  /** Exercise list › Upraviť › tap: Poznámka / Vymeniť cvik / Odobrať for each exercise of the page. */
+  function editPage(p: number) {
+    const groups = pages[p].map((i) => {
+      const entry = workout.entries[i]
+      return exerciseMenuGroup(exercises?.get(entry.exerciseId)?.name ?? 'Neznámy cvik', {
+        note: entry.note,
+        onNote: (note) => void setEntryNote(workout.id, i, note),
+        onSwap: () => {
+          setOverview(false)
+          openPicker({ mode: 'swap', index: i })
+        },
+        onRemove: () => void handleRemove(i),
+      })
+    })
+    f7.actions.create({ buttons: [...groups, [{ text: 'Zrušiť', strong: true }]] }).open()
+  }
+
+  /** Swipe › Odobrať: the whole page (both exercises of a superset). */
+  async function removePage(p: number) {
+    for (const i of [...pages[p]].sort((a, b) => b - a)) await handleRemove(i)
+  }
+
+  /** Drag in the exercise list: move a page, keep drafts, rest and the shown exercise with it. */
+  async function movePage(from: number, to: number) {
+    const next = [...pages]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    const order = next.flat()
+    updateDrafts((d) => order.map((i) => d[i] ?? []))
+    remapRest(workout.id, order)
+    setStoredIndex(next.indexOf(pages[current]))
+    await reorderEntries(workout.id, order)
   }
 
   const picker_ = (
@@ -478,6 +509,9 @@ function ActiveWorkout({
           setOverview(false)
           if (p !== current) go(p)
         }}
+        onEdit={editPage}
+        onRemove={(p) => void removePage(p)}
+        onMove={(from, to) => void movePage(from, to)}
         onClose={() => setOverview(false)}
       />
     </div>

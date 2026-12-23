@@ -51,6 +51,15 @@ export function shiftRest(workoutId: string, removedEntry: number) {
   notify()
 }
 
+/** Exercises were reordered (`order` = old indexes in new positions): follow the mark. */
+export function remapRest(workoutId: string, order: number[]) {
+  const mark = read(workoutId)
+  const entry = mark ? order.indexOf(mark.entry) : -1
+  if (!mark || entry < 0 || entry === mark.entry) return
+  localStorage.setItem(key(workoutId), JSON.stringify({ ...mark, entry }))
+  notify()
+}
+
 export function clearRest(workoutId: string) {
   localStorage.removeItem(key(workoutId))
   notify()

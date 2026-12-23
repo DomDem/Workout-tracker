@@ -20,6 +20,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
   Bez nastavovania, zvuku a upozornení; pri supersérii menšie.
 - **Zoznam cvikov:** ťuk na progress bar ukáže všetky cviky tréningu – hotové odškrtnuté,
   rozrobené a čakajúce odlíšené, aktuálny zvýraznený; ťuk na cvik naň prejde.
+- **Úpravy cvikov v zozname (✎ Upraviť):** ťuk na cvik = Poznámka / Vymeniť / Odobrať,
+  potiahnutím za ≡ sa mení poradie (superséria sa presúva celá), swipe doľava = Odobrať.
 - **Swipe medzi cvikmi** doľava / doprava (riadky sérií ostávajú na swipe → Zmazať).
 
 ### Zmenené
@@ -30,8 +32,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - Sklo (Liquid Glass) ostalo iba na spodnej lište; menu, dialógy a spodné panely sú plné.
 - Tréning má namiesto hornej lišty jeden riadok: ⋯ a postup „2 / 8“ – bez nadpisu, času aj
   tlačidla Dokončiť (tréning sa dokončí na poslednom cviku, odchod bez uloženia je v ⋯).
-- V tréningu je jediné menu ⋯ (hore): akcie cviku na obrazovke (Poznámka, Vymeniť cvik,
-  Odobrať) aj tréningu; karta cviku už vlastné ⋯ nemá.
+- V tréningu má karta cviku vlastné ⋯ preč: akcie cviku sú v zozname cvikov (Upraviť), menu ⋯
+  hore má už len Pridať cviky a Zrušiť tréning.
 - Potvrdená séria stratí plochu a ostanú iba čísla; väčšie polia (56 px) pre ovládanie počas
   cvičenia.
 - Tlačidlá s bežným písmom bez verzálok, mierne zaoblené rohy.

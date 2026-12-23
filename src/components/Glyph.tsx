@@ -10,6 +10,8 @@ const STROKES = {
   left: 'M15 4l-8 8 8 8',
   right: 'M9 4l8 8-8 8',
   close: 'M6 6l12 12M18 6L6 18',
+  pencil: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  grip: 'M4 8h16M4 12h16M4 16h16',
 } as const
 
 const FILLS = {

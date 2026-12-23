@@ -19,6 +19,7 @@ import {
   lastPerformance,
   removeEntry,
   removeSet,
+  reorderEntries,
   setEntryNote,
   startWorkout,
   swapEntryExercise,
@@ -80,6 +81,27 @@ describe('workout lifecycle', () => {
     await removeEntry(w.id, 0, db)
     cur = await db.workouts.get(w.id)
     expect(cur?.entries).toEqual([])
+  })
+
+  it('reorders entries with their sets and superset, rejects a bad order', async () => {
+    const [a, b, c] = await Promise.all(['A', 'B', 'C'].map((n) => createExercise(n, 1, db)))
+    const w = await startWorkout(
+      [
+        { exerciseId: a.id, sets: [{ weight: 1, reps: 1 }] },
+        { exerciseId: b.id, sets: [], supersetId: 's' },
+        { exerciseId: c.id, sets: [], supersetId: 's' },
+      ],
+      undefined,
+      db,
+    )
+    // Superset B+C moved in front of A.
+    await reorderEntries(w.id, [1, 2, 0], db)
+    const cur = await db.workouts.get(w.id)
+    expect(cur?.entries.map((e) => e.exerciseId)).toEqual([b.id, c.id, a.id])
+    expect(cur?.entries[2].sets).toEqual([{ weight: 1, reps: 1 }])
+    expect(cur?.entries[0].supersetId).toBe('s')
+    await expect(reorderEntries(w.id, [0, 0, 1], db)).rejects.toThrow()
+    await expect(reorderEntries(w.id, [0, 1], db)).rejects.toThrow()
   })
 
   it('cancel deletes the workout', async () => {
