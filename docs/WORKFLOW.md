@@ -12,10 +12,32 @@
 feature/… ──PR (zmeny + verzia + changelog)──▶ develop ──PR──▶ main ──▶ GitHub Pages ──▶ iPhone
 ```
 
+## Lokálny vývoj (VS Code + náhľad iPhonu)
+
+Jednorazovo: nainštalovať [Node.js 22+](https://nodejs.org), [Git](https://git-scm.com) a
+[VS Code](https://code.visualstudio.com), naklonovať repo a otvoriť priečinok vo VS Code
+(ponúkne odporúčané rozšírenia vrátane **Claude Code**). Potom v termináli `npm install`.
+
+Každý deň:
+
+1. `npm run iphone` (alebo VS Code: _Terminal → Run Task… → Náhľad iPhone_) – spustí appku
+   a otvorí **náhľad v rámčeku iPhonu 17**, svetlý aj tmavý vedľa seba. Zmeny kódu sa prejavia hneď.
+   Náhľad sa dá otvoriť aj vo VS Code vedľa kódu: _Simple Browser: Show_ →
+   `http://localhost:5173/Workout-tracker/preview.html`.
+2. **Na skutočnom iPhone:** `npm run iphone` vypíše aj adresu `Network: http://192.168.…:5173/Workout-tracker/`
+   – otvor ju v Safari v iPhone pripojenom na rovnakú Wi-Fi. Toto je najpresnejší náhľad
+   (skutočný Safari/WebKit, Liquid Glass, haptika, klávesnica).
+3. Na Macu sa dá použiť aj Xcode → Simulator → iPhone 17 → Safari → `http://localhost:5173/Workout-tracker/`.
+4. Zmeny sa **commitujú lokálne priebežne**. Push a PR až keď je zmena ucelená a odsúhlasená
+   v náhľade (pred pushom úloha _Kontrola pred pushom_).
+
+Náhľad v prehliadači na počítači je Chromium, nie Safari – rozloženie a rozmery sedia
+(402 × 874 bodov, výrez a spodný pruh), ale jemné detaily vykreslenia (sklo, písmo) over v iPhone.
+
 ## Jeden krok zo SPEC.md
 
 1. Z `develop` sa vytvorí vetva `feature/…`.
-2. Zmeny + `npm run check` + `npm test` + `npm run build` + screenshoty v rozmere iPhonu (light/dark).
+2. Zmeny lokálne s náhľadom iPhonu, priebežné lokálne commity; pred pushom `npm run check` + `npm test` + `npm run build`.
 3. V tej istej vetve sa zvýši verzia v `package.json` a v `CHANGELOG.md` sa doplní nová verzia.
 4. PR do `develop`. CI skontroluje typy, lint, formát, testy a build. Merge.
 5. Release: PR `develop` → `main` (merge commit, nie squash). Merge → nasadenie (~1 min).

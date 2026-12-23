@@ -821,6 +821,12 @@ textarea {
   );
 }
 
+/* Dev-only iPhone frame (preview.html): emulate the safe areas of an iPhone 17. */
+html.device-preview {
+  --f7-safe-area-top: 62px;
+  --f7-safe-area-bottom: 34px;
+}
+
 /* --- Exercise pixel art ------------------------------------------------------------------ */
 
 .exercise-icon {

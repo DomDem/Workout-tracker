@@ -24,10 +24,12 @@ import App from './App'
 import { requestPersistentStorage } from './db/db'
 import { seedDefaults } from './db/defaults'
 import { autoSnapshot, snapshotBeforeUpgrade } from './db/snapshots'
+import { applyDevicePreview } from './lib/devicePreview'
 
 // oxlint-disable-next-line react/rules-of-hooks -- Framework7 plugin registration, not a React hook
 Framework7.use([Tabs, Dialog, Actions, Sheet, Popup, Swipeout, Framework7React])
 
+applyDevicePreview()
 void requestPersistentStorage()
 
 async function start() {
