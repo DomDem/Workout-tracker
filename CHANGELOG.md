@@ -31,6 +31,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
   cvičenia.
 - Tlačidlá s bežným písmom bez verzálok, mierne zaoblené rohy.
 - Ikona appky a úvodná obrazovka na čiernom pozadí.
+- Hodnoty predvyplnené z minula sú sivé; po prepísaní alebo potvrdení ✓ sa zmenia na plnú
+  farbu – hneď vidno, čo je z minula a čo dnes.
 
 ### Opravené
 

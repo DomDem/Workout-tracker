@@ -641,9 +641,13 @@ body {
   pointer-events: none;
 }
 
-/* Unconfirmed (pre-filled) values are dimmed until confirmed. */
-.set-row:not(.is-confirmed):not(.is-plan) .set-input {
-  color: var(--app-text-2);
+/* A value taken over from last time is grey until it is typed over or confirmed. */
+.set-input {
+  transition: color 240ms ease;
+}
+
+.set-field.is-prefilled .set-input {
+  color: var(--app-muted);
 }
 
 .set-row:not(.is-confirmed) .set-field:focus-within .set-input {

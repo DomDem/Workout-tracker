@@ -166,7 +166,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Prázdny tréning bez cvikov začína **mriežkou vzorov** + **Pridať cviky**.
 - Karta cviku:
   - názov, riadok **„Minule 20 kg × 8, 8, 7 · 3. 12.“** (alebo „Prvýkrát“)
-  - série `váha | opakovania | ✓`, predvyplnené: z uloženého tréningu, prázdne hodnoty z minula (séria N ← séria N, inak posledná; prvýkrát riadok nad)
+  - série `váha | opakovania | ✓`, predvyplnené: z uloženého tréningu, prázdne hodnoty z minula (séria N ← séria N, inak posledná; prvýkrát riadok nad); hodnota prevzatá z minula je **sivá**, kým ju neprepíšem alebo sériu nepotvrdím
   - ťuk na ✓ = séria potvrdená a zapísaná; nepotvrdené série sa neukladajú
   - ťuk na číslo = numerická klávesnica, swipe na sérii → Zmazať
   - **+ Séria**, menu ⋯: Poznámka / Vymeniť cvik / Odobrať z tréningu
