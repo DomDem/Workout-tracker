@@ -15,9 +15,12 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ### Pridané
 
-- **Stopky po sérii:** po potvrdení série sa pri cviku zobrazí veľké „Pauza 0:42“ – čas od
-  poslednej potvrdenej série. Na ďalšom cviku sa ukážu až po potvrdení série tam. Ďalšia séria
-  ich vynuluje. Bez nastavovania, zvuku a upozornení; pri supersérii menšie.
+- **Stopky po sérii:** po potvrdení série sa v tréningu zobrazí veľké „Pauza 0:42“ – čas od
+  poslednej potvrdenej série (beží aj po prechode na ďalší cvik). Ďalšia séria ich vynuluje.
+  Bez nastavovania, zvuku a upozornení; pri supersérii menšie.
+- **Zoznam cvikov:** ťuk na progress bar ukáže všetky cviky tréningu – hotové odškrtnuté,
+  rozrobené a čakajúce odlíšené, aktuálny zvýraznený; ťuk na cvik naň prejde.
+- **Swipe medzi cvikmi** doľava / doprava (riadky sérií ostávajú na swipe → Zmazať).
 
 ### Zmenené
 
@@ -25,8 +28,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
   čo sa dá ťuknúť, má plochu s okrajom; informácie sú iba text. Jedna tichá oceľovo modrá
   farba pre hlavnú akciu a stav.
 - Sklo (Liquid Glass) ostalo iba na spodnej lište; menu, dialógy a spodné panely sú plné.
-- Tréning má namiesto hornej lišty jeden riadok: ⋯, postup „2 / 8“ a Dokončiť – bez
-  nadpisu a času.
+- Tréning má namiesto hornej lišty jeden riadok: ⋯ a postup „2 / 8“ – bez nadpisu, času aj
+  tlačidla Dokončiť (tréning sa dokončí na poslednom cviku, odchod bez uloženia je v ⋯).
 - V tréningu je jediné menu ⋯ (hore): akcie cviku na obrazovke (Poznámka, Vymeniť cvik,
   Odobrať) aj tréningu; karta cviku už vlastné ⋯ nemá.
 - Potvrdená séria stratí plochu a ostanú iba čísla; väčšie polia (56 px) pre ovládanie počas
