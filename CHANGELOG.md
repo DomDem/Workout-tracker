@@ -15,9 +15,9 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ### Pridané
 
-- **Stopky po sérii:** po potvrdení série sa v tréningu zobrazí veľké „Pauza 0:42“ – čas od
-  poslednej potvrdenej série (beží aj po prechode na ďalší cvik). Ďalšia séria ich vynuluje.
-  Bez nastavovania, zvuku a upozornení; pri supersérii menšie.
+- **Stopky po sérii:** po potvrdení série sa pri cviku zobrazí veľké „Pauza 0:42“ – čas od
+  poslednej potvrdenej série. Na ďalšom cviku sa ukážu až po potvrdení série tam. Ďalšia séria
+  ich vynuluje. Bez nastavovania, zvuku a upozornení; pri supersérii menšie.
 
 ### Zmenené
 
@@ -33,6 +33,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
   cvičenia.
 - Tlačidlá s bežným písmom bez verzálok, mierne zaoblené rohy.
 - Ikona appky a úvodná obrazovka na čiernom pozadí.
+- Farba hovorí, čo ovládač robí: späť a zrušiť sú modrý text, potvrdenie (Uložiť, Hotovo) plné
+  modré tlačidlo, mazanie červené; v menu je zrušenie vždy tučné v samostatnej skupine.
 - Hodnoty predvyplnené z minula sú sivé; po prepísaní alebo potvrdení ✓ sa zmenia na plnú
   farbu – hneď vidno, čo je z minula a čo dnes.
 

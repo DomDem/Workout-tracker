@@ -136,6 +136,33 @@ body {
   padding: 0;
 }
 
+/* Colour says what a control does (iOS): back and cancel are steel blue, a confirmation is a
+   filled steel-blue button, destructive is red, everything else is plain text colour. */
+.ios .navbar .left .link.back,
+.ios .navbar .left .link.popup-close,
+.ios .navbar .left .link.sheet-close {
+  color: var(--app-accent);
+}
+
+.ios .navbar .right.nav-primary {
+  background: var(--app-accent);
+  box-shadow: none;
+  transition: opacity 200ms ease;
+}
+
+.ios .navbar .right.nav-primary .link,
+.ios .navbar .right.nav-primary .link strong {
+  color: var(--app-on-accent);
+}
+
+.ios .navbar .right.nav-primary .link.disabled {
+  opacity: 1;
+}
+
+.ios .navbar .right.nav-primary.is-disabled {
+  opacity: 0.35;
+}
+
 .ios .block-title,
 .ios .list .list-group-title {
   font-family: var(--app-font);
@@ -1058,6 +1085,10 @@ body {
   flex: 0 0 56px;
 }
 
+.ios .focus-nav .focus-prev.button-tonal {
+  color: var(--app-accent);
+}
+
 .focus-next {
   flex: 1;
 }
@@ -1091,7 +1122,7 @@ body {
   width: 44px;
   height: 44px;
   justify-content: center;
-  color: var(--app-text);
+  color: var(--app-accent);
 }
 
 .picker-close i.icon {

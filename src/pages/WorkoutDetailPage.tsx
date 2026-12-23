@@ -64,7 +64,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
     <Page className="workout-detail">
       <Navbar title={workout ? formatDayLabel(workout.date) : ''} backLink="História">
         {workout && (
-          <NavRight>
+          <NavRight className={editing ? 'nav-primary' : undefined}>
             {editing ? (
               <Link onClick={() => setEditing(false)}>
                 <strong>Hotovo</strong>

@@ -156,7 +156,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 
 **S rozpracovaným tréningom** (pokračuje sa aj po zatvorení appky) – **jeden cvik naraz, bez scrollovania** (ako Hevy):
 - **Jeden horný riadok**: **jediné menu ⋯ tréningu** – najprv cvik na obrazovke pod jeho názvom (Poznámka / Vymeniť cvik / Odobrať z tréningu; pri supersérii oba cviky), potom Tréning (Pridať cviky / Zrušiť tréning); karta cviku v tréningu vlastné ⋯ nemá; **progress bar** – tenký segmentový pruh, jeden segment na cvik, vyplnený podľa potvrdených sérií – s „2 / 5“ a vpravo **Dokončiť**. Ťuk na segment = prejsť na cvik. Bez nadpisu a času; trvanie ukáže obrazovka „Dobrá práca!“.
-- **Stopky po sérii**: po ťuknutí na ✓ sa vo voľnom mieste nad cvikom ukáže **„Pauza 1:42“** – čas od poslednej potvrdenej série v tréningu (aj po prechode na ďalší cvik). Každá ďalšia potvrdená séria ich vynuluje. Bez nastavovania, zvuku a upozornení; pri supersérii menšie nad kartami. Sú to iba údaje na obrazovke, neukladajú sa.
+- **Stopky po sérii**: po ťuknutí na ✓ sa vo voľnom mieste nad cvikom ukáže **„Pauza 1:42“** – čas od poslednej potvrdenej série. Vidno ich **iba pri cviku, ktorého sériu som potvrdil**; po prechode na ďalší cvik zmiznú a ukážu sa až po potvrdení série tam (návrat na pôvodný cvik ich ukáže znova). Každá ďalšia potvrdená séria ich vynuluje. Bez nastavovania, zvuku a upozornení; pri supersérii menšie nad kartami. Sú to iba údaje na obrazovke, neukladajú sa.
 - Pri tréningu bez šablóny malý ukazovateľ **Vzory n/9**.
 - Počas tréningu je **tab bar skrytý** (tréning má celú obrazovku, ako v Hevy); vráti sa po Dokončiť / Zrušiť.
 - **Superséria** = jedna stránka s oboma cvikmi (štítok „A1 · Superséria“), jeden segment v progress bare.
@@ -242,6 +242,7 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
 2. **Čierna je ticho.** Tmavý režim je čisto čierny (OLED). Žiadne podklady pod textom, žiadne čiary navyše.
 3. **Iba to podstatné.** Jedna informácia na riadok. Čo netreba počas série, je v menu ⋯ alebo v detaile. Žiadne kresby cvikov, obrázky vzorov ani ilustrácie.
 4. **Jedna tichá farba.** Vyblednutá oceľová modrá iba na hlavnú akciu, potvrdenú sériu a aktívny tab. Červená iba na deštruktívne akcie.
+   **Farba hovorí, čo ovládač robí (ako v iOS):** potvrdenie (Uložiť, Hotovo, Spustiť) = plné modré tlačidlo; **späť a zrušiť** (šípka späť, Zrušiť, zatvoriť ✕, predošlý cvik) = modrý text na ploche; deštruktívne (Zmazať, Odobrať, Zrušiť tréning) = červený text; ostatné akcie = biely/čierny text na ploche. V menu je zrušenie vždy tučné v samostatnej skupine dole.
 5. **Sklo iba na tab bare.** Jediný sklenený prvok (iOS 26 **Liquid Glass**) je plávajúci tab bar; počas tréningu je skrytý. Tlačidlá v navbare, sheety, menu a dialógy sú plné.
 6. **Potvrdená séria stratí plochu** – zostane z nej text a modré ✓, takže hneď vidno, čo ešte čaká. **Ďalší cvik** sa rozsvieti na modro, až keď sú všetky série hotové.
 

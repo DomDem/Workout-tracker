@@ -27,7 +27,7 @@ import {
   type LastPerformance,
 } from '../db/workouts'
 import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
-import { clearRest, markRest, unmarkRest, useRestStart } from '../hooks/useRest'
+import { clearRest, markRest, shiftRest, unmarkRest, useRest } from '../hooks/useRest'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { showWinner } from '../hooks/useWinner'
 import { escapeHtml, exerciseMenuGroup } from '../lib/dialogs'
@@ -135,7 +135,7 @@ function ActiveWorkout({
   activeTemplate: Template | undefined
 }) {
   const [drafts, updateDrafts] = useDrafts(workout.id)
-  const restStart = useRestStart(workout.id)
+  const rest = useRest(workout.id)
   const [picker, setPicker] = useState<PickerState>(null)
   // Keep the last picker config while the sheet animates closed.
   const [pickerConfig, setPickerConfig] = useState<Exclude<PickerState, null>>({ mode: 'add' })
@@ -211,6 +211,7 @@ function ActiveWorkout({
       d.splice(index, 1)
       return d
     })
+    shiftRest(workout.id, index)
     await removeEntry(workout.id, index)
   }
 
@@ -384,7 +385,10 @@ function ActiveWorkout({
         className={`focus-card is-${direction}${page.length > 1 ? ' is-pair' : ' is-single'}`}
         key={`page-${current}`}
       >
-        {restStart !== null && <RestStopwatch start={restStart} compact={page.length > 1} />}
+        {/* Only at the exercise whose set started the rest; elsewhere it would be noise. */}
+        {rest && page.includes(rest.entry) && (
+          <RestStopwatch start={rest.at} compact={page.length > 1} />
+        )}
         {page.map((i) => {
           const entry = workout.entries[i]
           return (
@@ -535,7 +539,6 @@ function confirmFinish(workout: Workout) {
           { text: escapeHtml(`Dokončiť tréning?${note}`), label: true },
           {
             text: 'Dokončiť',
-            strong: true,
             onClick: async () => {
               vibrate(20)
               await finishWorkout(workout.id)
@@ -546,7 +549,7 @@ function confirmFinish(workout: Workout) {
             },
           },
         ],
-        [{ text: 'Pokračovať v tréningu' }],
+        [{ text: 'Pokračovať v tréningu', strong: true }],
       ],
     })
     .open()

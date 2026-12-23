@@ -42,21 +42,30 @@ export function unmarkRest(workoutId: string, entry: number, set: number) {
   }
 }
 
+/** An exercise was removed from the workout: keep the mark on the same exercise. */
+export function shiftRest(workoutId: string, removedEntry: number) {
+  const mark = read(workoutId)
+  if (!mark || mark.entry < removedEntry) return
+  if (mark.entry === removedEntry) localStorage.removeItem(key(workoutId))
+  else localStorage.setItem(key(workoutId), JSON.stringify({ ...mark, entry: mark.entry - 1 }))
+  notify()
+}
+
 export function clearRest(workoutId: string) {
   localStorage.removeItem(key(workoutId))
   notify()
 }
 
-/** Start of the current rest (epoch ms), or null before the first confirmed set. */
-export function useRestStart(workoutId: string): number | null {
-  const [start, setStart] = useState(() => read(workoutId)?.at ?? null)
+/** The current rest: when it started (epoch ms) and at which exercise; null before the first set. */
+export function useRest(workoutId: string): { at: number; entry: number } | null {
+  const [mark, setMark] = useState(() => read(workoutId))
   useEffect(() => {
-    const update = () => setStart(read(workoutId)?.at ?? null)
+    const update = () => setMark(read(workoutId))
     update()
     window.addEventListener(EVENT, update)
     return () => window.removeEventListener(EVENT, update)
   }, [workoutId])
-  return start
+  return mark ? { at: mark.at, entry: mark.entry } : null
 }
 
 /** "0:07", "1:42", "12:05", "1:02:09". */
