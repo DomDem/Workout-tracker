@@ -100,12 +100,17 @@ body {
   color: var(--app-text);
 }
 
+.ios .popup .navbar .left .link,
 .ios .navbar .right .link strong {
   font-weight: 600;
   font-size: 14px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--app-accent);
+}
+
+.ios .popup .navbar .left .link {
+  color: var(--app-text-2);
 }
 
 .ios .block-title,
