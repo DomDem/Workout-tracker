@@ -62,24 +62,27 @@ Appka pri prvom spustení pridá tieto cviky. Ak už cvik s rovnakým názvom ex
 
 | Cvik | Vzor |
 |------|------|
-| Dipy, Deficitné kľuky | Horizontálny tlak |
+| Dipy, Deficitné kľuky, Bench press, Rozpažovanie na kladke zdola nahor | Horizontálny tlak |
 | Pike kľuky | Vertikálny tlak |
-| Príťahy na kruhoch, úzky úchop | Horizontálny ťah |
-| Zhyby | Vertikálny ťah |
-| Výpady v chôdzi, Výpady na mieste (split squat), Bulharské drepy, Sissy drepy | Nohy – koleno |
-| Bočné zdvihy na kruhoch → upright rows | Ramená – upažovanie |
-| Pelican curl, Bicepsový zdvih na kruhoch, Zhyby podhmatom – horná polovica | Biceps |
-| Skull crusher na kruhoch, JM press, Bench dip | Triceps |
+| Príťahy na kruhoch, úzky úchop, Veslovanie na kladke | Horizontálny ťah |
+| Zhyby, Sťahovanie hornej kladky | Vertikálny ťah |
+| Výpady v chôdzi, Výpady na mieste (split squat), Bulharské drepy, Sissy drepy, Predkopávanie na stroji | Nohy – koleno |
+| Zakopávanie na stroji | Nohy – bedrá |
+| Bočné zdvihy na kruhoch → upright rows, Upažovanie s jednoručkami | Ramená – upažovanie |
+| Pelican curl, Bicepsový zdvih na kruhoch, Zhyby podhmatom – horná polovica, Bayesian curl | Biceps |
+| Skull crusher na kruhoch, JM press, Bench dip, Tricepsové sťahovanie kladky | Triceps |
 
 Cvik so záťažou a bez nej je **ten istý cvik** (záťaž sa zapisuje ako pridaná váha), aby sa progres sledoval spolu.
 
 ## Predvolené tréningy
 
-Appka pridá dva uložené tréningy (ak tréning s takým názvom ešte neexistuje):
+Appka pridá tri uložené tréningy (ak tréning s takým názvom ešte neexistuje; Tréning C od 0.11.0 aj do telefónu, kde už A a B sú). Ak už existuje vlastný cvik s rovnakým názvom, tréning použije ten:
 
 **Tréning A:** Výpady v chôdzi 2 × 30–40 krokov (so záťažou, do zlyhania, pauza 3–4 min) · Dipy 2 × 6–8 (so záťažou, dorovnanie) · Zhyby 2 × 6–8 · Pike kľuky 2 × 6–10 · Príťahy na kruhoch, úzky úchop 2 × 10–12 (výdrž hore) · Bočné zdvihy na kruhoch → upright rows 2 × do zlyhania · **superséria** Pelican curl + Bicepsový zdvih na kruhoch 2× · **superséria** Skull crusher na kruhoch + JM press 2×.
 
 **Tréning B:** Bulharské drepy 2 × 8–12 na nohu · Sissy drepy 2 × 8–15 · Zhyby 2 × 6–8 (so záťažou) · Dipy 2 × 6–8 · Pike kľuky 2 × 6–10 · Deficitné kľuky 2 × 6–8 (so záťažou) · Bočné zdvihy na kruhoch → upright rows 2 × do zlyhania · **superséria** Bicepsový zdvih na kruhoch + Zhyby podhmatom – horná polovica 2× · **superséria** JM press (so záťažou) + Bench dip 2×.
+
+**Tréning C (fitko):** Predkopávanie na stroji · Zakopávanie na stroji · Bench press · Sťahovanie hornej kladky (jednou rukou) · Rozpažovanie na kladke zdola nahor (jednou rukou) · Veslovanie na kladke · Upažovanie s jednoručkami · Tricepsové sťahovanie kladky · Bayesian curl (jednou rukou) – každý 2 série, váhy a opakovania z minula.
 
 ---
 
@@ -179,7 +182,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
   - **+ Séria** (akcie cviku sú v zozname cvikov › Upraviť)
 - **+ Pridať cviky**, **Zrušiť tréning** (s potvrdením).
 - **Dokončiť** → potvrdenie → **obrazovka „Dobrá práca!“** (zhrnutie): hore **Pridať fotku** (odfotiť alebo vybrať
-  z galérie); fotka potom vyplní hornú polovicu (ťuk → Nová fotka / Odstrániť fotku). Pod ňou veľký nadpis,
+  z galérie); fotka potom vyplní hornú polovicu cez celú šírku a dole plynulo prejde do pozadia, kde začína text (ťuk → Nová fotka / Odstrániť fotku). Pod ňou veľký nadpis,
   názov a dátum, **čas od – do** („17:02 – 18:14“), trvanie, počet cvikov a sérií, **nové rekordy** (prekonaná
   najvyššia váha / najviac opakovaní oproti predošlým tréningom) a **cviky so sériami**. Tlačidlo **Hotovo**;
   pri tréningu bez šablóny aj **Uložiť ako tréning**.
@@ -208,7 +211,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Zoznam dokončených tréningov, najnovšie hore, zoskupené podľa mesiaca.
 - Riadok: názov uloženého tréningu (alebo „Tréning“), dátum („So 6. 12.“), počet sérií a trvanie, zoznam cvikov;
   pri tréningu s fotkou jej malý náhľad vľavo.
-- Ťuk → **detail tréningu:** hore fotka (ak je; ťuk → Nová fotka / Odstrániť fotku), čas od – do a trvanie,
+- Ťuk → **detail tréningu:** hore fotka (ak je) cez celú šírku, prechádza do pozadia pod nadpisom (ťuk → Nová fotka / Odstrániť fotku), čas od – do a trvanie,
   cviky, série, poznámky. Menu ⋯:
   - **Upraviť** (zmena váh/opakovaní, pridanie/zmazanie série alebo cviku, poznámky)
   - **Pridať fotku** (keď tréning fotku nemá)
@@ -322,7 +325,8 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
 8. **0.8.0:** veľké pixel-art kresby všetkých predvolených cvikov, veľký obrázok v tréningu, náhľady v zoznamoch.
 9. **0.9.0:** vizuálna identita „Železo“ – preč všetky obrázky, nové písmo a farby, menej informácií na obrazovkách, sklo iba na ovládaní, tab bar nižšie.
 10. **0.10.0:** identita „Železo, čierne“ – čistá čierna (OLED), plocha = tlačidlo, sklo iba na tab bare, jeden horný riadok v tréningu, stopky po sérii, zhrnutie tréningu s fotkou.
-11. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
+11. **0.11.0:** Tréning C (fitko), fotka cez celú šírku s prechodom do pozadia.
+12. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
 

@@ -63,10 +63,32 @@ export const DEFAULT_EXERCISES: readonly DefaultExercise[] = [
   },
   { icon: 'jm-press', name: 'JM press', patternId: 9, formerNames: ['JM press (triceps push-up)'] },
   { icon: 'bench-dip', name: 'Bench dip', patternId: 9 },
+  // Gym (Tréning C)
+  { icon: 'leg-extension', name: 'Predkopávanie na stroji', patternId: 5 },
+  { icon: 'leg-curl', name: 'Zakopávanie na stroji', patternId: 6 },
+  { icon: 'bench-press', name: 'Bench press', patternId: 1 },
+  { icon: 'single-arm-pulldown', name: 'Sťahovanie hornej kladky', patternId: 4 },
+  { icon: 'single-arm-cable-fly', name: 'Rozpažovanie na kladke zdola nahor', patternId: 1 },
+  { icon: 'cable-row', name: 'Veslovanie na kladke', patternId: 3 },
+  { icon: 'dumbbell-lateral-raise', name: 'Upažovanie s jednoručkami', patternId: 7 },
+  { icon: 'triceps-pushdown', name: 'Tricepsové sťahovanie kladky', patternId: 9 },
+  { icon: 'bayesian-curl', name: 'Bayesian curl', patternId: 8 },
 ]
 
 /** Exercises first added in seed version 2. */
 const NEW_IN_V2 = ['deficit-pushup', 'ring-row', 'sissy-squat', 'ring-lateral-raise']
+/** Exercises first added in seed version 3 (gym, Tréning C). */
+const NEW_IN_V3 = [
+  'leg-extension',
+  'leg-curl',
+  'bench-press',
+  'single-arm-pulldown',
+  'single-arm-cable-fly',
+  'cable-row',
+  'dumbbell-lateral-raise',
+  'triceps-pushdown',
+  'bayesian-curl',
+]
 
 type PlanItem = {
   icon: string
@@ -78,10 +100,11 @@ type PlanItem = {
   superset?: string
 }
 
-/** The user's two training plans (SPEC „Predvolené tréningy“). */
-export const DEFAULT_PLANS: ReadonlyArray<{ name: string; items: PlanItem[] }> = [
+/** The user's training plans (SPEC „Predvolené tréningy“); seed = the step that adds it. */
+export const DEFAULT_PLANS: ReadonlyArray<{ name: string; seed: 2 | 3; items: PlanItem[] }> = [
   {
     name: 'Tréning A',
+    seed: 2,
     items: [
       {
         icon: 'walking-lunges',
@@ -103,6 +126,7 @@ export const DEFAULT_PLANS: ReadonlyArray<{ name: string; items: PlanItem[] }> =
   },
   {
     name: 'Tréning B',
+    seed: 2,
     items: [
       {
         icon: 'bulgarian-split-squat',
@@ -123,10 +147,26 @@ export const DEFAULT_PLANS: ReadonlyArray<{ name: string; items: PlanItem[] }> =
       { icon: 'bench-dip', sets: 2, note: 'do vyčerpania', superset: 'b' },
     ],
   },
+  {
+    name: 'Tréning C',
+    seed: 3,
+    items: [
+      { icon: 'leg-extension', sets: 2 },
+      { icon: 'leg-curl', sets: 2 },
+      { icon: 'bench-press', sets: 2 },
+      { icon: 'single-arm-pulldown', sets: 2, note: 'jednou rukou' },
+      { icon: 'single-arm-cable-fly', sets: 2, note: 'jednou rukou' },
+      { icon: 'cable-row', sets: 2 },
+      { icon: 'dumbbell-lateral-raise', sets: 2 },
+      { icon: 'triceps-pushdown', sets: 2 },
+      { icon: 'bayesian-curl', sets: 2, note: 'jednou rukou' },
+    ],
+  },
 ]
 
 const FLAG_V1 = 'workout-tracker:seeded-defaults-v1'
 const FLAG_V2 = 'workout-tracker:seeded-defaults-v2'
+const FLAG_V3 = 'workout-tracker:seeded-defaults-v3'
 
 export const normalizeName = (s: string) =>
   s
@@ -141,7 +181,8 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>
  * Seeds default exercises and plans, step by step, once per device:
  * v1 – default exercises (on a fresh device all of them);
  * v2 – Slovak names for v1 exercises the user didn't rename, the new exercises,
- *      and the plans „Tréning A“ and „Tréning B“ (if no template has that name).
+ *      and the plans „Tréning A“ and „Tréning B“ (if no template has that name);
+ * v3 – gym exercises and the plan „Tréning C“.
  * Anything the user deletes later doesn't come back.
  */
 export async function seedDefaults(
@@ -160,9 +201,19 @@ export async function seedDefaults(
         database,
         DEFAULT_EXERCISES.filter((d) => NEW_IN_V2.includes(d.icon)),
       )
-      result.plans += await addPlans(database)
+      result.plans += await addPlans(database, 2)
     })
     storage.setItem(FLAG_V2, '1')
+  }
+  if (!storage.getItem(FLAG_V3)) {
+    await database.transaction('rw', database.exercises, database.templates, async () => {
+      result.added += await addMissing(
+        database,
+        DEFAULT_EXERCISES.filter((d) => NEW_IN_V3.includes(d.icon)),
+      )
+      result.plans += await addPlans(database, 3)
+    })
+    storage.setItem(FLAG_V3, '1')
   }
   return result
 }
@@ -201,17 +252,23 @@ async function renameFormer(database: WorkoutDatabase) {
   return n
 }
 
-async function addPlans(database: WorkoutDatabase) {
+async function addPlans(database: WorkoutDatabase, seed: 2 | 3) {
   const exercises = await database.exercises.toArray()
   const byIcon = new Map(exercises.filter((e) => e.icon).map((e) => [e.icon!, e.id]))
+  // A user's own exercise with the default's name (not added by addMissing) is used instead.
+  const byName = new Map(exercises.map((e) => [normalizeName(e.name), e.id]))
+  const exerciseFor = (icon: string) => {
+    const d = DEFAULT_EXERCISES.find((x) => x.icon === icon)
+    return byIcon.get(icon) ?? (d && byName.get(normalizeName(d.name)))
+  }
   const existing = new Set((await database.templates.toArray()).map((t) => normalizeName(t.name)))
   let n = 0
-  for (const [i, plan] of DEFAULT_PLANS.entries()) {
+  for (const [i, plan] of DEFAULT_PLANS.filter((p) => p.seed === seed).entries()) {
     if (existing.has(normalizeName(plan.name))) continue
     const supersetIds = new Map<string, string>()
     const items: TemplateItem[] = []
     for (const p of plan.items) {
-      const exerciseId = byIcon.get(p.icon)
+      const exerciseId = exerciseFor(p.icon)
       if (!exerciseId) continue
       const set: TemplateSet = { weight: null, reps: p.reps ?? null }
       if (p.repsMax) set.repsMax = p.repsMax
