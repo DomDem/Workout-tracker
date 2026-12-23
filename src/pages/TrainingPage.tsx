@@ -21,6 +21,7 @@ import {
   getActiveWorkout,
   lastPerformance,
   removeEntry,
+  setEntryNote,
   startWorkout,
   swapEntryExercise,
   type LastPerformance,
@@ -29,7 +30,7 @@ import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
 import { clearRest, markRest, unmarkRest, useRestStart } from '../hooks/useRest'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { showWinner } from '../hooks/useWinner'
-import { escapeHtml } from '../lib/dialogs'
+import { escapeHtml, exerciseMenuGroup } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
 import { plural } from '../lib/plural'
 
@@ -253,11 +254,23 @@ function ActiveWorkout({
     setStoredIndex(Math.min(Math.max(0, index), pages.length - 1))
   }
 
+  // The only menu while training: the exercise(s) on screen first, then the workout.
   function workoutMenu() {
+    const exerciseGroups = page.map((i) => {
+      const entry = workout.entries[i]
+      return exerciseMenuGroup(exercises?.get(entry.exerciseId)?.name ?? 'Neznámy cvik', {
+        note: entry.note,
+        onNote: (note) => void setEntryNote(workout.id, i, note),
+        onSwap: () => openPicker({ mode: 'swap', index: i }),
+        onRemove: () => void handleRemove(i),
+      })
+    })
     f7.actions
       .create({
         buttons: [
+          ...exerciseGroups,
           [
+            ...(exerciseGroups.length > 0 ? [{ text: 'Tréning', label: true }] : []),
             { text: 'Pridať cviky', onClick: () => openPicker({ mode: 'add' }) },
             { text: 'Zrušiť tréning', color: 'red', onClick: () => confirmCancel(workout) },
           ],
@@ -385,6 +398,7 @@ function ActiveWorkout({
               plan={planFor(entry.exerciseId)}
               supersetLabel={supersetLetters.get(i)}
               drafts={drafts[i] ?? []}
+              hideMenu
               onDraftsChange={(rows) =>
                 updateDrafts((d) => {
                   d[i] = rows

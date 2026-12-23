@@ -27,6 +27,8 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - Sklo (Liquid Glass) ostalo iba na spodnej lište; menu, dialógy a spodné panely sú plné.
 - Tréning má namiesto hornej lišty jeden riadok: ⋯, postup „2 / 8“ a Dokončiť – bez
   nadpisu a času.
+- V tréningu je jediné menu ⋯ (hore): akcie cviku na obrazovke (Poznámka, Vymeniť cvik,
+  Odobrať) aj tréningu; karta cviku už vlastné ⋯ nemá.
 - Potvrdená séria stratí plochu a ostanú iba čísla; väčšie polia (56 px) pre ovládanie počas
   cvičenia.
 - Tlačidlá s bežným písmom bez verzálok, mierne zaoblené rohy.

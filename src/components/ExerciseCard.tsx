@@ -27,6 +27,8 @@ interface Props {
   exercise: Exercise | undefined
   last: LastPerformance | undefined
   drafts: DraftRow[]
+  /** No ⋯ on the card: while training its actions live in the workout menu on top. */
+  hideMenu?: boolean
   onDraftsChange: (rows: DraftRow[]) => void
   /** Menu ⋯ → Vymeniť cvik. */
   onSwap: () => void
@@ -196,9 +198,11 @@ export default function ExerciseCard(props: Props) {
             </div>
           )}
         </div>
-        <a className="link icon-only exercise-menu" onClick={menu} aria-label="Menu cviku">
-          <Glyph name="more" size={20} />
-        </a>
+        {!props.hideMenu && (
+          <a className="link icon-only exercise-menu" onClick={menu} aria-label="Menu cviku">
+            <Glyph name="more" size={20} />
+          </a>
+        )}
       </li>
 
       {rows.map((row, n) => (

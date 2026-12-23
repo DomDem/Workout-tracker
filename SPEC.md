@@ -155,7 +155,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Nový cvik dostane toľko sérií a opakovaní ako minule (alebo 3 prázdne). Prázdna váha = pri spustení sa použije váha z minula.
 
 **S rozpracovaným tréningom** (pokračuje sa aj po zatvorení appky) – **jeden cvik naraz, bez scrollovania** (ako Hevy):
-- **Jeden horný riadok**: menu ⋯ (Pridať cviky / Zrušiť tréning), **progress bar** – tenký segmentový pruh, jeden segment na cvik, vyplnený podľa potvrdených sérií – s „2 / 5“ a vpravo **Dokončiť**. Ťuk na segment = prejsť na cvik. Bez nadpisu a času; trvanie ukáže obrazovka „Dobrá práca!“.
+- **Jeden horný riadok**: **jediné menu ⋯ tréningu** – najprv cvik na obrazovke pod jeho názvom (Poznámka / Vymeniť cvik / Odobrať z tréningu; pri supersérii oba cviky), potom Tréning (Pridať cviky / Zrušiť tréning); karta cviku v tréningu vlastné ⋯ nemá; **progress bar** – tenký segmentový pruh, jeden segment na cvik, vyplnený podľa potvrdených sérií – s „2 / 5“ a vpravo **Dokončiť**. Ťuk na segment = prejsť na cvik. Bez nadpisu a času; trvanie ukáže obrazovka „Dobrá práca!“.
 - **Stopky po sérii**: po ťuknutí na ✓ sa vo voľnom mieste nad cvikom ukáže **„Pauza 1:42“** – čas od poslednej potvrdenej série v tréningu (aj po prechode na ďalší cvik). Každá ďalšia potvrdená séria ich vynuluje. Bez nastavovania, zvuku a upozornení; pri supersérii menšie nad kartami. Sú to iba údaje na obrazovke, neukladajú sa.
 - Pri tréningu bez šablóny malý ukazovateľ **Vzory n/9**.
 - Počas tréningu je **tab bar skrytý** (tréning má celú obrazovku, ako v Hevy); vráti sa po Dokončiť / Zrušiť.
@@ -169,7 +169,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
   - série `váha | opakovania | ✓`, predvyplnené: z uloženého tréningu, prázdne hodnoty z minula (séria N ← séria N, inak posledná; prvýkrát riadok nad); hodnota prevzatá z minula je **sivá**, kým ju neprepíšem alebo sériu nepotvrdím
   - ťuk na ✓ = séria potvrdená a zapísaná; nepotvrdené série sa neukladajú
   - ťuk na číslo = numerická klávesnica, swipe na sérii → Zmazať
-  - **+ Séria**, menu ⋯: Poznámka / Vymeniť cvik / Odobrať z tréningu
+  - **+ Séria** (akcie cviku sú v hornom menu ⋯ tréningu)
 - **+ Pridať cviky**, **Zrušiť tréning** (s potvrdením).
 - **Dokončiť** → potvrdenie → **obrazovka „Dobrá práca!“**: veľký nadpis, trvanie, počet cvikov a sérií,
   **nové rekordy** (prekonaná najvyššia váha / najviac opakovaní oproti predošlým tréningom). Tlačidlo **Hotovo**;
