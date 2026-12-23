@@ -1,8 +1,16 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { BACKUP_FORMAT, BackupError, createBackup, parseBackup, restoreBackup } from './backup'
+import {
+  BACKUP_FORMAT,
+  BACKUP_VERSION,
+  BackupError,
+  createBackup,
+  parseBackup,
+  restoreBackup,
+} from './backup'
 import { WorkoutDatabase, newId } from './db'
+import { savePhoto } from './photos'
 import type { Exercise, Template, Workout } from './types'
 
 let database: WorkoutDatabase
@@ -109,6 +117,46 @@ describe('backup', () => {
     expect(await database.templates.count()).toBe(0)
   })
 
+  it('exports photos only when asked, and they survive the round trip', async () => {
+    const data = await seed()
+    const id = data.workouts[0].id
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 250, 0xff, 0xd9])
+    await savePhoto(id, new Blob([jpeg], { type: 'image/jpeg' }), database)
+
+    expect((await createBackup(database)).photos).toBeUndefined()
+    const backup = await createBackup(database, { photos: true })
+    expect(backup.photos).toHaveLength(1)
+    expect(backup.photos![0].data).toMatch(/^data:image\/jpeg;base64,/)
+
+    const other = new WorkoutDatabase(`test-${newId()}`)
+    try {
+      await restoreBackup(parseBackup(JSON.stringify(backup)), other)
+      const photo = await other.photos.get(id)
+      expect(photo?.type).toBe('image/jpeg')
+      expect(new Uint8Array(photo!.data)).toEqual(jpeg)
+    } finally {
+      await other.delete()
+    }
+  })
+
+  it('a backup with photos replaces them; one without keeps those of its workouts', async () => {
+    const data = await seed()
+    const [kept, gone] = data.workouts
+    const image = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' })
+    await savePhoto(kept.id, image, database)
+    await savePhoto(gone.id, image, database)
+
+    // Snapshot / older file: no photos – keep the photo of a workout that is still there.
+    const snapshot = await createBackup(database)
+    snapshot.workouts = snapshot.workouts.filter((w) => w.id !== gone.id)
+    await restoreBackup(snapshot, database)
+    expect(await database.photos.toCollection().primaryKeys()).toEqual([kept.id])
+
+    // Exported file with an empty photo list: photos are replaced (= removed).
+    await restoreBackup({ ...(await createBackup(database)), photos: [] }, database)
+    expect(await database.photos.count()).toBe(0)
+  })
+
   it('leaves data untouched when the import fails midway', async () => {
     const data = await seed()
     const backup = await createBackup(database)
@@ -178,13 +226,34 @@ describe('parseBackup', () => {
       })),
     }
     const parsed = parseBackup(JSON.stringify(v1))
-    expect(parsed.version).toBe(2)
+    expect(parsed.version).toBe(BACKUP_VERSION)
     expect(parsed.templates[0].items[0].sets).toEqual([
       { weight: null, reps: null },
       { weight: null, reps: null },
       { weight: null, reps: null },
     ])
     expect(parsed.templates[0].createdAt).toBeTruthy()
+  })
+
+  it('rejects a photo of a missing workout, a duplicate or a broken image', async () => {
+    const backup = await validBackup()
+    const photo = {
+      workoutId: backup.workouts[0].id,
+      createdAt: '2026-12-03T18:10:00.000Z',
+      data: 'data:image/jpeg;base64,AQID',
+    }
+    expect(parseBackup(JSON.stringify({ ...backup, photos: [photo] })).photos).toEqual([photo])
+    expect(() =>
+      parseBackup(JSON.stringify({ ...backup, photos: [{ ...photo, workoutId: 'x' }] })),
+    ).toThrow(/neexistujúci tréning/)
+    expect(() => parseBackup(JSON.stringify({ ...backup, photos: [photo, photo] }))).toThrow(
+      /duplicitné/,
+    )
+    expect(() =>
+      parseBackup(
+        JSON.stringify({ ...backup, photos: [{ ...photo, data: 'data:text/html,<b>' }] }),
+      ),
+    ).toThrow(BackupError)
   })
 
   it('accepts decimal weights like 1,25 kg', async () => {

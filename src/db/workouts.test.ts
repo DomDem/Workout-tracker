@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { savePhoto } from './photos'
 import { WorkoutDatabase, newId } from './db'
 import {
   changeExercisePattern,
@@ -104,10 +105,12 @@ describe('workout lifecycle', () => {
     await expect(reorderEntries(w.id, [0, 1], db)).rejects.toThrow()
   })
 
-  it('cancel deletes the workout', async () => {
+  it('cancel deletes the workout with its photo', async () => {
     const w = await startWorkout([], undefined, db)
+    await savePhoto(w.id, new Blob([new Uint8Array([1])], { type: 'image/jpeg' }), db)
     await cancelWorkout(w.id, db)
     expect(await db.workouts.count()).toBe(0)
+    expect(await db.photos.count()).toBe(0)
   })
 })
 

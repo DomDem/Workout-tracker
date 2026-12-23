@@ -109,6 +109,12 @@ Set
   weight          // kg; pri cvikoch s vlastnou váhou = PRIDANÁ váha (vesta), 0 = vlastná váha
   reps
 
+WorkoutPhoto      // fotka z tréningu (najviac jedna na tréning), samostatná tabuľka
+  workoutId
+  type            // "image/jpeg"
+  data            // obrázok zmenšený na max. 1280 px
+  createdAt
+
 Template          // "uložený tréning"
   id
   name            // "Fitko A", "Hrazda + vesta"
@@ -172,8 +178,10 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
   - ťuk na číslo = numerická klávesnica, swipe na sérii → Zmazať
   - **+ Séria** (akcie cviku sú v zozname cvikov › Upraviť)
 - **+ Pridať cviky**, **Zrušiť tréning** (s potvrdením).
-- **Dokončiť** → potvrdenie → **obrazovka „Dobrá práca!“**: veľký nadpis, trvanie, počet cvikov a sérií,
-  **nové rekordy** (prekonaná najvyššia váha / najviac opakovaní oproti predošlým tréningom). Tlačidlo **Hotovo**;
+- **Dokončiť** → potvrdenie → **obrazovka „Dobrá práca!“** (zhrnutie): hore **Pridať fotku** (odfotiť alebo vybrať
+  z galérie); fotka potom vyplní hornú polovicu (ťuk → Nová fotka / Odstrániť fotku). Pod ňou veľký nadpis,
+  názov a dátum, **čas od – do** („17:02 – 18:14“), trvanie, počet cvikov a sérií, **nové rekordy** (prekonaná
+  najvyššia váha / najviac opakovaní oproti predošlým tréningom) a **cviky so sériami**. Tlačidlo **Hotovo**;
   pri tréningu bez šablóny aj **Uložiť ako tréning**.
 - Úpravy počas tréningu **nemenia** uložený tréning.
 
@@ -198,9 +206,12 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Hore **kalendár mesiaca** (Po–Ne) s bodkou pod každým dňom s tréningom, šípky na predošlý/ďalší mesiac,
   počet tréningov v mesiaci. Ťuk na deň s tréningom → zoznam sa zúži na ten deň („Zobraziť všetky“).
 - Zoznam dokončených tréningov, najnovšie hore, zoskupené podľa mesiaca.
-- Riadok: názov uloženého tréningu (alebo „Tréning“), dátum („So 6. 12.“), počet sérií a trvanie, zoznam cvikov.
-- Ťuk → **detail tréningu:** cviky, série, poznámky. Menu ⋯:
+- Riadok: názov uloženého tréningu (alebo „Tréning“), dátum („So 6. 12.“), počet sérií a trvanie, zoznam cvikov;
+  pri tréningu s fotkou jej malý náhľad vľavo.
+- Ťuk → **detail tréningu:** hore fotka (ak je; ťuk → Nová fotka / Odstrániť fotku), čas od – do a trvanie,
+  cviky, série, poznámky. Menu ⋯:
   - **Upraviť** (zmena váh/opakovaní, pridanie/zmazanie série alebo cviku, poznámky)
+  - **Pridať fotku** (keď tréning fotku nemá)
   - **Uložiť ako tréning**
   - **Zmazať tréning** (s potvrdením)
 
@@ -218,7 +229,9 @@ vymazanie dát Safari, chyba pri migrácii dát. Preto:
 
 1. **Automatické kópie v telefóne** (samostatná databáza, posledných 10): denne, pri každej novej verzii appky,
    **pred migráciou dát** (skopíruje dáta ešte pred tým, ako ich nová verzia zmení), pred importom a pred obnovením.
-2. **Záloha mimo telefónu** = exportovaný súbor (Súbory / iCloud). Jediná, ktorá prežije odstránenie appky.
+   Denné kópie a kópie pri novej verzii sú **bez fotiek** (inak by zaplnili telefón); obnovenie z kópie bez fotiek
+   fotky tréningov ponechá.
+2. **Záloha mimo telefónu** = exportovaný súbor (Súbory / iCloud), **vrátane fotiek**. Jediná, ktorá prežije odstránenie appky.
    Appka jemne pripomenie export: ak ešte nikdy nebol, týždeň po prvom tréningu; inak 14 dní po poslednom exporte,
    ak pribudli tréningy. Pripomienka sa dá odložiť (3 dni).
 
@@ -308,7 +321,7 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
    kompaktné karty a detail tréningu, vzhľad (tmavomodrý/čierny, jemná modrá), animácie tabov.
 8. **0.8.0:** veľké pixel-art kresby všetkých predvolených cvikov, veľký obrázok v tréningu, náhľady v zoznamoch.
 9. **0.9.0:** vizuálna identita „Železo“ – preč všetky obrázky, nové písmo a farby, menej informácií na obrazovkách, sklo iba na ovládaní, tab bar nižšie.
-10. **0.10.0:** identita „Železo, čierne“ – čistá čierna (OLED), plocha = tlačidlo, sklo iba na tab bare, jeden horný riadok v tréningu, stopky po sérii.
+10. **0.10.0:** identita „Železo, čierne“ – čistá čierna (OLED), plocha = tlačidlo, sklo iba na tab bare, jeden horný riadok v tréningu, stopky po sérii, zhrnutie tréningu s fotkou.
 11. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body

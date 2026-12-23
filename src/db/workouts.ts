@@ -114,8 +114,12 @@ export const finishWorkout = (workoutId: string, database?: WorkoutDatabase) =>
     database,
   )
 
+/** Deletes the workout (cancelled, or removed from History) together with its photo. */
 export async function cancelWorkout(workoutId: string, database: WorkoutDatabase = db) {
-  await database.workouts.delete(workoutId)
+  await database.transaction('rw', database.workouts, database.photos, async () => {
+    await database.workouts.delete(workoutId)
+    await database.photos.delete(workoutId)
+  })
 }
 
 export interface LastPerformance {

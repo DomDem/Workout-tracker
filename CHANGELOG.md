@@ -23,6 +23,12 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - **Úpravy cvikov v zozname (✎ Upraviť):** ťuk na cvik = Poznámka / Vymeniť / Odobrať,
   potiahnutím za ≡ sa mení poradie (superséria sa presúva celá), swipe doľava = Odobrať.
 - **Swipe medzi cvikmi** doľava / doprava (riadky sérií ostávajú na swipe → Zmazať).
+- **Fotka z tréningu:** po dokončení sa dá odfotiť (alebo vybrať z galérie); fotka vyplní hornú
+  polovicu zhrnutia a v Histórii je náhľad v zozname aj veľká v detaile (dá sa pridať aj neskôr
+  cez ⋯). Fotky sú v exportovanom súbore (formát zálohy v3, staršie zálohy sa načítajú); denné
+  automatické kópie ich neobsahujú, aby nezaplnili telefón.
+- **Zhrnutie tréningu:** obrazovka „Dobrá práca!“ ukazuje aj čas od – do a cviky so sériami;
+  čas od – do aj v detaile tréningu v Histórii.
 
 ### Zmenené
 

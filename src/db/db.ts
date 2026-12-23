@@ -1,11 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie'
 
-import type { Exercise, Template, Workout } from './types'
+import type { Exercise, Template, Workout, WorkoutPhoto } from './types'
 
 export class WorkoutDatabase extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>
   workouts!: EntityTable<Workout, 'id'>
   templates!: EntityTable<Template, 'id'>
+  photos!: EntityTable<WorkoutPhoto, 'workoutId'>
 
   constructor(name = 'workout-tracker') {
     super(name)
@@ -39,6 +40,9 @@ export class WorkoutDatabase extends Dexie {
             t.createdAt ??= now
           })
       })
+
+    // v3: one optional photo per workout, in its own table so lists of workouts stay light.
+    this.version(3).stores({ photos: 'workoutId' })
   }
 }
 

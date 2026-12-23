@@ -104,7 +104,11 @@ export default function SettingsPage() {
 
   async function doImport(backup: Backup) {
     try {
-      await saveSnapshot('before-import', await createBackup(), __APP_VERSION__)
+      await saveSnapshot(
+        'before-import',
+        await createBackup(undefined, { photos: true }),
+        __APP_VERSION__,
+      )
       await restoreBackup(backup)
       f7.dialog.alert('Dáta boli nahradené zo zálohy.', 'Import hotový')
     } catch (err) {
