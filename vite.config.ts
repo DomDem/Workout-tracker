@@ -42,8 +42,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#f2f2f7',
-        background_color: '#f2f2f7',
+        theme_color: '#0d0d0c',
+        background_color: '#0d0d0c',
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],

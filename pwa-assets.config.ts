@@ -4,9 +4,7 @@ import {
   minimal2023Preset,
 } from '@vite-pwa/assets-generator/config'
 
-// Pixel-art icon: keep edges crisp when scaling up (no smoothing).
-const crisp = { kernel: 'nearest' } as const
-// Lossless PNGs: the default palette quantization adds dithering noise to pixel art.
+// Lossless PNGs: flat colours stay exact.
 const png = { compressionLevel: 9, quality: 100 } as const
 
 export default defineConfig({
@@ -14,24 +12,23 @@ export default defineConfig({
   preset: {
     ...minimal2023Preset,
     png,
-    transparent: { ...minimal2023Preset.transparent, resizeOptions: crisp },
     apple: {
       ...minimal2023Preset.apple,
       padding: 0,
-      resizeOptions: { ...crisp, background: '#3a84ee' },
+      resizeOptions: { background: '#0d0d0c' },
     },
     maskable: {
       ...minimal2023Preset.maskable,
       padding: 0,
-      resizeOptions: { ...crisp, background: '#3a84ee' },
+      resizeOptions: { background: '#0d0d0c' },
     },
     // Launch screens when the app is opened from the home screen (light and dark).
     appleSplashScreens: createAppleSplashScreens(
       {
         padding: 0.6,
         png,
-        resizeOptions: { ...crisp, background: '#f2f2f7', fit: 'contain' },
-        darkResizeOptions: { ...crisp, background: '#000000', fit: 'contain' },
+        resizeOptions: { background: '#e8e7e2', fit: 'contain' },
+        darkResizeOptions: { background: '#0d0d0c', fit: 'contain' },
         linkMediaOptions: {
           log: false,
           addMediaScreen: true,

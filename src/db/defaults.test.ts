@@ -1,7 +1,6 @@
 import 'fake-indexeddb/auto'
 import { expect, it } from 'vitest'
 
-import { EXERCISE_IMAGE_KEYS } from '../art/exerciseImages'
 import { WorkoutDatabase, newId } from './db'
 import { DEFAULT_EXERCISES, DEFAULT_PLANS, seedDefaults } from './defaults'
 import { createExercise } from './exercises'
@@ -52,9 +51,9 @@ it('device seeded by 0.5.0: renames kept English names, adds new exercises and p
   await db.delete()
 })
 
-it('every default exercise has pixel art and every plan item a default exercise', () => {
-  for (const d of DEFAULT_EXERCISES) expect(EXERCISE_IMAGE_KEYS.has(d.icon), d.name).toBe(true)
+it('default exercises have unique keys and every plan item is a default exercise', () => {
   const icons = new Set(DEFAULT_EXERCISES.map((d) => d.icon))
+  expect(icons.size).toBe(DEFAULT_EXERCISES.length)
   for (const p of DEFAULT_PLANS)
     for (const i of p.items) expect(icons.has(i.icon), i.icon).toBe(true)
 })

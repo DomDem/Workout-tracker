@@ -4,23 +4,25 @@ import { useSyncExternalStore } from 'react'
 import { previewTheme } from './devicePreview'
 
 export type ThemeMode = 'auto' | 'light' | 'dark'
-export type DarkStyle = 'navy' | 'black'
 
 export interface Appearance {
   mode: ThemeMode
-  darkStyle: DarkStyle
 }
 
 const KEY = 'workout-tracker:appearance'
-const DEFAULT: Appearance = { mode: 'auto', darkStyle: 'navy' }
+const DEFAULT: Appearance = { mode: 'auto' }
+
+/** Page backgrounds (status bar colour): Betón / Železo. */
+const BG_LIGHT = '#e8e7e2'
+const BG_DARK = '#0d0d0c'
 
 function load(): Appearance {
   let stored = DEFAULT
   try {
-    stored = {
-      ...DEFAULT,
-      ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Appearance>),
-    }
+    // Older versions also stored `darkStyle` (navy/black) – ignored since 0.9.0.
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Appearance>
+    if (saved.mode === 'auto' || saved.mode === 'light' || saved.mode === 'dark')
+      stored = { mode: saved.mode }
   } catch {
     // keep defaults
   }
@@ -38,8 +40,6 @@ export function initialDarkMode(): boolean | 'auto' {
 
 /** Applies the appearance to the document (call once Framework7 is ready, and on change). */
 export function applyAppearance(a: Appearance = current): void {
-  const root = document.documentElement
-  root.classList.toggle('dark-navy', a.darkStyle === 'navy')
   try {
     f7.setDarkMode(a.mode === 'auto' ? 'auto' : a.mode === 'dark')
   } catch {
@@ -51,7 +51,7 @@ export function applyAppearance(a: Appearance = current): void {
 /** Status bar colour follows the page background. */
 export function updateThemeColor(): void {
   const dark = document.documentElement.classList.contains('dark')
-  const color = !dark ? '#f2f2f7' : current.darkStyle === 'navy' ? '#090c12' : '#000000'
+  const color = dark ? BG_DARK : BG_LIGHT
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
     m.setAttribute('content', color)
     m.removeAttribute('media')

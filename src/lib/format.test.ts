@@ -52,7 +52,7 @@ describe('formatLastTime', () => {
         { date: new Date(2026, 11, 3, 18).toISOString(), sets: [{ weight: 1.25, reps: 8 }] },
         now,
       ),
-    ).toBe('Minule: 1,25 kg × 8 · 3. 12.')
+    ).toBe('Minule 1,25 kg × 8 · 3. 12.')
   })
   it('adds the year for older dates', () => {
     expect(formatShortDate(new Date(2025, 0, 9).toISOString(), now)).toBe('9. 1. 2025')

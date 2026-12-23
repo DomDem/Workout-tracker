@@ -43,10 +43,10 @@ export function formatSets(sets: WorkoutSet[]): string {
   return sets.map((s) => `${s.weight === 0 ? 'VV' : formatWeight(s.weight)} × ${s.reps}`).join(', ')
 }
 
-/** "Minule: 20 kg × 8, 8, 7 · 3. 12." or "Prvýkrát". */
+/** "Minule 20 kg × 8, 8, 7 · 3. 12." or "Prvýkrát". */
 export function formatLastTime(last: { date: string; sets: WorkoutSet[] } | undefined, now?: Date) {
   if (!last || last.sets.length === 0) return 'Prvýkrát'
-  return `Minule: ${formatSets(last.sets)} · ${formatShortDate(last.date, now)}`
+  return `Minule ${formatSets(last.sets)} · ${formatShortDate(last.date, now)}`
 }
 
 /** "60 kg × 8" or "VV × 12" */

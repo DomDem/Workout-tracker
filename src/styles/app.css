@@ -1,8 +1,72 @@
-/* App-wide styles on top of the Framework7 iOS theme (which already provides the
-   iOS 26 "Liquid Glass" navbar buttons, tab bar pane, sheets and action sheets). */
+/* "Železo" – the app's visual identity on top of the Framework7 iOS theme (SPEC.md › Dizajn).
+   Content is flat (4 px corners, 1 px lines, no gradients or shadows); only the floating
+   controls (tab bar, navbar buttons, sheets, action sheets) keep Framework7's iOS 26 glass. */
 
-:root {
+/* --- Tokens ---------------------------------------------------------------------------- */
+
+html.ios {
+  --app-bg: #e8e7e2; /* Betón */
+  --app-card: #f6f5f1; /* Papier */
+  --app-line: #cfcdc6;
+  --app-line-strong: #b5b3ab;
+  --app-text: #121211; /* Tuš */
+  --app-text-2: #3d3c38;
+  --app-muted: #66655f; /* Prach */
+  --app-faint: #9a9891;
+  --app-accent: #46607a; /* Oceľ */
+  --app-accent-rgb: 70, 96, 122;
+  --app-on-accent: #ffffff;
+  --app-radius: 4px;
+  --app-font: 'Barlow', -apple-system, system-ui, sans-serif;
+  --app-font-display: 'Barlow Condensed', 'Barlow', -apple-system, sans-serif;
+  --app-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* Distance of the floating tab bar from the screen edge: just above the home indicator. */
+  --app-tabbar-bottom: max(8px, calc(var(--f7-safe-area-bottom) - 12px));
+  --app-tabbar-height: 62px;
+  --f7-glass-bg-color: rgba(255, 255, 255, 0.62);
   -webkit-text-size-adjust: 100%;
+}
+
+/* Framework7 mapping – in both modes, so Framework7's own `.ios.dark` values don't win. */
+html.ios,
+html.ios.dark {
+  --f7-font-family: var(--app-font);
+  --f7-page-bg-color: var(--app-bg);
+  --f7-bars-bg-color: var(--app-bg);
+  --f7-list-bg-color: var(--app-card);
+  --f7-list-strong-bg-color: var(--app-card);
+  --f7-list-inset-border-radius: var(--app-radius);
+  --f7-list-item-border-color: var(--app-line);
+  --f7-list-border-color: var(--app-line);
+  --f7-list-item-footer-text-color: var(--app-muted);
+  --f7-list-item-after-text-color: var(--app-muted);
+  --f7-block-footer-text-color: var(--app-muted);
+  --f7-text-color: var(--app-text);
+  --f7-theme-color: var(--app-accent);
+  --f7-theme-color-rgb: var(--app-accent-rgb);
+  --f7-tabbar-link-active-color: var(--app-accent);
+  --f7-tabbar-link-inactive-color: var(--app-muted);
+  --f7-navbar-large-title-font-size: 44px;
+  --f7-navbar-large-title-font-weight: 800;
+  --f7-navbar-large-title-letter-spacing: 0;
+  --f7-segmented-strong-border-radius: var(--app-radius);
+  --f7-segmented-strong-button-border-radius: 3px;
+}
+
+html.ios.dark {
+  --app-bg: #0d0d0c; /* Železo */
+  --app-card: #171716; /* Plát */
+  --app-line: #2b2b29; /* Hrana */
+  --app-line-strong: #3a3a37;
+  --app-text: #ecebe6; /* Krieda */
+  --app-text-2: #b9b8b2;
+  --app-muted: #8c8b85; /* Prach */
+  --app-faint: #5e5d58;
+  --app-accent: #8fa6bf; /* Oceľ */
+  --app-accent-rgb: 143, 166, 191;
+  --app-on-accent: #0d0d0c;
+  /* Smoked glass, no colour cast. */
+  --f7-glass-bg-color: rgba(42, 42, 40, 0.55);
 }
 
 html,
@@ -10,22 +74,149 @@ body {
   overscroll-behavior: none;
 }
 
-.ios {
-  /* Inactive tab bar items in system gray, like native iOS. */
-  --f7-tabbar-link-inactive-color: rgba(60, 60, 67, 0.6);
-  --app-fill: rgba(118, 118, 128, 0.12);
-  --app-fill-strong: rgba(118, 118, 128, 0.2);
-  --app-green: #34c759;
-  --app-label-secondary: rgba(60, 60, 67, 0.6);
+/* --- Typography -------------------------------------------------------------------------- */
+
+.ios .navbar .title-large-text,
+.ios .navbar .title {
+  font-family: var(--app-font-display);
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
-.ios .dark,
-.ios.dark {
-  --f7-tabbar-link-inactive-color: rgba(235, 235, 245, 0.6);
-  --app-fill: rgba(118, 118, 128, 0.24);
-  --app-fill-strong: rgba(118, 118, 128, 0.36);
-  --app-green: #30d158;
-  --app-label-secondary: rgba(235, 235, 245, 0.6);
+.ios .navbar .title {
+  font-size: 19px;
+  letter-spacing: 0.02em;
+}
+
+.ios .navbar .subtitle {
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  text-transform: none;
+  color: var(--app-muted);
+}
+
+.ios .navbar .left .link,
+.ios .navbar .right .link {
+  color: var(--app-text);
+}
+
+.ios .popup .navbar .left .link,
+.ios .navbar .right .link strong {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-accent);
+}
+
+.ios .popup .navbar .left .link {
+  color: var(--app-text-2);
+}
+
+.ios .block-title,
+.ios .list .list-group-title {
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.ios .block-footer {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* --- Buttons: flat, square, uppercase ------------------------------------------------------ */
+
+.ios .button {
+  border-radius: var(--app-radius);
+  font-family: var(--app-font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ios .button-large {
+  height: 54px;
+  font-size: 15px;
+}
+
+.ios .button-small {
+  height: 32px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.ios .button-fill:not(.color-red) {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+  box-shadow: none;
+}
+
+.ios .button-tonal:not(.color-red) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+  color: var(--app-text);
+}
+
+.ios .button.color-red:not(.button-fill) {
+  letter-spacing: 0.08em;
+}
+
+.ios .segmented .button {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.ios .segmented-strong .button-active {
+  color: var(--app-text);
+}
+
+/* --- Icons ------------------------------------------------------------------------------------ */
+
+.glyph {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* --- Tab bar: floating glass pane, just above the home indicator ------------------------------ */
+
+.ios .views > .toolbar.tabbar .toolbar-inner {
+  top: auto;
+  bottom: var(--app-tabbar-bottom);
+  height: var(--app-tabbar-height);
+  padding: 0 20px;
+}
+
+/* The bar's own box is taller than the lowered pane: let taps through above it and keep its
+   content fade just behind the pane instead of over the page. */
+.ios .views > .toolbar.tabbar {
+  pointer-events: none;
+}
+
+.ios .views > .toolbar.tabbar .toolbar-inner {
+  pointer-events: auto;
+}
+
+.ios .views > .toolbar.tabbar::before,
+.ios .views > .toolbar.tabbar::after {
+  top: auto;
+  height: calc(var(--app-tabbar-bottom) + var(--app-tabbar-height) + 14px);
+}
+
+.ios .tabbar .tab-link {
+  gap: 3px;
+}
+
+.ios .tabbar .tabbar-label {
+  margin: 0;
+  font-family: var(--app-font);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 /* --- Haptics: invisible native switch over a tappable element (see lib/haptics.ts) --- */
@@ -50,114 +241,197 @@ body {
 .button,
 .link,
 .item-link,
-.pattern-chip,
-.set-check {
+.set-check,
+.pattern-tile,
+.template-play {
   position: relative;
 }
 
-/* --- Liquid glass ------------------------------------------------------------------ */
-
-/* Glass "material" for floating cards, reusing Framework7's iOS 26 glass tokens. */
+/* Glass "material" for floating elements (update banner), from Framework7's iOS 26 tokens. */
 .ios .glass {
   background-color: var(--f7-glass-bg-color);
   box-shadow: var(--f7-glass-shadow);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
 }
 
-.start-button {
-  height: 56px;
-  font-size: 19px;
-  font-weight: 600;
+/* --- Saved workout cards (Tréning) -------------------------------------------------------- */
+
+.template-card {
+  margin-top: 0;
+  margin-bottom: 8px;
 }
 
-/* --- Pattern grid (pixel-art tiles) --------------------------------------------------- */
+.training-page .template-card:first-of-type,
+.training-page .backup-reminder + .template-card {
+  margin-top: 4px;
+}
+
+.template-card li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.template-card-link {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 18px 80px 18px 18px;
+  color: inherit;
+}
+
+.template-card-link:active {
+  background: color-mix(in srgb, var(--app-text) 5%, transparent);
+}
+
+.template-card-name {
+  font-family: var(--app-font-display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.template-card-meta {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--app-muted);
+}
+
+.template-play {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.template-play:active {
+  transform: scale(0.94);
+}
+
+.empty-workout {
+  margin-top: 12px;
+}
+
+/* --- Empty states --------------------------------------------------------------------------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 32px calc(16px + var(--f7-safe-area-left)) 8px;
+}
+
+.empty-title {
+  font-family: var(--app-font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.empty-text {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--app-muted);
+  margin-bottom: 16px;
+}
+
+/* --- Pattern grid (names only) ----------------------------------------------------------------- */
 
 .pattern-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
   margin: 8px calc(16px + var(--f7-safe-area-left)) 20px;
 }
 
 .pattern-tile {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 6px 10px;
-  border-radius: 20px;
-  background: var(--f7-list-strong-bg-color);
-  color: var(--f7-text-color);
-  text-align: center;
+  min-height: 76px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: var(--app-radius);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px transparent;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   transition:
-    background-color 200ms,
-    box-shadow 200ms;
+    box-shadow 200ms ease,
+    opacity 120ms ease;
 }
 
 .pattern-tile:active {
   opacity: 0.6;
 }
 
-.pattern-icon {
-  display: block;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  color: var(--f7-text-color);
-}
-
-.pixel-art-gear {
-  fill: var(--f7-theme-color);
+.pattern-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  color: var(--app-muted);
 }
 
 .pattern-name {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
+  font-family: var(--app-font-display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
 
-.pattern-tile .icon.pattern-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  font-size: 18px;
-  color: var(--app-green);
-}
-
 .pattern-tile.is-done {
-  background: color-mix(in srgb, var(--app-green) 16%, var(--f7-list-strong-bg-color));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--app-green) 55%, transparent);
+  box-shadow: inset 0 0 0 1px var(--app-accent);
 }
 
-.pattern-tile.is-done .pixel-art-gear {
-  fill: var(--app-green);
+.pattern-tile.is-done .pattern-number {
+  color: var(--app-accent);
 }
 
-/* --- Exercise card ----------------------------------------------------------------- */
+.pattern-hint {
+  margin-top: -4px;
+  margin-bottom: 4px;
+}
+
+/* --- Exercise card (workout, editor, editing history) ---------------------------------------- */
 
 .exercise-card {
   margin-top: 0;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
-.exercise-card ul {
-  padding: 4px 0;
+.ios .list.exercise-card ul {
+  padding: 0;
+  background: transparent;
 }
 
 .exercise-card-header {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 12px 8px 8px 16px;
+  padding: 0 0 10px;
 }
 
 .exercise-card-title {
@@ -166,65 +440,110 @@ body {
 }
 
 .exercise-name {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--app-font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-.exercise-last {
-  margin-top: 2px;
+.exercise-last,
+.exercise-plan,
+.exercise-note {
+  margin-top: 6px;
   font-size: 15px;
-  color: var(--app-label-secondary);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+
+.exercise-last-sets {
+  font-family: var(--app-font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.exercise-plan,
+.exercise-note {
+  margin-top: 2px;
+}
+
+.exercise-note {
+  color: var(--app-text-2);
+}
+
+.exercise-info-compact {
+  display: none;
 }
 
 .exercise-menu {
   width: 44px;
   height: 44px;
-  margin-top: -8px;
-  color: var(--f7-theme-color);
+  margin: -12px -12px 0 0;
+  justify-content: center;
+  color: var(--app-muted);
 }
 
-.exercise-menu i.icon {
-  font-size: 26px;
+.superset-label {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 6px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--app-accent);
+  color: var(--app-accent);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* Set rows: [n] [weight kg] × [reps] [✓] */
+.exercise-card.superset-joined {
+  margin-bottom: 12px;
+}
+
+/* Set rows: [n] [weight kg] [reps] [✓] */
 .set-row-content {
   display: grid;
-  grid-template-columns: 22px 1fr 14px 1fr 48px;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) 52px;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px 4px 16px;
-  background: var(--f7-list-strong-bg-color);
+  padding: 4px 0;
+  background: var(--app-bg);
+}
+
+.set-row-plan {
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .set-number {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--app-label-secondary);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+  color: var(--app-faint);
   text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.set-times {
-  text-align: center;
-  color: var(--app-label-secondary);
 }
 
 .set-field {
   position: relative;
   display: flex;
   align-items: center;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--app-fill);
-  transition: background-color 150ms;
+  height: 52px;
+  border-radius: var(--app-radius);
+  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+  transition:
+    background-color 200ms ease,
+    box-shadow 150ms ease;
 }
 
-.set-field:focus-within {
-  background: var(--app-fill-strong);
-  box-shadow: inset 0 0 0 2px var(--f7-theme-color);
+.set-row.is-confirmed .set-field {
+  background: var(--app-card);
+  box-shadow: none;
+}
+
+.set-field:focus-within,
+.set-row.is-confirmed .set-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--app-text);
 }
 
 .set-field.is-invalid {
@@ -235,89 +554,97 @@ body {
   width: 100%;
   min-width: 0;
   height: 100%;
-  padding: 0 8px;
+  padding: 0 30px 0 12px;
   border: 0;
   background: transparent;
-  color: var(--f7-text-color);
-  font: inherit;
+  color: var(--app-text);
+  font-family: var(--app-font-mono);
   /* ≥ 16px avoids iOS zoom on focus */
-  font-size: 22px;
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+  font-size: 21px;
+  font-weight: 700;
   outline: none;
+  transition: color 200ms ease;
 }
 
 .set-input::placeholder {
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--app-label-secondary);
+  font-family: var(--app-font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--app-faint);
 }
 
 .set-unit {
   position: absolute;
   right: 10px;
-  font-size: 13px;
-  color: var(--app-label-secondary);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  color: var(--app-muted);
   pointer-events: none;
 }
 
-/* Unconfirmed (pre-filled) rows are dimmed until confirmed. */
-.set-row:not(.is-confirmed) .set-input {
-  color: var(--app-label-secondary);
+/* Unconfirmed (pre-filled) values are dimmed until confirmed. */
+.set-row:not(.is-confirmed):not(.is-plan) .set-input {
+  color: var(--app-text-2);
 }
 
 .set-row:not(.is-confirmed) .set-field:focus-within .set-input {
-  color: var(--f7-text-color);
+  color: var(--app-text);
 }
 
 .set-check {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--app-radius);
+  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+  color: var(--app-faint);
   cursor: pointer;
-  color: var(--app-label-secondary);
-}
-
-.set-check i.icon {
-  font-size: 34px;
   transition:
-    transform 150ms,
-    color 150ms;
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 120ms ease;
 }
 
-.set-check:active i.icon {
-  transform: scale(0.85);
+.set-check:active {
+  transform: scale(0.92);
 }
 
 .set-row.is-confirmed .set-check {
-  color: var(--app-green);
+  background: var(--app-accent);
+  box-shadow: none;
+  color: var(--app-on-accent);
+}
+
+.set-row.is-confirmed .set-check .glyph {
+  animation: check-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes check-pop {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: none;
+  }
 }
 
 .exercise-card-actions {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 4px 16px 10px;
+  padding: 2px 0 0 30px;
 }
 
 .exercise-card-actions .add-set {
   height: 44px;
-  padding: 0 4px;
+  padding: 0;
+  color: var(--app-accent);
+  font-size: 13px;
   font-weight: 600;
-  gap: 4px;
-}
-
-.exercise-card-actions .add-set i.icon {
-  font-size: 18px;
-}
-
-.exercise-card-actions .add-note {
-  margin-left: auto;
-  height: 44px;
-  color: var(--app-label-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .note-input {
@@ -326,12 +653,22 @@ body {
   height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background: var(--app-fill);
-  color: var(--f7-text-color);
+  border-radius: var(--app-radius);
+  background: var(--app-card);
+  color: var(--app-text);
   font: inherit;
   font-size: 16px;
   outline: none;
+}
+
+.note-input::placeholder {
+  color: var(--app-faint);
+}
+
+/* Lists don't flash their tap highlight on every touch. */
+.ios .exercise-card .set-row,
+.ios .exercise-card li {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .training-actions {
@@ -341,17 +678,255 @@ body {
   margin-top: 8px;
 }
 
-.training-actions .button-large {
-  height: 52px;
-  font-size: 17px;
-  font-weight: 600;
+/* --- Template editor -------------------------------------------------------------------------- */
+
+.template-name li {
+  padding: 0;
 }
 
-/* --- Exercise picker sheet --------------------------------------------------------- */
+.template-name-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font-family: var(--app-font-display);
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.template-name-input::placeholder {
+  font-family: var(--app-font);
+  font-size: 17px;
+  font-weight: 400;
+  text-transform: none;
+  color: var(--app-faint);
+}
+
+.set-row.is-plan .set-input::placeholder {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--app-faint);
+}
+
+.editor-hint {
+  margin: 4px 8px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--app-muted);
+}
+
+/* --- Focus mode: one exercise at a time, no page scrolling ----------------------------------- */
+
+.training-page.is-active .page-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.focus {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 12px;
+}
+
+.focus-progress {
+  margin: 4px calc(16px + var(--f7-safe-area-left)) 16px;
+}
+
+.focus-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.focus-segments {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 3px;
+}
+
+.focus-segment {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--app-line);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* Bigger hit area than the visible bar. */
+.focus-segment::after {
+  content: '';
+  position: absolute;
+  inset: -16px 0;
+}
+
+.focus-segment > span {
+  display: block;
+  height: 100%;
+  background: var(--app-accent);
+  transition: width 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.focus-segment.is-current {
+  overflow: visible;
+  outline: 1px solid var(--app-text);
+  outline-offset: 2px;
+}
+
+.focus-count {
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.focus-count strong {
+  color: var(--app-text);
+}
+
+.focus-menu {
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px -12px -8px;
+  justify-content: center;
+  color: var(--app-muted);
+}
+
+.focus-patterns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 10px;
+}
+
+.focus-patterns span {
+  width: 6px;
+  height: 6px;
+  background: var(--app-line);
+}
+
+.focus-patterns span.is-done {
+  background: var(--app-accent);
+}
+
+.focus-patterns em {
+  margin-left: 6px;
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  font-style: normal;
+  color: var(--app-muted);
+}
+
+.focus-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.focus-card > .exercise-card {
+  flex: none;
+  margin-bottom: 0;
+}
+
+/* One exercise: its name is the hero, sitting right above the sets. */
+.focus-card.is-single > .exercise-card {
+  margin-top: auto;
+}
+
+.focus-card.is-single .exercise-name {
+  font-size: clamp(44px, 14vw, 60px);
+  line-height: 0.92;
+}
+
+.focus-card.is-single .exercise-card-header {
+  padding-bottom: 16px;
+}
+
+/* Superset: two exercises on one screen – smaller names, one info line each. */
+.focus-card.is-pair .exercise-card + .exercise-card {
+  margin-top: 20px;
+}
+
+.focus-card.is-pair .exercise-last,
+.focus-card.is-pair .exercise-plan,
+.focus-card.is-pair .exercise-note {
+  display: none;
+}
+
+.focus-card.is-pair .exercise-info-compact {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--app-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.focus-card.is-pair .exercise-card-header {
+  padding-bottom: 6px;
+}
+
+.focus-card.is-pair .superset-label {
+  margin-bottom: 6px;
+}
+
+.focus-card.is-pair .set-field,
+.focus-card.is-pair .set-check {
+  height: 46px;
+}
+
+.focus-card.is-pair .set-check {
+  width: 46px;
+}
+
+.focus-card.is-pair .set-row-content {
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) 46px;
+  padding: 3px 0;
+}
+
+.focus-card.is-pair .exercise-card-actions .link {
+  height: 36px;
+}
+
+.focus-nav {
+  display: flex;
+  gap: 8px;
+  margin: 12px calc(16px + var(--f7-safe-area-left)) 0;
+}
+
+.focus-nav .button {
+  height: 56px;
+}
+
+.focus-prev {
+  flex: 0 0 64px;
+}
+
+.focus-next {
+  flex: 1;
+}
+
+/* --- Exercise picker sheet ------------------------------------------------------------------- */
 
 .ios .picker-sheet {
   height: calc(100% - var(--f7-safe-area-top) - 12px);
-  --f7-sheet-bg-color: var(--f7-page-bg-color);
+  --f7-sheet-bg-color: var(--app-bg);
 }
 
 .picker-sheet .sheet-modal-inner {
@@ -369,14 +944,14 @@ body {
   height: 5px;
   margin: 0 auto 6px;
   border-radius: 3px;
-  background: var(--app-fill-strong);
+  background: var(--app-line-strong);
 }
 
 .picker-close {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  color: var(--f7-text-color);
+  justify-content: center;
+  color: var(--app-text);
 }
 
 .picker-close i.icon {
@@ -392,33 +967,45 @@ body {
 }
 
 .picker-title {
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--app-font-display);
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
-.picker-search {
+.picker-search,
+.page-search {
   display: flex;
   align-items: center;
   gap: 6px;
   height: 44px;
-  margin-top: 8px;
   padding: 0 10px;
-  border-radius: 22px;
-  background: var(--app-fill);
+  border-radius: var(--app-radius);
+  background: var(--app-card);
 }
 
-.picker-search > i.icon {
-  font-size: 18px;
-  color: var(--app-label-secondary);
+.picker-search {
+  margin-top: 8px;
 }
 
-.picker-search input {
+.page-search {
+  margin: 0 calc(16px + var(--f7-safe-area-left)) 8px;
+}
+
+.picker-search > i.icon,
+.page-search > i.icon {
+  font-size: 17px;
+  color: var(--app-muted);
+}
+
+.picker-search input,
+.page-search input {
   flex: 1;
   min-width: 0;
   height: 100%;
   border: 0;
   background: transparent;
-  color: var(--f7-text-color);
+  color: var(--app-text);
   font: inherit;
   font-size: 17px;
   outline: none;
@@ -432,7 +1019,7 @@ body {
 
 .picker-search-clear {
   display: flex;
-  color: var(--app-label-secondary);
+  color: var(--app-muted);
 }
 
 .picker-search-clear i.icon {
@@ -451,181 +1038,28 @@ body {
   margin-top: 8px;
 }
 
-.picker-sheet .create-exercise .item-media i.icon {
-  color: var(--f7-theme-color);
+.picker-sheet .create-exercise .item-media i.icon,
+.picker-sheet .create-exercise .item-title {
+  color: var(--app-accent);
 }
 
 .picker-sheet .create-exercise .item-title {
-  color: var(--f7-theme-color);
   font-weight: 600;
 }
 
 .picker-empty {
   text-align: center;
-  color: var(--app-label-secondary);
+  color: var(--app-muted);
   margin-top: 40px;
 }
 
-/* --- Empty states ------------------------------------------------------------------- */
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin: 48px calc(32px + var(--f7-safe-area-left)) 24px;
-  text-align: center;
-}
-
-.empty-state > i.icon {
-  font-size: 52px;
-  color: var(--app-label-secondary);
-  margin-bottom: 8px;
-}
-
-.empty-title {
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.empty-text {
-  font-size: 15px;
-  color: var(--app-label-secondary);
-  margin-bottom: 16px;
-}
-
-.empty-state .button {
-  align-self: stretch;
-}
-
-/* --- Saved workout cards (Tréning) ----------------------------------------------------- */
-
-.template-card {
-  margin-top: 0;
-  margin-bottom: 14px;
-}
-
-.template-card li {
-  padding: 14px 16px 16px;
-}
-
-.template-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.template-card-name {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.template-card-menu {
-  width: 44px;
-  height: 44px;
-  margin: -10px -12px -10px 0;
-  color: var(--app-label-secondary);
-}
-
-.template-card-exercises {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--app-label-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.template-card-meta {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--app-label-secondary);
-}
-
-.template-start {
-  margin-top: 14px;
-  height: 50px;
-  font-size: 17px;
-  font-weight: 600;
-  gap: 6px;
-}
-
-.template-start i.icon,
-.training-actions .button i.icon,
-.empty-state .button i.icon {
-  font-size: 18px;
-}
-
-.empty-workout {
-  margin-top: 8px;
-}
-
-.empty-workout .button {
-  height: 50px;
-  font-weight: 600;
-}
-
-/* --- Template editor ------------------------------------------------------------------ */
-
-.template-name li {
-  padding: 0;
-}
-
-.template-name-input {
-  width: 100%;
-  height: 56px;
-  padding: 0 16px;
-  border: 0;
-  background: transparent;
-  color: var(--f7-text-color);
-  font: inherit;
-  font-size: 20px;
-  font-weight: 600;
-  outline: none;
-}
-
-.template-name-input::placeholder {
-  font-weight: 400;
-  color: var(--app-label-secondary);
-}
-
-.set-row-plan {
-  grid-template-columns: 22px 1fr 14px 1fr;
-  padding-right: 16px;
-}
-
-.set-row.is-plan .set-input {
-  color: var(--f7-text-color);
-}
-
-.set-row.is-plan .set-input::placeholder {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--app-label-secondary);
-  opacity: 0.5;
-}
-
-.editor-hint {
-  margin: 4px 8px 0;
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--app-label-secondary);
-}
-
-/* --- Picker: multi-select ------------------------------------------------------------- */
-
 .picker-check {
   font-size: 24px;
-  color: var(--app-label-secondary);
+  color: var(--app-faint);
 }
 
 .picker-check.is-selected {
-  color: var(--f7-theme-color);
+  color: var(--app-accent);
 }
 
 /* Multi-select rows toggle, so no navigation chevron. */
@@ -642,82 +1076,51 @@ body {
   padding: 12px 16px calc(12px + var(--f7-safe-area-bottom));
 }
 
-.picker-footer .button {
-  height: 52px;
-  font-size: 17px;
-  font-weight: 600;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-}
-
-/* --- History / Progress ----------------------------------------------------------------- */
-
-.page-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 40px;
-  margin: 0 calc(16px + var(--f7-safe-area-left)) 8px;
-  padding: 0 10px;
-  border-radius: 20px;
-  background: var(--app-fill);
-}
-
-.page-search > i.icon {
-  font-size: 17px;
-  color: var(--app-label-secondary);
-}
-
-.page-search input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--f7-text-color);
-  font: inherit;
-  font-size: 17px;
-  outline: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
+/* --- Detail pages (saved workout, history, exercise progress) --------------------------------- */
 
 .detail-header {
-  margin: 8px calc(16px + var(--f7-safe-area-left)) 16px;
+  margin: 8px calc(16px + var(--f7-safe-area-left)) 20px;
 }
 
 .detail-title {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--app-font-display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .detail-meta {
-  margin-top: 2px;
+  margin-top: 6px;
   font-size: 15px;
-  color: var(--app-label-secondary);
+  color: var(--app-muted);
 }
 
 .detail-card {
   margin-top: 0;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 
 .detail-card-head {
-  padding: 12px 16px 6px;
+  padding: 14px 16px 6px;
+}
+
+.detail-card .exercise-name {
+  font-size: 22px;
 }
 
 .detail-note {
-  margin-top: 2px;
+  margin-top: 4px;
   font-size: 14px;
-  color: var(--app-label-secondary);
-  font-style: italic;
+  color: var(--app-muted);
 }
 
 .detail-set {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 40px;
+  min-height: 34px;
   padding: 0 16px;
 }
 
@@ -726,49 +1129,437 @@ body {
 }
 
 .detail-set-value {
-  font-size: 17px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--app-font-mono);
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .detail-card ul {
-  padding-bottom: 8px;
+  padding-bottom: 10px;
+}
+
+.template-detail-group {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.template-detail-superset {
+  padding: 14px 16px 0;
+}
+
+.template-detail-superset .superset-label {
+  margin-bottom: 0;
+}
+
+.template-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+}
+
+.template-detail-name {
+  font-family: var(--app-font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.template-detail-sets {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--app-muted);
+}
+
+.template-detail-start {
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px calc(16px + var(--f7-safe-area-left))
+    calc(var(--app-tabbar-bottom) + var(--app-tabbar-height) + 24px);
+  background: linear-gradient(to bottom, transparent, var(--app-bg) 38%, var(--app-bg));
+  pointer-events: none;
+}
+
+.template-detail-start .button {
+  pointer-events: auto;
+}
+
+/* Room for the floating start button, so the last exercise isn't hidden behind it. */
+.template-detail .page-content {
+  padding-bottom: calc(var(--app-tabbar-bottom) + var(--app-tabbar-height) + 110px);
 }
 
 .record-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 8px;
   margin: 0 calc(16px + var(--f7-safe-area-left)) 8px;
 }
 
 .record-tile {
   padding: 14px;
-  border-radius: 22px;
-  background: var(--f7-list-strong-bg-color);
+  border-radius: var(--app-radius);
+  background: var(--app-card);
 }
 
 .record-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--app-label-secondary);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-muted);
 }
 
 .record-value {
-  margin-top: 6px;
-  font-size: 22px;
+  margin-top: 8px;
+  font-family: var(--app-font-mono);
+  font-size: 20px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
 
 .record-date {
   margin-top: 4px;
   font-size: 13px;
-  color: var(--app-label-secondary);
+  color: var(--app-muted);
 }
 
-/* --- Layout guards -------------------------------------------------------------------- */
+/* --- Backup reminder ------------------------------------------------------------------------- */
+
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 calc(16px + var(--f7-safe-area-left)) 8px;
+  padding: 12px 6px 12px 16px;
+  border-radius: var(--app-radius);
+  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+}
+
+.backup-reminder-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.backup-reminder-text strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.backup-reminder-close {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  color: var(--app-muted);
+}
+
+/* --- "New version" banner (floating → glass) --------------------------------------------------- */
+
+.update-banner {
+  position: fixed;
+  z-index: 13500;
+  left: 12px;
+  right: 12px;
+  top: calc(var(--f7-safe-area-top) + 8px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 26px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.update-banner span {
+  flex: 1;
+}
+
+.update-banner .button {
+  height: 34px;
+  padding: 0 14px;
+}
+
+.update-dismiss {
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  color: var(--app-muted);
+}
+
+/* --- Winner screen ----------------------------------------------------------------------------- */
+
+.winner {
+  position: fixed;
+  inset: 0;
+  z-index: 13000;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--f7-safe-area-top) + 24px) 16px calc(var(--f7-safe-area-bottom) + 16px);
+  background: var(--app-bg);
+  overflow: hidden;
+  animation: winner-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes winner-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.winner-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow-y: auto;
+}
+
+.winner-title {
+  margin: auto 0 0;
+  font-family: var(--app-font-display);
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.winner-subtitle {
+  margin-top: 10px;
+  font-size: 17px;
+  color: var(--app-muted);
+}
+
+.winner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.winner-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--app-line-strong);
+}
+
+.winner-stats strong {
+  font-family: var(--app-font-mono);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.winner-stats span {
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.winner-records {
+  margin-top: 28px;
+}
+
+.winner-records-title {
+  margin-bottom: 4px;
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-accent);
+}
+
+.winner-record {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.winner-record > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.winner-record-name {
+  font-family: var(--app-font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.winner-record-kind {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.winner-record-value {
+  font-family: var(--app-font-mono);
+  font-weight: 700;
+}
+
+.winner-actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* --- History calendar ----------------------------------------------------------------------------- */
+
+.calendar {
+  margin: 4px calc(16px + var(--f7-safe-area-left)) 8px;
+  padding: 10px 10px 8px;
+  border-radius: var(--app-radius);
+  background: var(--app-card);
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.calendar-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--app-font-display);
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.calendar-title span {
+  font-family: var(--app-font);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: none;
+  color: var(--app-muted);
+  min-height: 15px;
+}
+
+.calendar-nav {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  cursor: pointer;
+}
+
+.calendar-nav:disabled {
+  opacity: 0.3;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+
+.calendar-weekday {
+  padding-bottom: 4px;
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--app-muted);
+}
+
+.calendar-day {
+  position: relative;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font-family: var(--app-font-mono);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.calendar-day:disabled {
+  cursor: default;
+  color: var(--app-faint);
+}
+
+.calendar-day span {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.calendar-day.has-workout span {
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.calendar-day i {
+  position: absolute;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  background: var(--app-accent);
+}
+
+.calendar-day.is-today span {
+  box-shadow: inset 0 0 0 1px var(--app-text);
+}
+
+.calendar-day.is-selected span {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+.calendar-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px calc(16px + var(--f7-safe-area-left)) 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-segmented {
+  margin-top: 8px;
+  margin-bottom: 20px;
+}
+
+/* --- Layout guards ------------------------------------------------------------------------------- */
 
 /* iOS navbar: Framework7 renders the large-title placeholder before NavLeft; keep the
    left button at the left edge. */
@@ -800,11 +1591,6 @@ textarea {
   max-width: 100%;
 }
 
-.pattern-hint {
-  margin-top: -4px;
-  margin-bottom: 4px;
-}
-
 /* Stronger iOS 26 scroll-edge effect under the navbar, so scrolled content
    doesn't collide with the title and buttons. */
 .ios .navbar-bg::before {
@@ -827,325 +1613,22 @@ html.device-preview {
   --f7-safe-area-bottom: 34px;
 }
 
-/* --- Exercise pixel art ------------------------------------------------------------------ */
+/* --- Running workout: full screen, tab bar hidden ------------------------------------------------- */
 
-.exercise-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: var(--app-fill);
-  padding: 4px;
-  color: var(--f7-text-color);
+.workout-running .views > .toolbar {
+  transform: translate3d(0, calc(100% + var(--f7-safe-area-bottom) + 24px), 0);
+  pointer-events: none;
 }
 
-.exercise-icon .pixel-art-gear,
-.pixel-art .pixel-art-gear {
-  fill: var(--f7-theme-color);
+.views > .toolbar {
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.exercise-card-header {
-  align-items: center;
+.workout-running .training-page .page-content {
+  padding-bottom: calc(var(--f7-safe-area-bottom) + 8px);
 }
 
-.exercise-card-header .exercise-icon {
-  align-self: flex-start;
-}
-
-/* Drawn exercise thumbnails (public/exercises/thumbs). */
-.exercise-icon.has-image {
-  padding: 0;
-  overflow: hidden;
-}
-
-.exercise-icon.has-image img {
-  display: block;
-  object-fit: contain;
-}
-
-/* --- Focus mode: large exercise drawing above the sets ------------------------------------ */
-
-.exercise-hero {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Takes the room the sets leave, up to ~40 % of the screen; the sets never get pushed off. */
-  flex: 1 1 0;
-  min-height: 150px;
-  max-height: min(40vh, calc(100vw - 32px));
-  margin: 0 calc(16px + var(--f7-safe-area-left)) 10px;
-  border-radius: 24px;
-  background: radial-gradient(
-    ellipse at 50% 60%,
-    color-mix(in srgb, var(--f7-theme-color) 10%, transparent) 0%,
-    var(--app-fill) 70%
-  );
-}
-
-.exercise-hero img {
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
-/* Superset page: the drawings sit in the card headers as thumbnails. */
-.focus-card.is-pair .exercise-card-header .exercise-icon img {
-  width: 52px;
-  height: 52px;
-}
-
-.detail-card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.detail-header-icon {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.detail-header-icon .exercise-icon {
-  border-radius: 18px;
-}
-
-/* --- Focus mode: one exercise at a time, no page scrolling -------------------------------- */
-
-.training-page.is-active .page-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.focus {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  padding-bottom: 12px;
-}
-
-.focus-progress {
-  margin: 4px calc(16px + var(--f7-safe-area-left)) 12px;
-}
-
-.focus-progress-text {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  color: var(--app-label-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.focus-progress-text strong {
-  color: var(--f7-text-color);
-}
-
-.focus-progress-text span:nth-child(2) {
-  margin-left: auto;
-}
-
-.focus-menu {
-  width: 36px;
-  height: 36px;
-  margin-right: -6px;
-  color: var(--f7-theme-color);
-}
-
-.focus-menu i.icon {
-  font-size: 24px;
-}
-
-/* Blocky, pixel-style segmented progress bar: one segment per exercise. */
-.focus-segments {
-  display: flex;
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.focus-segment {
-  flex: 1;
-  height: 10px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  background: var(--app-fill-strong);
-  overflow: hidden;
-  cursor: pointer;
-  position: relative;
-}
-
-/* Bigger hit area than the visible bar. */
-.focus-segment::after {
-  content: '';
-  position: absolute;
-  inset: -12px 0;
-}
-
-.focus-segment > span {
-  display: block;
-  height: 100%;
-  background: var(--f7-theme-color);
-  transition:
-    width 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 250ms;
-}
-
-.focus-segment.is-done > span {
-  background: var(--app-green);
-}
-
-.focus-segment.is-current {
-  box-shadow: 0 0 0 2px var(--f7-text-color);
-}
-
-.focus-patterns {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  margin-top: 10px;
-}
-
-.focus-patterns span {
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
-  background: var(--app-fill-strong);
-}
-
-.focus-patterns span.is-done {
-  background: var(--app-green);
-}
-
-.focus-patterns em {
-  margin-left: 6px;
-  font-style: normal;
-  font-size: 13px;
-  color: var(--app-label-secondary);
-}
-
-.focus-card {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.focus-card > .exercise-card {
-  flex: none;
-}
-
-.focus-card .exercise-card {
-  margin-bottom: 0;
-}
-
-.focus-nav {
-  display: flex;
-  gap: 10px;
-  margin: 12px calc(16px + var(--f7-safe-area-left)) 0;
-}
-
-.focus-nav .button {
-  height: 54px;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.focus-prev {
-  flex: 0 0 64px;
-}
-
-.focus-next {
-  flex: 1;
-  gap: 4px;
-}
-
-.focus-nav .button i.icon {
-  font-size: 18px;
-}
-
-/* --- "New version" banner ------------------------------------------------------------- */
-
-.update-banner {
-  position: fixed;
-  z-index: 13500;
-  left: 12px;
-  right: 12px;
-  top: calc(var(--f7-safe-area-top) + 8px);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 10px 10px 18px;
-  border-radius: 26px;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.update-banner span {
-  flex: 1;
-}
-
-.update-banner .button {
-  height: 34px;
-  padding: 0 14px;
-}
-
-.update-dismiss {
-  width: 32px;
-  height: 32px;
-  justify-content: center;
-  color: var(--app-label-secondary);
-}
-
-/* --- Plans & supersets ------------------------------------------------------------------ */
-
-.exercise-plan {
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--f7-theme-color);
-}
-
-.superset-label {
-  display: inline-block;
-  margin-bottom: 2px;
-  padding: 1px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, #af52de 18%, transparent);
-  color: #af52de;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.exercise-card.in-superset > ul {
-  box-shadow: inset 4px 0 0 #af52de;
-}
-
-.exercise-card.superset-joined {
-  margin-bottom: 6px;
-}
-
-.focus-segment.is-superset > span {
-  background: #af52de;
-}
-
-.focus-segment.is-superset.is-done > span {
-  background: var(--app-green);
-}
-
-.focus-card .exercise-card + .exercise-card {
-  margin-top: 10px;
-}
-
-/* --- Motion: smooth, short, iOS-like ----------------------------------------------------- */
+/* --- Motion: smooth, short, iOS-like --------------------------------------------------------------- */
 
 /* Switching exercise in the workout: slide in from the direction of travel. */
 .focus-card.is-next {
@@ -1178,35 +1661,8 @@ html.device-preview {
   }
 }
 
-/* Confirming a set: the row tints and the check pops – no re-mount, no flash. */
-.set-row-content {
-  transition: background-color 220ms ease;
-}
-
-.set-row.is-confirmed .set-row-content {
-  background: color-mix(in srgb, var(--app-green) 8%, var(--f7-list-strong-bg-color));
-}
-
-.set-input {
-  transition: color 200ms ease;
-}
-
-.set-row.is-confirmed .set-check i.icon {
-  animation: check-pop 280ms cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-@keyframes check-pop {
-  0% {
-    transform: scale(0.6);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.pattern-tile,
 .focus-nav .button,
-.template-start {
+.template-detail-start .button {
   transition:
     background-color 220ms ease,
     color 220ms ease,
@@ -1215,175 +1671,11 @@ html.device-preview {
 }
 
 .focus-nav .button:active,
-.template-start:active {
+.template-detail-start .button:active {
   transform: scale(0.97);
 }
 
-/* Lists don't flash their tap highlight on every touch. */
-.ios .exercise-card .set-row,
-.ios .exercise-card li {
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .focus-card.is-next,
-  .focus-card.is-prev,
-  .set-row.is-confirmed .set-check i.icon {
-    animation: none;
-  }
-}
-
-/* Superset page: two exercises must fit on one screen. */
-.focus-card.is-compact .exercise-card-header {
-  padding-top: 8px;
-  padding-bottom: 4px;
-}
-
-.focus-card.is-compact .exercise-name {
-  font-size: 17px;
-}
-
-.focus-card.is-compact .set-field,
-.focus-card.is-compact .set-check {
-  height: 40px;
-}
-
-.focus-card.is-compact .set-input {
-  font-size: 20px;
-}
-
-.focus-card.is-compact .set-check i.icon {
-  font-size: 30px;
-}
-
-.focus-card.is-compact .set-row-content {
-  padding-top: 2px;
-  padding-bottom: 2px;
-}
-
-.focus-card.is-compact .exercise-card-actions {
-  padding-top: 0;
-  padding-bottom: 4px;
-}
-
-.focus-card.is-compact .exercise-card-actions .link {
-  height: 34px;
-}
-
-.focus-card.is-compact .exercise-card + .exercise-card {
-  margin-top: 8px;
-}
-
-.exercise-info-compact {
-  display: none;
-}
-
-.focus-card.is-compact .exercise-last,
-.focus-card.is-compact .exercise-plan {
-  display: none;
-}
-
-.focus-card.is-compact .exercise-info-compact {
-  display: block;
-  margin-top: 1px;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--app-label-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.focus-card:not(.is-pair) .exercise-info-compact {
-  display: -webkit-box;
-  white-space: normal;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.focus-card.is-compact .superset-label {
-  margin-bottom: 1px;
-  padding: 0 6px;
-  font-size: 11px;
-}
-
-.focus-card.is-compact .exercise-card ul {
-  padding: 2px 0;
-}
-
-.focus-card.is-compact .exercise-menu {
-  margin-top: 0;
-}
-
-/* Tighter chrome around the workout so a superset fits. */
-.focus-progress {
-  margin-bottom: 8px;
-}
-
-.focus-nav {
-  margin-top: 8px;
-}
-
-.focus-nav .button {
-  height: 50px;
-}
-
-/* --- Running workout: full screen, tab bar hidden --------------------------------------- */
-
-.workout-running .views > .toolbar {
-  transform: translate3d(0, calc(100% + var(--f7-safe-area-bottom) + 24px), 0);
-  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  pointer-events: none;
-}
-
-.views > .toolbar {
-  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.workout-running .training-page .page-content {
-  padding-bottom: calc(var(--f7-safe-area-bottom) + 8px);
-}
-
-/* --- Softer palette -------------------------------------------------------------------- */
-
-/* Filled buttons: a gentler blue with a soft vertical sheen instead of a flat strong fill. */
-.ios .button-fill:not(.color-red) {
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, white 14%, transparent),
-    transparent
-  );
-  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--f7-theme-color) 70%, transparent);
-}
-
-.ios .button-tonal {
-  --f7-button-tonal-bg-color: color-mix(in srgb, var(--f7-theme-color) 14%, transparent);
-}
-
-/* --- Dark mode: navy variant ---------------------------------------------------------- */
-
-html.ios.dark.dark-navy {
-  /* Very dark, desaturated blue – calm, close to black, just not pure black. */
-  --f7-page-bg-color: #090c12;
-  --f7-list-strong-bg-color: #141922;
-  --f7-list-bg-color: #141922;
-  --f7-bars-bg-color: rgba(9, 12, 18, 0.6);
-  --f7-glass-bg-color: rgba(30, 36, 48, 0.55);
-  --f7-sheet-bg-color: rgba(20, 25, 34, 0.88);
-  --f7-dialog-bg-color: rgba(26, 32, 43, 0.88);
-  --f7-actions-button-bg-color: rgba(26, 32, 43, 0.88);
-  --f7-actions-group-bg-color: rgba(26, 32, 43, 0.88);
-  --app-fill: rgba(140, 152, 175, 0.14);
-  --app-fill-strong: rgba(140, 152, 175, 0.24);
-  --app-label-secondary: rgba(210, 216, 228, 0.6);
-}
-
-html.ios.dark.dark-navy .picker-sheet {
-  --f7-sheet-bg-color: #0d1118;
-}
-
-/* --- Tab switching: slide in from the side of the tapped tab -------------------------- */
-
+/* Tab switching: slide in from the side of the tapped tab. */
 html[data-tabdir='forward'] .views > .view.tab.tab-active {
   animation: tab-in-forward 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1415,524 +1707,11 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .focus-card.is-next,
+  .focus-card.is-prev,
+  .set-row.is-confirmed .set-check .glyph,
+  .winner,
   html[data-tabdir] .views > .view.tab.tab-active {
     animation: none;
   }
-}
-
-.settings-segmented {
-  margin-top: 8px;
-  margin-bottom: 20px;
-}
-
-/* --- Saved workout card (compact) ----------------------------------------------------- */
-
-.template-card li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 0;
-}
-
-.template-card-link {
-  flex: 1;
-  min-width: 0;
-  display: block;
-  padding: 14px 76px 14px 16px;
-  color: inherit;
-}
-
-.template-card-link:active {
-  background: var(--app-fill);
-}
-
-.template-card-name {
-  font-size: 20px;
-}
-
-.template-card-icons {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.template-card-icons .exercise-icon {
-  padding: 3px;
-  border-radius: 9px;
-}
-
-.template-card-more {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--app-label-secondary);
-}
-
-.template-card-meta {
-  margin-top: 8px;
-}
-
-.template-play {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  width: 52px;
-  height: 52px;
-  margin-top: -26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--f7-theme-color) 16%, transparent);
-  color: var(--f7-theme-color);
-  cursor: pointer;
-  transition:
-    transform 120ms ease,
-    background-color 200ms ease;
-}
-
-.template-play i.icon {
-  font-size: 22px;
-  margin-left: 3px;
-}
-
-.template-play:active {
-  transform: scale(0.92);
-  background: color-mix(in srgb, var(--f7-theme-color) 26%, transparent);
-}
-
-/* --- Saved workout detail ---------------------------------------------------------------- */
-
-.template-detail .detail-header .focus-patterns {
-  margin-top: 10px;
-}
-
-.template-detail-group {
-  margin-top: 0;
-  margin-bottom: 12px;
-}
-
-.template-detail-group.in-superset > ul {
-  box-shadow: inset 4px 0 0 #af52de;
-}
-
-.template-detail-superset {
-  padding: 10px 16px 0;
-}
-
-.template-detail-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 16px;
-}
-
-.template-detail-name {
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.template-detail-sets {
-  margin-top: 2px;
-  font-size: 14px;
-  color: var(--app-label-secondary);
-}
-
-.template-detail-start {
-  position: fixed;
-  z-index: 10;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 28px calc(16px + var(--f7-safe-area-left))
-    calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom) + 20px);
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    var(--f7-page-bg-color) 38%,
-    var(--f7-page-bg-color)
-  );
-  pointer-events: none;
-}
-
-.template-detail-start .button {
-  height: 54px;
-  font-size: 17px;
-  font-weight: 600;
-  gap: 6px;
-  pointer-events: auto;
-}
-
-/* Room for the floating start button, so the last exercise isn't hidden behind it. */
-.template-detail .page-content {
-  padding-bottom: calc(var(--f7-toolbar-height) + var(--f7-safe-area-bottom) + 130px);
-}
-
-/* --- Backup reminder ------------------------------------------------------------------- */
-
-.backup-reminder {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 4px calc(16px + var(--f7-safe-area-left)) 4px;
-  padding: 10px 6px 10px 14px;
-  border-radius: 22px;
-}
-
-.backup-reminder > i.icon {
-  font-size: 24px;
-  color: var(--f7-theme-color);
-}
-
-.backup-reminder-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  font-size: 13px;
-  color: var(--app-label-secondary);
-}
-
-.backup-reminder-text strong {
-  font-size: 15px;
-  color: var(--f7-text-color);
-}
-
-.backup-reminder-close {
-  width: 32px;
-  height: 32px;
-  justify-content: center;
-  color: var(--app-label-secondary);
-}
-
-.backup-reminder-close i.icon {
-  font-size: 15px;
-}
-
-/* --- Winner screen ---------------------------------------------------------------------- */
-
-.winner {
-  position: fixed;
-  inset: 0;
-  z-index: 13000;
-  display: flex;
-  flex-direction: column;
-  padding: calc(var(--f7-safe-area-top) + 24px) 20px calc(var(--f7-safe-area-bottom) + 16px);
-  background:
-    radial-gradient(
-      120% 70% at 50% 0%,
-      color-mix(in srgb, var(--f7-theme-color) 22%, transparent),
-      transparent 70%
-    ),
-    var(--f7-page-bg-color);
-  overflow: hidden;
-  animation: winner-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes winner-in {
-  from {
-    opacity: 0;
-    transform: scale(1.04);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.winner-confetti span {
-  position: absolute;
-  top: -16px;
-  border-radius: 1px;
-  animation-name: confetti-fall;
-  animation-timing-function: steps(18);
-  animation-iteration-count: 1;
-  animation-fill-mode: both;
-}
-
-@keyframes confetti-fall {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(-24px, 110vh, 0) rotate(270deg);
-    opacity: 0.8;
-  }
-}
-
-.winner-content {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow-y: auto;
-  text-align: center;
-}
-
-.winner-trophy {
-  margin-top: 4vh;
-  color: #ffcc00;
-  animation: trophy-pop 600ms cubic-bezier(0.3, 1.6, 0.5, 1) 150ms both;
-}
-
-.winner-trophy .pixel-art-gear {
-  fill: #d49a00;
-}
-
-@keyframes trophy-pop {
-  from {
-    transform: scale(0.4) translate3d(0, 30px, 0);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.winner-title {
-  margin: 16px 0 4px;
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.winner-subtitle {
-  font-size: 17px;
-  color: var(--app-label-secondary);
-}
-
-.winner-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  width: 100%;
-  margin-top: 28px;
-}
-
-.winner-stats > div {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 6px;
-  border-radius: 20px;
-  background: var(--f7-list-strong-bg-color);
-}
-
-.winner-stats strong {
-  font-size: 28px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.winner-stats span {
-  font-size: 13px;
-  color: var(--app-label-secondary);
-}
-
-.winner-records {
-  width: 100%;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 20px;
-  background: var(--f7-list-strong-bg-color);
-  text-align: left;
-}
-
-.winner-records-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #d49a00;
-}
-
-.winner-record {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-}
-
-.winner-record > div:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-}
-
-.winner-record-name {
-  font-weight: 600;
-}
-
-.winner-record-kind {
-  font-size: 13px;
-  color: var(--app-label-secondary);
-}
-
-.winner-record-value {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.winner-actions {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.winner-actions .button {
-  height: 54px;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .winner,
-  .winner-trophy,
-  .winner-confetti span {
-    animation: none;
-  }
-  .winner-confetti {
-    display: none;
-  }
-}
-
-/* --- History calendar ------------------------------------------------------------------- */
-
-.calendar {
-  margin: 4px calc(16px + var(--f7-safe-area-left)) 8px;
-  padding: 10px 10px 8px;
-  border-radius: 24px;
-  background: var(--f7-list-strong-bg-color);
-}
-
-.calendar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.calendar-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.calendar-title span {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--app-label-secondary);
-  min-height: 15px;
-}
-
-.calendar-nav {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--f7-theme-color);
-  cursor: pointer;
-}
-
-.calendar-nav:disabled {
-  opacity: 0.3;
-}
-
-.calendar-nav i.icon {
-  font-size: 18px;
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  row-gap: 2px;
-}
-
-.calendar-weekday {
-  padding-bottom: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  color: var(--app-label-secondary);
-}
-
-.calendar-day {
-  position: relative;
-  height: 42px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  color: var(--f7-text-color);
-  font: inherit;
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.calendar-day:disabled {
-  cursor: default;
-  color: var(--app-label-secondary);
-  opacity: 0.8;
-}
-
-.calendar-day span {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition:
-    background-color 200ms ease,
-    color 200ms ease;
-}
-
-.calendar-day.has-workout span {
-  font-weight: 700;
-  color: var(--f7-text-color);
-}
-
-/* Pixel-square dot under a workout day. */
-.calendar-day i {
-  position: absolute;
-  bottom: 1px;
-  width: 6px;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--app-green);
-}
-
-.calendar-day.is-today span {
-  box-shadow: inset 0 0 0 1.5px var(--f7-theme-color);
-}
-
-.calendar-day.is-selected span {
-  background: var(--f7-theme-color);
-  color: #fff;
-}
-
-.calendar-filter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 8px calc(16px + var(--f7-safe-area-left)) 0;
-  font-size: 15px;
-  font-weight: 600;
 }

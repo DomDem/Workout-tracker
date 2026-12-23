@@ -1,6 +1,7 @@
 import { f7ready, App as F7App, Link, Toolbar, ToolbarPane, View, Views } from 'framework7-react'
 import { useEffect } from 'react'
 
+import Glyph from './components/Glyph'
 import TemplateEditor from './components/TemplateEditor'
 import { applyAppearance, initialDarkMode, updateThemeColor } from './lib/appearance'
 import UpdateBanner from './components/UpdateBanner'
@@ -34,8 +35,8 @@ const f7params = {
   name: 'Tréningový zápisník',
   theme: 'ios',
   darkMode: initialDarkMode(),
-  // A softer blue than the iOS default (#007aff).
-  colors: { primary: '#3d8bfd' },
+  // "Oceľ" – a faded steel blue (light mode shade; dark mode overrides it in app.css).
+  colors: { primary: '#46607a' },
   dialog: { buttonOk: 'OK', buttonCancel: 'Zrušiť' },
 }
 
@@ -66,22 +67,19 @@ export default function App() {
             <Link
               tabLink="#view-training"
               tabLinkActive
-              iconF7="flame_fill"
-              text="Tréning"
               onClick={() => onTabClick('#view-training')}
-            />
-            <Link
-              tabLink="#view-progress"
-              iconF7="chart_bar_alt_fill"
-              text="Progres"
-              onClick={() => onTabClick('#view-progress')}
-            />
-            <Link
-              tabLink="#view-history"
-              iconF7="clock_fill"
-              text="História"
-              onClick={() => onTabClick('#view-history')}
-            />
+            >
+              <Glyph name="barbell" />
+              <span className="tabbar-label">Tréning</span>
+            </Link>
+            <Link tabLink="#view-progress" onClick={() => onTabClick('#view-progress')}>
+              <Glyph name="chart" />
+              <span className="tabbar-label">Progres</span>
+            </Link>
+            <Link tabLink="#view-history" onClick={() => onTabClick('#view-history')}>
+              <Glyph name="calendar" />
+              <span className="tabbar-label">História</span>
+            </Link>
           </ToolbarPane>
         </Toolbar>
 

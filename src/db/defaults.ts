@@ -2,7 +2,7 @@ import { db, newId, type WorkoutDatabase } from './db'
 import type { Exercise, PatternId, Template, TemplateItem, TemplateSet } from './types'
 
 interface DefaultExercise {
-  /** Stable key = pixel-art image key (src/art/exercises.ts). */
+  /** Stable key of the default exercise (links it to the default templates; not displayed). */
   icon: string
   name: string
   patternId: PatternId
@@ -10,7 +10,7 @@ interface DefaultExercise {
   formerNames?: string[]
 }
 
-/** Pre-made exercises (SPEC „Predvolené cviky“), each with its own pixel-art image. */
+/** Pre-made exercises (SPEC „Predvolené cviky“), */
 export const DEFAULT_EXERCISES: readonly DefaultExercise[] = [
   { icon: 'weighted-dip', name: 'Dipy', patternId: 1, formerNames: ['Weighted dip'] },
   { icon: 'deficit-pushup', name: 'Deficitné kľuky', patternId: 1 },
