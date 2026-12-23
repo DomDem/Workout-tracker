@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Náhľad iPhone",
+      "detail": "Spustí appku lokálne a otvorí náhľad v rámčeku iPhonu 17 (svetlý + tmavý).",
+      "type": "npm",
+      "script": "iphone",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^x^" },
+        "background": {
+          "activesBegin": ".",
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Kontrola pred pushom",
+      "detail": "npm run check + npm test + npm run build",
+      "type": "shell",
+      "command": "npm run check && npm test && npm run build",
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

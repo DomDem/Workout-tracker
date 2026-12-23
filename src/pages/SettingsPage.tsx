@@ -29,7 +29,7 @@ import {
   saveSnapshot,
   type Snapshot,
 } from '../db/snapshots'
-import { setAppearance, useAppearance, type DarkStyle, type ThemeMode } from '../lib/appearance'
+import { setAppearance, useAppearance, type ThemeMode } from '../lib/appearance'
 import { formatDayLabel } from '../lib/dates'
 import { escapeHtml } from '../lib/dialogs'
 import { plural } from '../lib/plural'
@@ -153,7 +153,7 @@ export default function SettingsPage() {
 
       <BlockTitle>Vzhľad</BlockTitle>
       <div className="block settings-segmented">
-        <Segmented strong round>
+        <Segmented strong>
           {(
             [
               ['auto', 'Automaticky'],
@@ -171,29 +171,6 @@ export default function SettingsPage() {
           ))}
         </Segmented>
       </div>
-      {appearance.mode !== 'light' && (
-        <>
-          <BlockTitle>Tmavý režim</BlockTitle>
-          <div className="block settings-segmented">
-            <Segmented strong round>
-              {(
-                [
-                  ['navy', 'Tmavomodrý'],
-                  ['black', 'Čierny'],
-                ] as Array<[DarkStyle, string]>
-              ).map(([darkStyle, label]) => (
-                <Button
-                  key={darkStyle}
-                  active={appearance.darkStyle === darkStyle}
-                  onClick={() => setAppearance({ darkStyle })}
-                >
-                  {label}
-                </Button>
-              ))}
-            </Segmented>
-          </div>
-        </>
-      )}
 
       <BlockTitle>Záloha</BlockTitle>
       <List strong inset dividers>

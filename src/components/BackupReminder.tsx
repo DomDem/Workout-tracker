@@ -1,10 +1,11 @@
-import { f7, Button, Icon } from 'framework7-react'
+import { f7, Button } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 
 import { db } from '../db/db'
 import { exportBackupFile } from '../db/share'
 import { backupReminderDue, snoozeBackupReminder } from '../db/snapshots'
+import Glyph from './Glyph'
 
 /** Gentle card on the Tréning screen when finished workouts aren't in any exported file yet. */
 export default function BackupReminder() {
@@ -18,15 +19,13 @@ export default function BackupReminder() {
   if (hidden || !range || !backupReminderDue(range.first, range.last, now)) return null
 
   return (
-    <div className="backup-reminder glass">
-      <Icon f7="tray_arrow_down_fill" />
+    <div className="backup-reminder">
       <div className="backup-reminder-text">
         <strong>Zálohuj si tréningy</strong>
         <span>Ulož súbor do iCloudu – pre istotu.</span>
       </div>
       <Button
         small
-        round
         tonal
         onClick={async () => {
           try {
@@ -46,7 +45,7 @@ export default function BackupReminder() {
           setHidden(true)
         }}
       >
-        <Icon f7="xmark" />
+        <Glyph name="close" size={16} />
       </a>
     </div>
   )

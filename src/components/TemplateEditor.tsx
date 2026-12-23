@@ -1,7 +1,6 @@
 import {
   f7,
   Button,
-  Icon,
   Link,
   List,
   Navbar,
@@ -28,8 +27,8 @@ import {
   parseWeight,
 } from '../lib/format'
 import { vibrate } from '../lib/haptics'
-import ExerciseIcon from './ExerciseIcon'
 import ExercisePicker from './ExercisePicker'
+import Glyph from './Glyph'
 import Haptic from './Haptic'
 import PatternChecklist from './PatternChecklist'
 
@@ -288,7 +287,7 @@ function EditorBody({ target }: { target: EditorTarget }) {
         <>
           <div className="block-title">Pohybové vzory</div>
           <div className="block-footer pattern-hint">
-            Ťukni na vzor a vyber k nemu cvik. Zelené vzory tréning už pokrýva.
+            Ťukni na vzor a vyber k nemu cvik. Označené vzory tréning už pokrýva.
           </div>
           <PatternChecklist
             done={covered}
@@ -312,10 +311,9 @@ function EditorBody({ target }: { target: EditorTarget }) {
             key={item.key}
           >
             <li className="exercise-card-header">
-              <ExerciseIcon exercise={ex} size={44} />
               <div className="exercise-card-title">
                 {item.supersetId && (
-                  <div className="superset-label">Superséria {supersetLetter(items, index)}</div>
+                  <div className="superset-label">{supersetLetter(items, index)} · Superséria</div>
                 )}
                 <div className="exercise-name">{ex?.name ?? 'Neznámy cvik'}</div>
                 <div className="exercise-last">{formatLastTime(last)}</div>
@@ -325,7 +323,7 @@ function EditorBody({ target }: { target: EditorTarget }) {
                 onClick={() => itemMenu(item, index)}
                 aria-label="Menu cviku"
               >
-                <Icon f7="ellipsis_circle" />
+                <Glyph name="more" size={20} />
               </a>
             </li>
             {item.rows.map((row, n) => {
@@ -358,7 +356,6 @@ function EditorBody({ target }: { target: EditorTarget }) {
                       />
                       <span className="set-unit">kg</span>
                     </label>
-                    <span className="set-times">×</span>
                     <label
                       className={`set-field${invalid === `${item.key}-${n}-r` ? ' is-invalid' : ''}`}
                     >
@@ -409,7 +406,7 @@ function EditorBody({ target }: { target: EditorTarget }) {
                   }))
                 }
               >
-                <Icon f7="plus" /> Séria
+                + Séria
                 <Haptic />
               </a>
               <input
@@ -427,8 +424,8 @@ function EditorBody({ target }: { target: EditorTarget }) {
       })}
 
       <div className="block training-actions">
-        <Button large tonal round onClick={() => openPicker({ mode: 'add' })}>
-          <Icon f7="plus" /> Pridať cviky
+        <Button large tonal onClick={() => openPicker({ mode: 'add' })}>
+          Pridať cviky
           <Haptic />
         </Button>
         {items.length > 0 && (

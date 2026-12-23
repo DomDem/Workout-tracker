@@ -1,9 +1,9 @@
-import { f7, Block, Button, Icon, Link, List, Navbar, NavRight, Page } from 'framework7-react'
+import { f7, Block, Button, Link, List, Navbar, NavRight, Page } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
-import ExerciseIcon from '../components/ExerciseIcon'
+import Glyph from '../components/Glyph'
 import ExercisePicker from '../components/ExercisePicker'
 import { db } from '../db/db'
 import { itemsFromWorkout } from '../db/templates'
@@ -12,7 +12,6 @@ import { addEntry, cancelWorkout, removeEntry, swapEntryExercise } from '../db/w
 import { clearDrafts, useDrafts } from '../hooks/useDrafts'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { formatDayLabel, formatDuration } from '../lib/dates'
-import { openExerciseMenu } from '../lib/dialogs'
 import { formatWeight } from '../lib/format'
 
 export default function WorkoutDetailPage({ id }: { id: string }) {
@@ -71,7 +70,9 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
                 <strong>Hotovo</strong>
               </Link>
             ) : (
-              <Link iconF7="ellipsis" iconOnly aria-label="Menu" onClick={() => menu(workout)} />
+              <Link iconOnly aria-label="Menu" onClick={() => menu(workout)}>
+                <Glyph name="more" size={20} />
+              </Link>
             )}
           </NavRight>
         )}
@@ -97,7 +98,6 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
             workout.entries.map((e, i) => (
               <List strong inset className="detail-card" key={i}>
                 <li className="detail-card-head">
-                  <ExerciseIcon exercise={data.exercises.get(e.exerciseId)} size={36} />
                   <div>
                     {e.supersetId && <div className="superset-label">Superséria</div>}
                     <div className="exercise-name">
@@ -152,24 +152,19 @@ function EditWorkout({ workout }: { workout: Workout }) {
               return d
             })
           }
-          onMenu={() =>
-            openExerciseMenu(
-              exercises?.get(entry.exerciseId)?.name ?? 'Cvik',
-              () => setPicker({ mode: 'swap', index }),
-              () => {
-                updateDrafts((d) => {
-                  d.splice(index, 1)
-                  return d
-                })
-                void removeEntry(workout.id, index)
-              },
-            )
-          }
+          onSwap={() => setPicker({ mode: 'swap', index })}
+          onRemove={() => {
+            updateDrafts((d) => {
+              d.splice(index, 1)
+              return d
+            })
+            void removeEntry(workout.id, index)
+          }}
         />
       ))}
       <Block className="training-actions">
-        <Button large tonal round onClick={() => setPicker({ mode: 'add' })}>
-          <Icon f7="plus" /> Pridať cviky
+        <Button large tonal onClick={() => setPicker({ mode: 'add' })}>
+          Pridať cviky
         </Button>
         <p className="editor-hint">Nepotvrdené série (bez ✓) sa neuložia.</p>
       </Block>

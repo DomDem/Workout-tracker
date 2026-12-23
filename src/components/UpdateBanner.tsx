@@ -20,7 +20,7 @@ export default function UpdateBanner() {
   return (
     <div className="update-banner glass" role="status">
       <span>Je dostupná nová verzia</span>
-      <Button small round fill onClick={() => void updateServiceWorker(true)}>
+      <Button small fill onClick={() => void updateServiceWorker(true)}>
         Aktualizovať
       </Button>
       <a className="link update-dismiss" onClick={() => setNeedRefresh(false)} aria-label="Neskôr">

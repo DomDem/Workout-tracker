@@ -1,0 +1,256 @@
+<!doctype html>
+<!--
+  Development only (not part of the build): the app inside iPhone frames, live-reloaded.
+  npm run iphone  →  http://localhost:5173/Workout-tracker/preview.html
+-->
+<html lang="sk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Náhľad – iPhone</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          14px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #1b1d22;
+        color: #d6d8dd;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+      }
+      header strong {
+        margin-right: 8px;
+      }
+      .seg {
+        display: inline-flex;
+        border-radius: 9px;
+        background: #2b2e35;
+        padding: 2px;
+      }
+      .seg button,
+      header > button {
+        border: 0;
+        border-radius: 7px;
+        padding: 5px 11px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      header > button {
+        background: #2b2e35;
+      }
+      .seg button[aria-pressed='true'] {
+        background: #4a4f5a;
+        color: #fff;
+      }
+      header .hint {
+        margin-left: auto;
+        color: #8d919a;
+      }
+      main {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        padding: 8px 16px 24px;
+      }
+      .slot {
+        flex: none;
+      }
+      .slot figcaption {
+        margin-bottom: 6px;
+        text-align: center;
+        color: #8d919a;
+      }
+      /* The phone is laid out at 1:1 CSS pixels and scaled to fit the window. */
+      .phone {
+        position: relative;
+        box-sizing: content-box;
+        border: 12px solid #0b0b0d;
+        border-radius: 68px;
+        background: #000;
+        box-shadow:
+          0 0 0 2px #3b3e45,
+          0 30px 60px rgba(0, 0, 0, 0.45);
+        transform-origin: top left;
+      }
+      .screen {
+        position: relative;
+        overflow: hidden;
+        border-radius: 56px;
+        width: 100%;
+        height: 100%;
+      }
+      .screen iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .island {
+        position: absolute;
+        top: 11px;
+        left: 50%;
+        width: 125px;
+        height: 37px;
+        margin-left: -62.5px;
+        border-radius: 20px;
+        background: #000;
+        pointer-events: none;
+      }
+      .status {
+        position: absolute;
+        top: 17px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 34px 0 52px;
+        font-weight: 600;
+        font-size: 17px;
+        pointer-events: none;
+      }
+      .status .icons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+      }
+      .battery {
+        width: 25px;
+        height: 12px;
+        border: 1.5px solid currentColor;
+        border-radius: 4px;
+        opacity: 0.9;
+        position: relative;
+      }
+      .battery::after {
+        content: '';
+        position: absolute;
+        inset: 1.5px 4px 1.5px 1.5px;
+        border-radius: 2px;
+        background: currentColor;
+      }
+      .home {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        width: 140px;
+        height: 5px;
+        margin-left: -70px;
+        border-radius: 3px;
+        pointer-events: none;
+      }
+      .is-light .status {
+        color: #000;
+      }
+      .is-light .home {
+        background: #000;
+      }
+      .is-dark .status {
+        color: #fff;
+      }
+      .is-dark .home {
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Náhľad appky</strong>
+      <span class="seg" id="device">
+        <button data-v="iphone17" aria-pressed="true">iPhone 17</button>
+        <button data-v="iphone17promax">17 Pro Max</button>
+      </span>
+      <span class="seg" id="theme">
+        <button data-v="both" aria-pressed="true">Svetlý + tmavý</button>
+        <button data-v="light">Svetlý</button>
+        <button data-v="dark">Tmavý</button>
+      </span>
+      <button id="reload">Obnoviť</button>
+      <span class="hint"
+        >Oba telefóny zdieľajú dáta (rovnaký prehliadač) · zmeny kódu sa prejavia hneď</span
+      >
+    </header>
+    <main id="phones"></main>
+
+    <script>
+      // Viewport sizes in points (CSS px); safe areas are applied by the app (html.device-preview).
+      const DEVICES = {
+        iphone17: { w: 402, h: 874 },
+        iphone17promax: { w: 440, h: 956 },
+      }
+      const state = {
+        device: 'iphone17',
+        theme: 'both',
+        ...JSON.parse(localStorage.getItem('preview') || '{}'),
+      }
+
+      function render() {
+        localStorage.setItem('preview', JSON.stringify(state))
+        for (const seg of document.querySelectorAll('.seg')) {
+          for (const b of seg.querySelectorAll('button'))
+            b.setAttribute('aria-pressed', String(b.dataset.v === state[seg.id]))
+        }
+        const { w, h } = DEVICES[state.device]
+        const themes = state.theme === 'both' ? ['light', 'dark'] : [state.theme]
+        const main = document.getElementById('phones')
+        main.innerHTML = ''
+        for (const t of themes) {
+          const slot = document.createElement('figure')
+          slot.className = 'slot'
+          slot.innerHTML = `<figcaption>${t === 'light' ? 'Svetlý' : 'Tmavý'}</figcaption>
+            <div class="phone is-${t}" style="width:${w}px;height:${h}px">
+              <div class="screen"><iframe src="./?device=${state.device}&theme=${t}" title="${t}"></iframe>
+                <div class="status"><span>9:41</span><span class="icons">●●●● <span class="battery"></span></span></div>
+                <div class="island"></div><div class="home"></div>
+              </div>
+            </div>`
+          main.append(slot)
+        }
+        fit()
+      }
+
+      // Scale the phones down to fit the window height (layout inside stays 1:1).
+      function fit() {
+        const { w, h } = DEVICES[state.device]
+        const outerW = w + 24
+        const outerH = h + 24
+        const n = document.querySelectorAll('.phone').length
+        const availH = innerHeight - document.querySelector('header').offsetHeight - 60
+        const availW = (innerWidth - 32 - (n - 1) * 32) / n
+        const s = Math.min(1, availH / outerH, availW / outerW)
+        for (const phone of document.querySelectorAll('.phone')) {
+          phone.style.transform = `scale(${s})`
+          phone.parentElement.style.width = `${outerW * s}px`
+          phone.parentElement.style.height = `${outerH * s + 26}px`
+        }
+      }
+
+      for (const seg of document.querySelectorAll('.seg')) {
+        seg.addEventListener('click', (e) => {
+          const v = e.target.dataset?.v
+          if (!v) return
+          state[seg.id] = v
+          render()
+        })
+      }
+      document.getElementById('reload').onclick = () =>
+        document.querySelectorAll('iframe').forEach((f) => f.contentWindow.location.reload())
+      addEventListener('resize', fit)
+      render()
+    </script>
+  </body>
+</html>

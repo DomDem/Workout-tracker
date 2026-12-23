@@ -1,7 +1,7 @@
-import { Icon } from 'framework7-react'
 import { useState } from 'react'
 
 import { dayKey, formatMonth } from '../lib/dates'
+import Glyph from './Glyph'
 
 const WEEKDAYS = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne']
 
@@ -44,7 +44,7 @@ export default function MonthCalendar({ days, selected, onSelect }: Props) {
           onClick={() => shift(-1)}
           aria-label="Predošlý mesiac"
         >
-          <Icon f7="chevron_left" />
+          <Glyph name="left" size={18} />
         </button>
         <div className="calendar-title">
           {formatMonth(month.toISOString())}
@@ -61,7 +61,7 @@ export default function MonthCalendar({ days, selected, onSelect }: Props) {
           disabled={isCurrentMonth}
           aria-label="Ďalší mesiac"
         >
-          <Icon f7="chevron_right" />
+          <Glyph name="right" size={18} />
         </button>
       </div>
       <div className="calendar-grid" role="grid">

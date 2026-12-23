@@ -7,7 +7,7 @@ export interface Exercise {
   id: string
   name: string
   patternId: PatternId
-  /** Key of the exercise's pixel-art image (src/art/exercises.ts); none = pattern image. */
+  /** Key of a default exercise (src/db/defaults.ts); none = user-created. Not displayed. */
   icon?: string
   /** ISO 8601 timestamp. */
   createdAt: string
