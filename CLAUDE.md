@@ -15,12 +15,16 @@ Sekcia „Čo appka NEBUDE mať“ je záväzná.
 
 ## Postup práce
 
+- Pracuje sa **lokálne** (VS Code + Claude Code). Používateľ má spustený náhľad `npm run iphone`
+  (rámček iPhonu 17, svetlý + tmavý, živé obnovenie) – zmeny ukazuj v ňom.
+- **Commituj lokálne priebežne, pushuj až ucelenú zmenu**, keď ju používateľ v náhľade odsúhlasí.
+  Až potom PR do `develop`. Žiadne pushovanie každej drobnosti.
 - Vetvy: `main` = produkcia (každý push sa nasadí), `develop` = integrácia.
   Práca vo vetvách `feature/*` / `fix/*` z `develop`, PR do `develop`. Verzia + `CHANGELOG.md` sa zvyšujú priamo vo feature PR. Release = PR `develop` → `main` (merge commit).
   Detaily v [docs/WORKFLOW.md](docs/WORKFLOW.md).
 - Nikdy nepushuj priamo do `main`.
-- Pred commitom: `npm run check`, `npm test` a `npm run build` musia prejsť.
-- UI zmeny over screenshotom v rozmere iPhonu (Playwright `devices['iPhone 15']`), light aj dark.
+- Pred pushom: `npm run check`, `npm test` a `npm run build` musia prejsť (VS Code úloha „Kontrola pred pushom“).
+- UI zmeny over v náhľade / screenshotom v rozmere iPhonu (Playwright `devices['iPhone 17']`), light aj dark.
 - Commit správy: [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `chore:`, `docs:`…).
 - Aktualizuj `CHANGELOG.md` (sekcia Unreleased).
 

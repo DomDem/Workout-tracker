@@ -4,6 +4,13 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+### Vývoj
+
+- Lokálny náhľad appky v rámčeku iPhonu 17 (svetlý + tmavý vedľa seba, živé obnovenie):
+  `npm run iphone`; adresa pre skutočný iPhone na rovnakej Wi-Fi.
+- VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
+- Postup práce: lokálne commity, push až ucelenej zmeny.
+
 ## [0.8.0] – 2026-12-22
 
 ### Pridané

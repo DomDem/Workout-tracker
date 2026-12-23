@@ -1,6 +1,8 @@
 import { f7 } from 'framework7-react'
 import { useSyncExternalStore } from 'react'
 
+import { previewTheme } from './devicePreview'
+
 export type ThemeMode = 'auto' | 'light' | 'dark'
 export type DarkStyle = 'navy' | 'black'
 
@@ -13,11 +15,17 @@ const KEY = 'workout-tracker:appearance'
 const DEFAULT: Appearance = { mode: 'auto', darkStyle: 'navy' }
 
 function load(): Appearance {
+  let stored = DEFAULT
   try {
-    return { ...DEFAULT, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Appearance>) }
+    stored = {
+      ...DEFAULT,
+      ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Appearance>),
+    }
   } catch {
-    return DEFAULT
+    // keep defaults
   }
+  const forced = previewTheme()
+  return forced ? { ...stored, mode: forced } : stored
 }
 
 let current = load()
