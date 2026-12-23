@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 
 import MonthCalendar from '../components/MonthCalendar'
+import PhotoThumb from '../components/PhotoThumb'
 
 import { db } from '../db/db'
 import type { Workout } from '../db/types'
@@ -11,15 +12,17 @@ import { plural } from '../lib/plural'
 
 export default function HistoryPage() {
   const data = useLiveQuery(async () => {
-    const [workouts, exercises, templates] = await Promise.all([
+    const [workouts, exercises, templates, photos] = await Promise.all([
       db.workouts.orderBy('date').reverse().toArray(),
       db.exercises.toArray(),
       db.templates.toArray(),
+      db.photos.toCollection().primaryKeys(),
     ])
     return {
       workouts: workouts.filter((w) => w.finishedAt !== null),
       exercises: new Map(exercises.map((e) => [e.id, e.name])),
       templates: new Map(templates.map((t) => [t.id, t.name])),
+      photos: new Set(photos),
     }
   }, [])
 
@@ -73,7 +76,9 @@ export default function HistoryPage() {
                   after={formatDayLabel(w.date)}
                   subtitle={`${plural(sets, 'séria', 'série', 'sérií')} · ${formatDuration(w.date, w.finishedAt!)}`}
                   text={names.join(' · ')}
-                />
+                >
+                  {data!.photos.has(w.id) && <PhotoThumb slot="media" workoutId={w.id} />}
+                </ListItem>
               )
             })}
           </List>

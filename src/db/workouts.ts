@@ -44,6 +44,20 @@ export const addEntry = (workoutId: string, exerciseId: string, database?: Worko
 export const removeEntry = (workoutId: string, index: number, database?: WorkoutDatabase) =>
   mutateWorkout(workoutId, (w) => void w.entries.splice(index, 1), database)
 
+/** New order of the exercises: `order` lists the old indexes in their new positions. */
+export const reorderEntries = (workoutId: string, order: number[], database?: WorkoutDatabase) =>
+  mutateWorkout(
+    workoutId,
+    (w) => {
+      const valid =
+        order.length === w.entries.length &&
+        [...order].sort((a, b) => a - b).every((v, i) => v === i)
+      if (!valid) throw new Error('reorderEntries: order is not a permutation of the entries')
+      w.entries = order.map((i) => w.entries[i])
+    },
+    database,
+  )
+
 export const swapEntryExercise = (
   workoutId: string,
   index: number,
@@ -100,8 +114,12 @@ export const finishWorkout = (workoutId: string, database?: WorkoutDatabase) =>
     database,
   )
 
+/** Deletes the workout (cancelled, or removed from History) together with its photo. */
 export async function cancelWorkout(workoutId: string, database: WorkoutDatabase = db) {
-  await database.workouts.delete(workoutId)
+  await database.transaction('rw', database.workouts, database.photos, async () => {
+    await database.workouts.delete(workoutId)
+    await database.photos.delete(workoutId)
+  })
 }
 
 export interface LastPerformance {

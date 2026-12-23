@@ -1,16 +1,6 @@
-import {
-  f7,
-  Block,
-  Button,
-  Link,
-  Navbar,
-  NavLeft,
-  NavRight,
-  NavTitle,
-  Page,
-} from 'framework7-react'
+import { f7, Block, Button, Link, Navbar, NavLeft, NavRight, Page } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
 import ExercisePicker from '../components/ExercisePicker'
@@ -19,6 +9,8 @@ import Glyph from '../components/Glyph'
 import Haptic from '../components/Haptic'
 import TemplateCard from '../components/TemplateCard'
 import PatternChecklist from '../components/PatternChecklist'
+import RestStopwatch from '../components/RestStopwatch'
+import WorkoutOverview, { type OverviewItem } from '../components/WorkoutOverview'
 import { db } from '../db/db'
 import { patternById } from '../db/patterns'
 import { templateLastUsed, templatesByRecentUse } from '../db/templates'
@@ -30,14 +22,17 @@ import {
   getActiveWorkout,
   lastPerformance,
   removeEntry,
+  reorderEntries,
+  setEntryNote,
   startWorkout,
   swapEntryExercise,
   type LastPerformance,
 } from '../db/workouts'
 import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
+import { clearRest, markRest, remapRest, shiftRest, unmarkRest, useRest } from '../hooks/useRest'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { showWinner } from '../hooks/useWinner'
-import { escapeHtml } from '../lib/dialogs'
+import { escapeHtml, exerciseMenuGroup } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
 import { plural } from '../lib/plural'
 
@@ -47,7 +42,6 @@ export default function TrainingPage() {
   // Wrapped so "loading" (undefined) differs from "no active workout" (null).
   const active = useLiveQuery(async () => ({ workout: (await getActiveWorkout()) ?? null }), [])
   const workout = active?.workout
-  const now = useNow()
   // Like Hevy: a running workout gets the whole screen (tab bar hidden).
   const hasWorkout = Boolean(workout)
   useEffect(() => {
@@ -61,18 +55,8 @@ export default function TrainingPage() {
 
   return (
     <Page className={`training-page${workout ? ' is-active' : ''}`}>
-      {workout ? (
-        <Navbar key="active">
-          <NavTitle subtitle={`${formatElapsed(workout.date, now)}`}>
-            {activeTemplate?.name ?? 'Tréning'}
-          </NavTitle>
-          <NavRight>
-            <Link onClick={() => confirmFinish(workout)}>
-              <strong>Dokončiť</strong>
-            </Link>
-          </NavRight>
-        </Navbar>
-      ) : (
+      {/* A running workout has no navbar: its controls are one row on top (ActiveWorkout). */}
+      {!workout && (
         <Navbar key="idle" title="Tréning" large transparent>
           <NavLeft>
             <Link href="/settings/" iconOnly aria-label="Nastavenia">
@@ -95,22 +79,6 @@ export default function TrainingPage() {
       {workout && <ActiveWorkout workout={workout} activeTemplate={activeTemplate} />}
     </Page>
   )
-}
-
-/** Re-renders every 30 s (for the elapsed time in the navbar). */
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 30_000)
-    return () => clearInterval(t)
-  }, [])
-  return now
-}
-
-function formatElapsed(fromIso: string, now: number): string {
-  const min = Math.max(0, Math.floor((now - Date.parse(fromIso)) / 60000))
-  const h = Math.floor(min / 60)
-  return h > 0 ? `${h} h ${String(min % 60).padStart(2, '0')} min` : `${min} min`
 }
 
 // --- No workout running: saved workouts, one tap to start ------------------------------
@@ -169,6 +137,7 @@ function ActiveWorkout({
   activeTemplate: Template | undefined
 }) {
   const [drafts, updateDrafts] = useDrafts(workout.id)
+  const rest = useRest(workout.id)
   const [picker, setPicker] = useState<PickerState>(null)
   // Keep the last picker config while the sheet animates closed.
   const [pickerConfig, setPickerConfig] = useState<Exclude<PickerState, null>>({ mode: 'add' })
@@ -244,6 +213,7 @@ function ActiveWorkout({
       d.splice(index, 1)
       return d
     })
+    shiftRest(workout.id, index)
     await removeEntry(workout.id, index)
   }
 
@@ -268,6 +238,9 @@ function ActiveWorkout({
   }, [storedIndex, pages.length, current, setStoredIndex])
   // Remember the direction of the last move for the slide animation.
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
+  const [overview, setOverview] = useState(false)
+  // Horizontal swipe = previous / next exercise (not on set rows: there it reveals Zmazať).
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   const page = pages[current] ?? []
   const doneSets = workout.entries.reduce((n, e) => n + e.sets.length, 0)
   const totalSets = workout.entries.reduce(
@@ -287,6 +260,42 @@ function ActiveWorkout({
     setStoredIndex(Math.min(Math.max(0, index), pages.length - 1))
   }
 
+  function onTouchStart(e: React.TouchEvent) {
+    const target = e.target as HTMLElement
+    const t = e.touches[0]
+    swipe.current = target.closest('.swipeout, input') ? null : { x: t.clientX, y: t.clientY }
+  }
+
+  function onTouchEnd(e: React.TouchEvent) {
+    const start = swipe.current
+    swipe.current = null
+    if (!start) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
+    if (dx < 0 && current < pages.length - 1) go(current + 1)
+    else if (dx > 0 && current > 0) go(current - 1)
+  }
+
+  const seen = new Map<string, number>()
+  const overviewItems: OverviewItem[] = pages.map((idxs) => ({
+    key: (() => {
+      const k = idxs.map((i) => workout.entries[i].exerciseId).join('+')
+      const n = (seen.get(k) ?? 0) + 1
+      seen.set(k, n)
+      return `${k}#${n}`
+    })(),
+    names: idxs.map((i) => exercises?.get(workout.entries[i].exerciseId)?.name ?? 'Neznámy cvik'),
+    done: idxs.reduce((n, i) => n + workout.entries[i].sets.length, 0),
+    planned: idxs.reduce(
+      (n, i) => n + workout.entries[i].sets.length + (drafts[i]?.length ?? 0),
+      0,
+    ),
+    finished: idxs.every(entryDone),
+  }))
+
+  // Workout menu; the exercises' own actions live in the exercise list (progress bar › Upraviť).
   function workoutMenu() {
     f7.actions
       .create({
@@ -301,6 +310,40 @@ function ActiveWorkout({
       .open()
   }
 
+  /** Exercise list › Upraviť › tap: Poznámka / Vymeniť cvik / Odobrať for each exercise of the page. */
+  function editPage(p: number) {
+    const groups = pages[p].map((i) => {
+      const entry = workout.entries[i]
+      return exerciseMenuGroup(exercises?.get(entry.exerciseId)?.name ?? 'Neznámy cvik', {
+        note: entry.note,
+        onNote: (note) => void setEntryNote(workout.id, i, note),
+        onSwap: () => {
+          setOverview(false)
+          openPicker({ mode: 'swap', index: i })
+        },
+        onRemove: () => void handleRemove(i),
+      })
+    })
+    f7.actions.create({ buttons: [...groups, [{ text: 'Zrušiť', strong: true }]] }).open()
+  }
+
+  /** Swipe › Odobrať: the whole page (both exercises of a superset). */
+  async function removePage(p: number) {
+    for (const i of [...pages[p]].sort((a, b) => b - a)) await handleRemove(i)
+  }
+
+  /** Drag in the exercise list: move a page, keep drafts, rest and the shown exercise with it. */
+  async function movePage(from: number, to: number) {
+    const next = [...pages]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    const order = next.flat()
+    updateDrafts((d) => order.map((i) => d[i] ?? []))
+    remapRest(workout.id, order)
+    setStoredIndex(next.indexOf(pages[current]))
+    await reorderEntries(workout.id, order)
+  }
+
   const picker_ = (
     <ExercisePicker
       opened={picker !== null}
@@ -313,10 +356,48 @@ function ActiveWorkout({
     />
   )
 
+  // One row on top: menu and progress (no navbar while training). Finishing is at the bottom
+  // of the last exercise; leaving without saving is Zrušiť tréning in the menu.
+  const top = (
+    <div className="focus-top">
+      <button type="button" className="focus-menu" onClick={workoutMenu} aria-label="Menu tréningu">
+        <Glyph name="more" size={18} />
+      </button>
+      {pages.length > 0 && (
+        <button
+          type="button"
+          className="focus-progress"
+          onClick={() => setOverview(true)}
+          aria-label={`Cvik ${current + 1} z ${pages.length}, ${doneSets} z ${totalSets} sérií – zoznam cvikov`}
+        >
+          <span className="focus-segments">
+            {overviewItems.map((item, p) => {
+              const ratio = item.planned === 0 ? 0 : item.done / item.planned
+              return (
+                <span
+                  key={p}
+                  className={`focus-segment${p === current ? ' is-current' : ''}${ratio >= 1 ? ' is-done' : ''}`}
+                  style={{ flexGrow: item.names.length }}
+                >
+                  <span style={{ width: `${Math.round(ratio * 100)}%` }} />
+                </span>
+              )
+            })}
+          </span>
+          <span className="focus-count">
+            <strong>{current + 1}</strong>/{pages.length}
+          </span>
+          <Haptic />
+        </button>
+      )}
+    </div>
+  )
+
   // Empty workout without exercises yet: the pattern grid is the starting point.
   if (count === 0) {
     return (
       <>
+        {top}
         <div className="block-title">Pohybové vzory</div>
         <div className="block-footer pattern-hint">Ťukni na vzor a vyber k nemu cvik.</div>
         <PatternChecklist
@@ -338,59 +419,22 @@ function ActiveWorkout({
   }
 
   return (
-    <div className="focus">
-      <div className="focus-progress">
-        <div className="focus-progress-row">
-          <div
-            className="focus-segments"
-            role="tablist"
-            aria-label={`Cvik ${current + 1} z ${pages.length}, ${doneSets} z ${totalSets} sérií`}
-          >
-            {pages.map((idxs, p) => {
-              const planned = idxs.reduce(
-                (n, i) => n + workout.entries[i].sets.length + (drafts[i]?.length ?? 0),
-                0,
-              )
-              const done = idxs.reduce((n, i) => n + workout.entries[i].sets.length, 0)
-              const ratio = planned === 0 ? 0 : done / planned
-              const names = idxs.map((i) => exercises?.get(workout.entries[i].exerciseId)?.name)
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  role="tab"
-                  aria-selected={p === current}
-                  aria-label={names.join(' + ') || `Cvik ${p + 1}`}
-                  className={`focus-segment${p === current ? ' is-current' : ''}${ratio >= 1 ? ' is-done' : ''}${idxs.length > 1 ? ' is-superset' : ''}`}
-                  style={{ flexGrow: idxs.length }}
-                  onClick={() => go(p)}
-                >
-                  <span style={{ width: `${Math.round(ratio * 100)}%` }} />
-                </button>
-              )
-            })}
-          </div>
-          <span className="focus-count">
-            <strong>{current + 1}</strong>/{pages.length}
-          </span>
-          <a className="link icon-only focus-menu" onClick={workoutMenu} aria-label="Menu tréningu">
-            <Glyph name="more" size={18} />
-          </a>
+    <div className="focus" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {top}
+      {!workout.templateId && (
+        <div className="focus-patterns" aria-label={`Pohybové vzory: ${donePatterns.size} z 9`}>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => (
+            <span key={id} className={donePatterns.has(id as PatternId) ? 'is-done' : ''} />
+          ))}
+          <em>Vzory {donePatterns.size}/9</em>
         </div>
-        {!workout.templateId && (
-          <div className="focus-patterns" aria-label={`Pohybové vzory: ${donePatterns.size} z 9`}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => (
-              <span key={id} className={donePatterns.has(id as PatternId) ? 'is-done' : ''} />
-            ))}
-            <em>Vzory {donePatterns.size}/9</em>
-          </div>
-        )}
-      </div>
+      )}
 
       <div
         className={`focus-card is-${direction}${page.length > 1 ? ' is-pair' : ' is-single'}`}
         key={`page-${current}`}
       >
+        {rest && <RestStopwatch start={rest.at} compact={page.length > 1} />}
         {page.map((i) => {
           const entry = workout.entries[i]
           return (
@@ -404,6 +448,7 @@ function ActiveWorkout({
               plan={planFor(entry.exerciseId)}
               supersetLabel={supersetLetters.get(i)}
               drafts={drafts[i] ?? []}
+              hideMenu
               onDraftsChange={(rows) =>
                 updateDrafts((d) => {
                   d[i] = rows
@@ -412,6 +457,8 @@ function ActiveWorkout({
               }
               onSwap={() => openPicker({ mode: 'swap', index: i })}
               onRemove={() => void handleRemove(i)}
+              onSetConfirmed={(set) => markRest(workout.id, i, set)}
+              onSetRemoved={(set) => unmarkRest(workout.id, i, set)}
             />
           )
         })}
@@ -454,6 +501,19 @@ function ActiveWorkout({
         )}
       </div>
       {picker_}
+      <WorkoutOverview
+        opened={overview}
+        items={overviewItems}
+        current={current}
+        onPick={(p) => {
+          setOverview(false)
+          if (p !== current) go(p)
+        }}
+        onEdit={editPage}
+        onRemove={(p) => void removePage(p)}
+        onMove={(from, to) => void movePage(from, to)}
+        onClose={() => setOverview(false)}
+      />
     </div>
   )
 }
@@ -538,17 +598,17 @@ function confirmFinish(workout: Workout) {
           { text: escapeHtml(`Dokončiť tréning?${note}`), label: true },
           {
             text: 'Dokončiť',
-            strong: true,
             onClick: async () => {
               vibrate(20)
               await finishWorkout(workout.id)
               clearDrafts(workout.id)
+              clearRest(workout.id)
               localStorage.removeItem(`workout-tracker:focus:${workout.id}`)
               showWinner(workout.id)
             },
           },
         ],
-        [{ text: 'Pokračovať v tréningu' }],
+        [{ text: 'Pokračovať v tréningu', strong: true }],
       ],
     })
     .open()
@@ -566,6 +626,7 @@ function confirmCancel(workout: Workout) {
             onClick: async () => {
               await cancelWorkout(workout.id)
               clearDrafts(workout.id)
+              clearRest(workout.id)
               localStorage.removeItem(`workout-tracker:focus:${workout.id}`)
             },
           },

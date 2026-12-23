@@ -27,6 +27,8 @@ interface Props {
   exercise: Exercise | undefined
   last: LastPerformance | undefined
   drafts: DraftRow[]
+  /** No ⋯ on the card: while training its actions live in the workout menu on top. */
+  hideMenu?: boolean
   onDraftsChange: (rows: DraftRow[]) => void
   /** Menu ⋯ → Vymeniť cvik. */
   onSwap: () => void
@@ -38,6 +40,10 @@ interface Props {
   plan?: TemplateItem
   /** "A1" etc. for exercises in a superset. */
   supersetLabel?: string
+  /** A set was confirmed (index into entry.sets) – starts the rest stopwatch. */
+  onSetConfirmed?: (set: number) => void
+  /** A confirmed set was undone or deleted. */
+  onSetRemoved?: (set: number) => void
 }
 
 interface Row {
@@ -47,6 +53,9 @@ interface Row {
   i: number
   weight: string
   reps: string
+  /** The value is taken over from last time (or the row above), not typed today. */
+  prefilledWeight?: boolean
+  prefilledReps?: boolean
 }
 
 const toText = (n: number | undefined, fmt: (n: number) => string = String) =>
@@ -79,7 +88,15 @@ export default function ExerciseCard(props: Props) {
     const weight = d.weight ?? toText(pre.weight, formatWeight)
     const reps = d.reps ?? toText(pre.reps)
     resolved.push({ weight: parseWeight(weight) ?? undefined, reps: parseReps(reps) ?? undefined })
-    rows.push({ key: `d${i}`, confirmed: false, i, weight, reps })
+    rows.push({
+      key: `d${i}`,
+      confirmed: false,
+      i,
+      weight,
+      reps,
+      prefilledWeight: d.weight === undefined && weight !== '',
+      prefilledReps: d.reps === undefined && reps !== '',
+    })
   })
   const repsHint = (n: number) => {
     const p = plan?.sets[Math.min(n, (plan?.sets.length ?? 1) - 1)]
@@ -102,6 +119,7 @@ export default function ExerciseCard(props: Props) {
     vibrate()
     setOptimistic([...sets, { weight, reps }])
     onDraftsChange(drafts.filter((_, j) => j !== row.i))
+    props.onSetConfirmed?.(sets.length)
     await addSet(workoutId, index, { weight, reps })
   }
 
@@ -109,12 +127,14 @@ export default function ExerciseCard(props: Props) {
     vibrate()
     setOptimistic(sets.filter((_, j) => j !== row.i))
     onDraftsChange([{ weight: row.weight, reps: row.reps }, ...drafts])
+    props.onSetRemoved?.(row.i)
     await removeSet(workoutId, index, row.i)
   }
 
   async function remove(row: Row) {
     if (row.confirmed) {
       setOptimistic(sets.filter((_, j) => j !== row.i))
+      props.onSetRemoved?.(row.i)
       await removeSet(workoutId, index, row.i)
     } else onDraftsChange(drafts.filter((_, j) => j !== row.i))
   }
@@ -178,9 +198,11 @@ export default function ExerciseCard(props: Props) {
             </div>
           )}
         </div>
-        <a className="link icon-only exercise-menu" onClick={menu} aria-label="Menu cviku">
-          <Glyph name="more" size={20} />
-        </a>
+        {!props.hideMenu && (
+          <a className="link icon-only exercise-menu" onClick={menu} aria-label="Menu cviku">
+            <Glyph name="more" size={20} />
+          </a>
+        )}
       </li>
 
       {rows.map((row, n) => (
@@ -191,6 +213,7 @@ export default function ExerciseCard(props: Props) {
               kind="weight"
               value={row.weight}
               invalid={invalid === `${row.key}-w`}
+              prefilled={row.prefilledWeight}
               onChange={(v) => !row.confirmed && setDraft(row.i, { weight: v })}
               onCommit={(v) => (row.confirmed ? saveConfirmed(row, 'weight', v) : true)}
               confirmed={row.confirmed}
@@ -200,6 +223,7 @@ export default function ExerciseCard(props: Props) {
               value={row.reps}
               placeholder={repsHint(n)}
               invalid={invalid === `${row.key}-r`}
+              prefilled={row.prefilledReps}
               onChange={(v) => !row.confirmed && setDraft(row.i, { reps: v })}
               onCommit={(v) => (row.confirmed ? saveConfirmed(row, 'reps', v) : true)}
               confirmed={row.confirmed}
@@ -238,17 +262,21 @@ function SetInput(props: {
   placeholder?: string
   invalid: boolean
   confirmed: boolean
+  /** Shown greyed: a value from last time, not typed today. */
+  prefilled?: boolean
   onChange: (value: string) => void
   /** Returns false when the value was rejected (input reverts). */
   onCommit: (value: string) => boolean | Promise<boolean>
 }) {
-  const { kind, value, invalid, confirmed, onChange, onCommit, placeholder } = props
+  const { kind, value, invalid, confirmed, prefilled, onChange, onCommit, placeholder } = props
   // Confirmed rows edit a local copy and save on blur.
   const [editing, setEditing] = useState<string | null>(null)
   const shown = confirmed && editing !== null ? editing : value
 
   return (
-    <label className={`set-field${invalid ? ' is-invalid' : ''}`}>
+    <label
+      className={`set-field${invalid ? ' is-invalid' : ''}${prefilled ? ' is-prefilled' : ''}`}
+    >
       <input
         className="set-input"
         type="text"

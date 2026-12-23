@@ -10,9 +10,11 @@ import { itemsFromWorkout } from '../db/templates'
 import type { Workout } from '../db/types'
 import { addEntry, cancelWorkout, removeEntry, swapEntryExercise } from '../db/workouts'
 import { clearDrafts, useDrafts } from '../hooks/useDrafts'
+import { usePhotoUrl } from '../hooks/usePhoto'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
-import { formatDayLabel, formatDuration } from '../lib/dates'
+import { formatDayLabel, formatDuration, formatTimeRange } from '../lib/dates'
 import { formatWeight } from '../lib/format'
+import { openPhotoMenu, takePhoto } from '../lib/photoActions'
 
 export default function WorkoutDetailPage({ id }: { id: string }) {
   const data = useLiveQuery(async () => {
@@ -23,6 +25,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
   }, [id])
   const [editing, setEditing] = useState(false)
   const workout = data?.workout
+  const photo = usePhotoUrl(id)
 
   function menu(w: Workout) {
     f7.actions
@@ -30,6 +33,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
         buttons: [
           [
             { text: 'Upraviť', onClick: () => setEditing(true) },
+            ...(photo ? [] : [{ text: 'Pridať fotku', onClick: () => void takePhoto(w.id) }]),
             {
               text: 'Uložiť ako tréning',
               onClick: () =>
@@ -64,7 +68,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
     <Page className="workout-detail">
       <Navbar title={workout ? formatDayLabel(workout.date) : ''} backLink="História">
         {workout && (
-          <NavRight>
+          <NavRight className={editing ? 'nav-primary' : undefined}>
             {editing ? (
               <Link onClick={() => setEditing(false)}>
                 <strong>Hotovo</strong>
@@ -82,14 +86,21 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
 
       {workout && (
         <>
+          {photo && (
+            <button
+              type="button"
+              className="detail-photo"
+              aria-label="Fotka tréningu"
+              onClick={() => openPhotoMenu(workout.id)}
+            >
+              <img src={photo} alt="" />
+            </button>
+          )}
           <div className="detail-header">
             <div className="detail-title">{data.template?.name ?? 'Tréning'}</div>
             <div className="detail-meta">
-              {new Date(workout.date).toLocaleTimeString('sk-SK', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}{' '}
-              · {formatDuration(workout.date, workout.finishedAt ?? workout.date)}
+              {formatTimeRange(workout.date, workout.finishedAt)} ·{' '}
+              {formatDuration(workout.date, workout.finishedAt ?? workout.date)}
             </div>
           </div>
           {editing ? (

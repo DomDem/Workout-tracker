@@ -5,31 +5,30 @@ export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`)
 }
 
-/** Exercise menu: Poznámka / Vymeniť cvik / Odobrať z tréningu. */
-export function openExerciseMenu(
-  name: string,
-  actions: {
-    note?: string
-    onNote: (note: string) => void
-    onSwap: () => void
-    onRemove: () => void
-  },
-) {
+export interface ExerciseMenuActions {
+  note?: string
+  onNote: (note: string) => void
+  onSwap: () => void
+  onRemove: () => void
+}
+
+/** Action-sheet group for one exercise: its name, Poznámka / Vymeniť cvik / Odobrať z tréningu. */
+export function exerciseMenuGroup(name: string, actions: ExerciseMenuActions) {
+  return [
+    { text: escapeHtml(name), label: true },
+    {
+      text: actions.note ? 'Upraviť poznámku' : 'Poznámka',
+      onClick: () => editNote(actions),
+    },
+    { text: 'Vymeniť cvik', onClick: actions.onSwap },
+    { text: 'Odobrať z tréningu', color: 'red', onClick: actions.onRemove },
+  ]
+}
+
+/** Exercise menu on its own (editing a finished workout). */
+export function openExerciseMenu(name: string, actions: ExerciseMenuActions) {
   f7.actions
-    .create({
-      buttons: [
-        [
-          { text: escapeHtml(name), label: true },
-          {
-            text: actions.note ? 'Upraviť poznámku' : 'Poznámka',
-            onClick: () => editNote(actions),
-          },
-          { text: 'Vymeniť cvik', onClick: actions.onSwap },
-          { text: 'Odobrať z tréningu', color: 'red', onClick: actions.onRemove },
-        ],
-        [{ text: 'Zrušiť', strong: true }],
-      ],
-    })
+    .create({ buttons: [exerciseMenuGroup(name, actions), [{ text: 'Zrušiť', strong: true }]] })
     .open()
 }
 

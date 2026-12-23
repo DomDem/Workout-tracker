@@ -39,6 +39,17 @@ export interface Workout {
   entries: WorkoutEntry[]
 }
 
+/** Photo taken after a workout (at most one per workout). Stored apart from the workout. */
+export interface WorkoutPhoto {
+  workoutId: string
+  /** MIME type of data, "image/jpeg". */
+  type: string
+  /** Encoded image (resized on capture). ArrayBuffer, not Blob: safest across browsers. */
+  data: ArrayBuffer
+  /** ISO 8601. */
+  createdAt: string
+}
+
 /** Planned set in a saved workout. null = not set (filled from last time when started). */
 export interface TemplateSet {
   weight: number | null
