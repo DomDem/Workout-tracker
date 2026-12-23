@@ -1,7 +1,7 @@
-import { f7, Button, Icon, Link, List, Navbar, NavRight, Page } from 'framework7-react'
+import { f7, Button, Link, List, Navbar, NavRight, Page } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 
-import ExerciseIcon from '../components/ExerciseIcon'
+import Glyph from '../components/Glyph'
 import Haptic from '../components/Haptic'
 import { db } from '../db/db'
 import { deleteTemplate, duplicateTemplate } from '../db/templates'
@@ -62,7 +62,9 @@ export default function TemplateDetailPage({ id }: { id: string }) {
       <Navbar title={t?.name ?? ''} backLink="Tréning">
         {t && (
           <NavRight>
-            <Link iconF7="ellipsis" iconOnly aria-label="Menu tréningu" onClick={() => menu(t)} />
+            <Link iconOnly aria-label="Menu tréningu" onClick={() => menu(t)}>
+              <Glyph name="more" size={20} />
+            </Link>
           </NavRight>
         )}
       </Navbar>
@@ -73,13 +75,7 @@ export default function TemplateDetailPage({ id }: { id: string }) {
             <div className="detail-title">{t.name}</div>
             <div className="detail-meta">
               {plural(t.items.length, 'cvik', 'cviky', 'cvikov')} ·{' '}
-              {plural(sets, 'séria', 'série', 'sérií')}
-            </div>
-            <div className="focus-patterns" aria-label={`Pohybové vzory: ${patterns.size} z 9`}>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((p) => (
-                <span key={p} className={patterns.has(p as PatternId) ? 'is-done' : ''} />
-              ))}
-              <em>Vzory {patterns.size}/9</em>
+              {plural(sets, 'séria', 'série', 'sérií')} · Vzory {patterns.size}/9
             </div>
           </div>
 
@@ -100,7 +96,6 @@ export default function TemplateDetailPage({ id }: { id: string }) {
                 const ex = data?.exercises.get(item.exerciseId)
                 return (
                   <li key={n} className="template-detail-item">
-                    <ExerciseIcon exercise={ex} size={32} />
                     <div className="template-detail-text">
                       <div className="template-detail-name">{ex?.name ?? 'Neznámy cvik'}</div>
                       <div className="template-detail-sets">{describeItem(item)}</div>
@@ -112,8 +107,8 @@ export default function TemplateDetailPage({ id }: { id: string }) {
           ))}
 
           <div className="template-detail-start">
-            <Button large fill round disabled={data?.running} onClick={() => void startTemplate(t)}>
-              <Icon f7="play_fill" /> {data?.running ? 'Tréning už prebieha' : 'Spustiť tréning'}
+            <Button large fill disabled={data?.running} onClick={() => void startTemplate(t)}>
+              {data?.running ? 'Tréning už prebieha' : 'Spustiť tréning'}
               <Haptic />
             </Button>
           </div>

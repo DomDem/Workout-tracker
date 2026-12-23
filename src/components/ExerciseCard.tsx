@@ -1,12 +1,15 @@
-import { Icon, List } from 'framework7-react'
+import { List } from 'framework7-react'
 import { useState } from 'react'
 
 import type { Exercise, TemplateItem, WorkoutEntry, WorkoutSet } from '../db/types'
 import { addSet, removeSet, setEntryNote, updateSet, type LastPerformance } from '../db/workouts'
 import type { DraftRow } from '../hooks/useDrafts'
+import { openExerciseMenu } from '../lib/dialogs'
 import {
   formatLastTime,
   formatRepsRange,
+  formatSets,
+  formatShortDate,
   formatWeight,
   parseReps,
   parseWeight,
@@ -14,7 +17,7 @@ import {
 import { vibrate } from '../lib/haptics'
 import { plural } from '../lib/plural'
 import { prefillFor } from '../lib/prefill'
-import ExerciseIcon from './ExerciseIcon'
+import Glyph from './Glyph'
 import Haptic from './Haptic'
 
 interface Props {
@@ -25,15 +28,16 @@ interface Props {
   last: LastPerformance | undefined
   drafts: DraftRow[]
   onDraftsChange: (rows: DraftRow[]) => void
-  onMenu: () => void
+  /** Menu ⋯ → Vymeniť cvik. */
+  onSwap: () => void
+  /** Menu ⋯ → Odobrať z tréningu. */
+  onRemove: () => void
   /** Hide the "Minule" line (editing a past workout). */
   hideLast?: boolean
   /** The saved workout's plan for this exercise (rep ranges, technique note). */
   plan?: TemplateItem
-  /** "Superséria A1" etc. */
+  /** "A1" etc. for exercises in a superset. */
   supersetLabel?: string
-  /** The page already shows the large drawing (focus mode). */
-  hideIcon?: boolean
 }
 
 interface Row {
@@ -49,8 +53,7 @@ const toText = (n: number | undefined, fmt: (n: number) => string = String) =>
   n === undefined ? '' : fmt(n)
 
 export default function ExerciseCard(props: Props) {
-  const { workoutId, index, entry, exercise, last, drafts, onDraftsChange, onMenu, hideLast } =
-    props
+  const { workoutId, index, entry, exercise, last, drafts, onDraftsChange, hideLast } = props
   const { plan, supersetLabel } = props
   const [invalid, setInvalid] = useState<string | null>(null)
 
@@ -133,26 +136,50 @@ export default function ExerciseCard(props: Props) {
     return true
   }
 
+  const name = exercise?.name ?? 'Neznámy cvik'
+  const hasLast = Boolean(last && last.sets.length > 0)
+
+  function menu() {
+    openExerciseMenu(name, {
+      note: entry.note,
+      onNote: (note) => void setEntryNote(workoutId, index, note),
+      onSwap: props.onSwap,
+      onRemove: props.onRemove,
+    })
+  }
+
   return (
     <List strong inset className="exercise-card">
       <li className="exercise-card-header">
-        {!props.hideIcon && <ExerciseIcon exercise={exercise} size={44} />}
         <div className="exercise-card-title">
-          {supersetLabel && <div className="superset-label">{supersetLabel}</div>}
-          <div className="exercise-name">{exercise?.name ?? 'Neznámy cvik'}</div>
-          {!hideLast && <div className="exercise-last">{formatLastTime(last)}</div>}
+          {supersetLabel && <div className="superset-label">{supersetLabel} · Superséria</div>}
+          <div className="exercise-name">{name}</div>
+          {!hideLast && (
+            <div className="exercise-last">
+              {hasLast && last ? (
+                <>
+                  <span className="exercise-last-label">Minule</span>{' '}
+                  <span className="exercise-last-sets">{formatSets(last.sets)}</span>
+                  <span className="exercise-last-date"> · {formatShortDate(last.date)}</span>
+                </>
+              ) : (
+                'Prvýkrát'
+              )}
+            </div>
+          )}
           {plan && <div className="exercise-plan">{formatPlan(plan)}</div>}
+          {entry.note && <div className="exercise-note">{entry.note}</div>}
           {/* Compact (superset) layout: one line with last time + plan. */}
           {(!hideLast || plan) && (
             <div className="exercise-info-compact">
-              {[!hideLast ? formatLastTime(last) : '', plan ? formatPlan(plan) : '']
+              {[!hideLast ? formatLastTime(last) : '', plan ? formatPlan(plan) : '', entry.note]
                 .filter(Boolean)
                 .join(' · ')}
             </div>
           )}
         </div>
-        <a className="link icon-only exercise-menu" onClick={onMenu} aria-label="Menu cviku">
-          <Icon f7="ellipsis_circle" />
+        <a className="link icon-only exercise-menu" onClick={menu} aria-label="Menu cviku">
+          <Glyph name="more" size={20} />
         </a>
       </li>
 
@@ -168,7 +195,6 @@ export default function ExerciseCard(props: Props) {
               onCommit={(v) => (row.confirmed ? saveConfirmed(row, 'weight', v) : true)}
               confirmed={row.confirmed}
             />
-            <span className="set-times">×</span>
             <SetInput
               kind="reps"
               value={row.reps}
@@ -184,7 +210,7 @@ export default function ExerciseCard(props: Props) {
               className="set-check"
               onClick={() => void (row.confirmed ? unconfirm(row) : confirm(row))}
             >
-              <Icon f7={row.confirmed ? 'checkmark_alt_circle_fill' : 'checkmark_alt_circle'} />
+              <Glyph name="check" size={22} />
               <Haptic />
             </div>
           </div>
@@ -198,10 +224,9 @@ export default function ExerciseCard(props: Props) {
 
       <li className="exercise-card-actions">
         <a className="link add-set" onClick={() => onDraftsChange([...drafts, {}])}>
-          <Icon f7="plus" /> Séria
+          + Séria
           <Haptic />
         </a>
-        <NoteField note={entry.note} onSave={(note) => void setEntryNote(workoutId, index, note)} />
       </li>
     </List>
   )
@@ -250,46 +275,11 @@ function SetInput(props: {
   )
 }
 
-function NoteField({ note, onSave }: { note?: string; onSave: (note: string) => void }) {
-  const [open, setOpen] = useState(false)
-  const [text, setText] = useState(note ?? '')
-  // Keep in sync when the stored note changes elsewhere.
-  const [synced, setSynced] = useState(note)
-  if (synced !== note) {
-    setSynced(note)
-    setText(note ?? '')
-  }
-
-  if (!open && !note) {
-    return (
-      <a className="link add-note" onClick={() => setOpen(true)}>
-        Poznámka
-      </a>
-    )
-  }
-  return (
-    <input
-      className="note-input"
-      type="text"
-      placeholder="Poznámka (kruhy, gumy, variant…)"
-      value={text}
-      autoFocus={open && !note}
-      enterKeyHint="done"
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => {
-        onSave(text)
-        if (!text.trim()) setOpen(false)
-      }}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-    />
-  )
-}
-
-/** "Plán: 2 × 6–8 · dorovnanie" */
+/** "Plán 2 × 6–8 · dorovnanie" */
 function formatPlan(plan: TemplateItem): string {
   const reps = formatRepsRange(plan.sets[0] ?? { reps: null })
   const n = plan.sets.length
   const parts = [reps ? `${n} × ${reps}` : plural(n, 'séria', 'série', 'sérií')]
   if (plan.note) parts.push(plan.note)
-  return `Plán: ${parts.join(' · ')}`
+  return `Plán ${parts.join(' · ')}`
 }

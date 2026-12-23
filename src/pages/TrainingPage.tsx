@@ -1,9 +1,7 @@
 import {
   f7,
   Block,
-  BlockTitle,
   Button,
-  Icon,
   Link,
   Navbar,
   NavLeft,
@@ -15,9 +13,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
-import ExerciseHero from '../components/ExerciseHero'
 import ExercisePicker from '../components/ExercisePicker'
 import BackupReminder from '../components/BackupReminder'
+import Glyph from '../components/Glyph'
 import Haptic from '../components/Haptic'
 import TemplateCard from '../components/TemplateCard'
 import PatternChecklist from '../components/PatternChecklist'
@@ -39,7 +37,7 @@ import {
 import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { showWinner } from '../hooks/useWinner'
-import { escapeHtml, openExerciseMenu } from '../lib/dialogs'
+import { escapeHtml } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
 import { plural } from '../lib/plural'
 
@@ -77,15 +75,18 @@ export default function TrainingPage() {
       ) : (
         <Navbar key="idle" title="Tréning" large transparent>
           <NavLeft>
-            <Link href="/settings/" iconF7="gear_alt" iconOnly aria-label="Nastavenia" />
+            <Link href="/settings/" iconOnly aria-label="Nastavenia">
+              <Glyph name="sliders" size={22} />
+            </Link>
           </NavLeft>
           <NavRight>
             <Link
-              iconF7="plus"
               iconOnly
               aria-label="Nový tréning"
               onClick={() => openTemplateEditor({ kind: 'new' })}
-            />
+            >
+              <Glyph name="plus" size={22} />
+            </Link>
           </NavRight>
         </Navbar>
       )}
@@ -117,37 +118,26 @@ function formatElapsed(fromIso: string, now: number): string {
 function Templates() {
   const templates = useLiveQuery(() => templatesByRecentUse(), [])
   const lastUsed = useLiveQuery(() => templateLastUsed(), [])
-  const exercises = useLiveQuery(
-    async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
-    [],
-  )
   if (!templates) return null
 
   return (
     <>
       {templates.length === 0 ? (
         <div className="empty-state">
-          <Icon f7="list_bullet_below_rectangle" />
           <div className="empty-title">Zatiaľ žiadne uložené tréningy</div>
           <div className="empty-text">
             Poskladaj si tréning z cvikov, sérií a opakovaní. Potom ho spustíš jedným ťuknutím.
           </div>
-          <Button large fill round onClick={() => openTemplateEditor({ kind: 'new' })}>
-            <Icon f7="plus" /> Vytvoriť tréning
+          <Button large fill onClick={() => openTemplateEditor({ kind: 'new' })}>
+            Vytvoriť tréning
             <Haptic />
           </Button>
         </div>
       ) : (
         <>
           <BackupReminder />
-          <BlockTitle>Moje tréningy</BlockTitle>
           {templates.map((t) => (
-            <TemplateCard
-              key={t.id}
-              template={t}
-              exercises={exercises}
-              lastUsed={lastUsed?.get(t.id)}
-            />
+            <TemplateCard key={t.id} template={t} lastUsed={lastUsed?.get(t.id)} />
           ))}
         </>
       )}
@@ -155,7 +145,6 @@ function Templates() {
       <Block className="empty-workout">
         <Button
           tonal
-          round
           large
           onClick={() => {
             vibrate()
@@ -335,8 +324,8 @@ function ActiveWorkout({
           onPick={(patternId) => openPicker({ mode: 'add', patternId })}
         />
         <Block className="training-actions">
-          <Button large tonal round onClick={() => openPicker({ mode: 'add' })}>
-            <Icon f7="plus" /> Pridať cviky
+          <Button large fill onClick={() => openPicker({ mode: 'add' })}>
+            Pridať cviky
             <Haptic />
           </Button>
           <Button color="red" onClick={() => confirmCancel(workout)}>
@@ -351,42 +340,42 @@ function ActiveWorkout({
   return (
     <div className="focus">
       <div className="focus-progress">
-        <div className="focus-progress-text">
-          <span>
-            {page.length > 1 ? 'Superséria' : 'Cvik'} <strong>{current + 1}</strong> /{' '}
-            {pages.length}
-          </span>
-          <span>
-            <strong>{doneSets}</strong> / {totalSets} sérií
+        <div className="focus-progress-row">
+          <div
+            className="focus-segments"
+            role="tablist"
+            aria-label={`Cvik ${current + 1} z ${pages.length}, ${doneSets} z ${totalSets} sérií`}
+          >
+            {pages.map((idxs, p) => {
+              const planned = idxs.reduce(
+                (n, i) => n + workout.entries[i].sets.length + (drafts[i]?.length ?? 0),
+                0,
+              )
+              const done = idxs.reduce((n, i) => n + workout.entries[i].sets.length, 0)
+              const ratio = planned === 0 ? 0 : done / planned
+              const names = idxs.map((i) => exercises?.get(workout.entries[i].exerciseId)?.name)
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  role="tab"
+                  aria-selected={p === current}
+                  aria-label={names.join(' + ') || `Cvik ${p + 1}`}
+                  className={`focus-segment${p === current ? ' is-current' : ''}${ratio >= 1 ? ' is-done' : ''}${idxs.length > 1 ? ' is-superset' : ''}`}
+                  style={{ flexGrow: idxs.length }}
+                  onClick={() => go(p)}
+                >
+                  <span style={{ width: `${Math.round(ratio * 100)}%` }} />
+                </button>
+              )
+            })}
+          </div>
+          <span className="focus-count">
+            <strong>{current + 1}</strong>/{pages.length}
           </span>
           <a className="link icon-only focus-menu" onClick={workoutMenu} aria-label="Menu tréningu">
-            <Icon f7="ellipsis_circle" />
+            <Glyph name="more" size={18} />
           </a>
-        </div>
-        <div className="focus-segments" role="tablist">
-          {pages.map((idxs, p) => {
-            const planned = idxs.reduce(
-              (n, i) => n + workout.entries[i].sets.length + (drafts[i]?.length ?? 0),
-              0,
-            )
-            const done = idxs.reduce((n, i) => n + workout.entries[i].sets.length, 0)
-            const ratio = planned === 0 ? 0 : done / planned
-            const names = idxs.map((i) => exercises?.get(workout.entries[i].exerciseId)?.name)
-            return (
-              <button
-                key={p}
-                type="button"
-                role="tab"
-                aria-selected={p === current}
-                aria-label={names.join(' + ') || `Cvik ${p + 1}`}
-                className={`focus-segment${p === current ? ' is-current' : ''}${ratio >= 1 ? ' is-done' : ''}${idxs.length > 1 ? ' is-superset' : ''}`}
-                style={{ flexGrow: idxs.length }}
-                onClick={() => go(p)}
-              >
-                <span style={{ width: `${Math.round(ratio * 100)}%` }} />
-              </button>
-            )
-          })}
         </div>
         {!workout.templateId && (
           <div className="focus-patterns" aria-label={`Pohybové vzory: ${donePatterns.size} z 9`}>
@@ -399,12 +388,9 @@ function ActiveWorkout({
       </div>
 
       <div
-        className={`focus-card is-compact is-${direction}${page.length > 1 ? ' is-pair' : ''}`}
+        className={`focus-card is-${direction}${page.length > 1 ? ' is-pair' : ' is-single'}`}
         key={`page-${current}`}
       >
-        {page.length === 1 && (
-          <ExerciseHero exercise={exercises?.get(workout.entries[page[0]].exerciseId)} />
-        )}
         {page.map((i) => {
           const entry = workout.entries[i]
           return (
@@ -416,10 +402,7 @@ function ActiveWorkout({
               exercise={exercises?.get(entry.exerciseId)}
               last={lasts?.get(entry.exerciseId)}
               plan={planFor(entry.exerciseId)}
-              supersetLabel={
-                supersetLetters.get(i) ? `Superséria ${supersetLetters.get(i)}` : undefined
-              }
-              hideIcon={page.length === 1}
+              supersetLabel={supersetLetters.get(i)}
               drafts={drafts[i] ?? []}
               onDraftsChange={(rows) =>
                 updateDrafts((d) => {
@@ -427,13 +410,8 @@ function ActiveWorkout({
                   return d
                 })
               }
-              onMenu={() =>
-                openExerciseMenu(
-                  exercises?.get(entry.exerciseId)?.name ?? 'Cvik',
-                  () => openPicker({ mode: 'swap', index: i }),
-                  () => void handleRemove(i),
-                )
-              }
+              onSwap={() => openPicker({ mode: 'swap', index: i })}
+              onRemove={() => void handleRemove(i)}
             />
           )
         })}
@@ -442,32 +420,29 @@ function ActiveWorkout({
       <div className="focus-nav">
         <Button
           large
-          round
           tonal
           className="focus-prev"
+          aria-label="Predošlý cvik"
           disabled={current === 0}
           onClick={() => go(current - 1)}
         >
-          <Icon f7="chevron_left" />
+          <Glyph name="left" size={22} />
           <Haptic />
         </Button>
         {current < pages.length - 1 ? (
           <Button
             large
-            round
             fill={currentDone}
             tonal={!currentDone}
             className="focus-next"
             onClick={() => go(current + 1)}
           >
-            {pages[current + 1].length > 1 ? 'Ďalej: superséria' : 'Ďalší cvik'}{' '}
-            <Icon f7="chevron_right" />
+            {pages[current + 1].length > 1 ? 'Ďalej: superséria' : 'Ďalší cvik'}
             <Haptic />
           </Button>
         ) : (
           <Button
             large
-            round
             fill={currentDone}
             tonal={!currentDone}
             className="focus-next"

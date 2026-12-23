@@ -2,7 +2,6 @@ import { BlockTitle, Icon, List, ListItem, Navbar, Page } from 'framework7-react
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 
-import ExerciseIcon from '../components/ExerciseIcon'
 import { db } from '../db/db'
 import { PATTERNS } from '../db/patterns'
 import { computeRecords } from '../db/records'
@@ -66,9 +65,7 @@ export default function ProgressPage() {
                         link={`/exercise/${e.id}/`}
                         title={e.name}
                         after={formatSetShort(r.maxWeight.weight, r.maxWeight.reps)}
-                      >
-                        <ExerciseIcon exercise={e} size={32} slot="media" />
-                      </ListItem>
+                      />
                     )
                   })}
                 </List>

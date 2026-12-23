@@ -11,6 +11,25 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
 - Postup práce: lokálne commity, push až ucelenej zmeny.
 
+## [0.9.0] – 2026-12-23
+
+### Zmenené
+
+- **Nová vizuálna identita „Železo“:** tmavá grafitová a kriedová paleta s vyblednutou oceľovo
+  modrou, nadpisy a názvy cvikov v Barlow Condensed (veľké písmená), čísla v JetBrains Mono;
+  ploché karty s ostrými rohmi, sklo (Liquid Glass) iba na plávajúcich ovládačoch.
+- Preč sú všetky obrázky (cviky, vzory, pohár, konfety) – appka stojí na názvoch cvikov.
+- Menej textu naraz: karta tréningu ukazuje len počet cvikov a kedy naposledy; v tréningu
+  tenký ukazovateľ postupu „2 / 8“ bez počtu sérií; poznámka k cviku sa presunula do ⋯.
+- Spodná lišta je nižšie, tesne nad ovládačom domovskej obrazovky.
+- Nová plochá ikona appky (činka na grafitovom pozadí) a farby úvodnej obrazovky.
+- Vzhľad má už len Automaticky / Svetlý / Tmavý (tmavomodrý štýl skončil).
+
+### Opravené
+
+- Plávajúca lišta už nezachytáva ťuknutia nad sebou ani nestmieva spodok tlačidla
+  „Spustiť tréning“.
+
 ## [0.8.0] – 2026-12-22
 
 ### Pridané
