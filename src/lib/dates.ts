@@ -27,6 +27,17 @@ export function formatMonth(iso: string): string {
   return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
 
+/** "07:02" (local time) */
+export function formatTime(iso: string): string {
+  const d = new Date(iso)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+/** "17:02 – 18:14" (start only while unfinished). */
+export function formatTimeRange(fromIso: string, toIso: string | null): string {
+  return toIso ? `${formatTime(fromIso)} – ${formatTime(toIso)}` : formatTime(fromIso)
+}
+
 /** "1 h 05 min" / "45 min" */
 export function formatDuration(fromIso: string, toIso: string): string {
   const min = Math.max(0, Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 60000))

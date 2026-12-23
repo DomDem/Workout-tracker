@@ -71,7 +71,12 @@ export async function restoreSnapshot(
 ): Promise<void> {
   const snap = await sdb.snapshots.get(id)
   if (!snap) throw new Error('Snapshot not found')
-  await saveSnapshot('before-restore', await createBackup(database), appVersion, sdb)
+  await saveSnapshot(
+    'before-restore',
+    await createBackup(database, { photos: true }),
+    appVersion,
+    sdb,
+  )
   await restoreBackup(parseBackup(JSON.stringify(snap.data)), database)
 }
 

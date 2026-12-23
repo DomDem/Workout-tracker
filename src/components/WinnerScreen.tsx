@@ -4,13 +4,20 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { summarize } from '../db/achievements'
 import { db } from '../db/db'
 import { itemsFromWorkout } from '../db/templates'
+import { usePhotoUrl } from '../hooks/usePhoto'
 import { closeWinner, useWinnerWorkoutId } from '../hooks/useWinner'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
-import { formatSetShort } from '../lib/format'
+import { formatDayLabel, formatTimeRange } from '../lib/dates'
+import { formatSets, formatSetShort } from '../lib/format'
+import { openPhotoMenu, takePhoto } from '../lib/photoActions'
 import { plural } from '../lib/plural'
+import Glyph from './Glyph'
 import Haptic from './Haptic'
 
-/** Full-screen "well done" after finishing a workout: summary + new personal records. */
+/**
+ * Full-screen summary after finishing a workout: optional photo in the top half,
+ * when it ran, counts, new personal records and what was done.
+ */
 export default function WinnerScreen() {
   const id = useWinnerWorkoutId()
   const data = useLiveQuery(async () => {
@@ -28,15 +35,36 @@ export default function WinnerScreen() {
       template: workout.templateId ? await db.templates.get(workout.templateId) : undefined,
     }
   }, [id])
+  const photo = usePhotoUrl(id)
 
   if (!id || !data) return null
   const { workout, summary, exercises, template } = data
+  const name = (exerciseId: string) => exercises.get(exerciseId)?.name ?? 'Neznámy cvik'
 
   return (
     <div className="winner" role="dialog" aria-label="Tréning dokončený">
-      <div className="winner-content">
+      <div className={`winner-content${photo ? ' has-photo' : ''}`}>
+        {photo ? (
+          <button
+            type="button"
+            className="winner-photo"
+            aria-label="Fotka tréningu"
+            onClick={() => openPhotoMenu(workout.id)}
+          >
+            <img src={photo} alt="" />
+          </button>
+        ) : (
+          <button type="button" className="winner-add-photo" onClick={() => void takePhoto(id)}>
+            <Glyph name="camera" size={28} />
+            <span>Pridať fotku</span>
+          </button>
+        )}
+
         <h1 className="winner-title">Dobrá práca!</h1>
-        <div className="winner-subtitle">{template?.name ?? 'Tréning'} je dokončený</div>
+        <div className="winner-subtitle">
+          {template?.name ?? 'Tréning'} · {formatDayLabel(workout.date)}
+        </div>
+        <div className="winner-time">{formatTimeRange(workout.date, workout.finishedAt)}</div>
 
         <div className="winner-stats">
           <div>
@@ -54,26 +82,35 @@ export default function WinnerScreen() {
         </div>
 
         {summary.records.length > 0 && (
-          <div className="winner-records">
-            <div className="winner-records-title">Nové rekordy</div>
-            {summary.records.map((r) => {
-              const ex = exercises.get(r.exerciseId)
-              return (
-                <div className="winner-record" key={r.exerciseId}>
-                  <div>
-                    <div className="winner-record-name">{ex?.name}</div>
-                    <div className="winner-record-kind">
-                      {r.kind === 'weight' && r.set.weight > 0
-                        ? 'Najvyššia váha'
-                        : 'Najviac opakovaní'}
-                    </div>
-                  </div>
-                  <div className="winner-record-value">
-                    {formatSetShort(r.set.weight, r.set.reps)}
+          <div className="winner-section">
+            <div className="winner-section-title">Nové rekordy</div>
+            {summary.records.map((r) => (
+              <div className="winner-record" key={r.exerciseId}>
+                <div>
+                  <div className="winner-record-name">{name(r.exerciseId)}</div>
+                  <div className="winner-record-kind">
+                    {r.kind === 'weight' && r.set.weight > 0
+                      ? 'Najvyššia váha'
+                      : 'Najviac opakovaní'}
                   </div>
                 </div>
-              )
-            })}
+                <div className="winner-record-value">
+                  {formatSetShort(r.set.weight, r.set.reps)}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {workout.entries.length > 0 && (
+          <div className="winner-section">
+            <div className="winner-section-title">Cviky</div>
+            {workout.entries.map((e, i) => (
+              <div className="winner-entry" key={i}>
+                <div className="winner-entry-name">{name(e.exerciseId)}</div>
+                <div className="winner-entry-sets">{formatSets(e.sets)}</div>
+              </div>
+            ))}
           </div>
         )}
       </div>

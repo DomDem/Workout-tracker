@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
-import { beforeEach, expect, it } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 
 import { createBackup } from './backup'
 import { WorkoutDatabase, newId } from './db'
@@ -99,7 +99,9 @@ it('backup reminder: a week after the first workout, then 14 days after the last
   const iso = (d: number) => new Date(now - d * day).toISOString()
   expect(backupReminderDue(iso(2), iso(1), now)).toBe(false)
   expect(backupReminderDue(iso(8), iso(1), now)).toBe(true)
+  vi.useFakeTimers({ now, toFake: ['Date'] }) // markExported stamps the current time
   markExported()
+  vi.useRealTimers()
   expect(backupReminderDue(iso(8), iso(1), now + 15 * day)).toBe(false) // nothing new since export
   expect(backupReminderDue(iso(8), new Date(now + 1 * day).toISOString(), now + 15 * day)).toBe(
     true,

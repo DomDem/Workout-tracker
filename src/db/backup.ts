@@ -1,5 +1,6 @@
 import { db, type WorkoutDatabase } from './db'
 import { isPatternId } from './patterns'
+import { fromDataUrl, toDataUrl } from './photos'
 import type {
   Exercise,
   Template,
@@ -11,8 +12,11 @@ import type {
 } from './types'
 
 export const BACKUP_FORMAT = 'workout-tracker-backup'
-/** v2: template items hold planned sets instead of setCount (v1 files are converted). */
-export const BACKUP_VERSION = 2
+/**
+ * v2: template items hold planned sets instead of setCount (v1 files are converted).
+ * v3: optional workout photos.
+ */
+export const BACKUP_VERSION = 3
 
 export interface Backup {
   format: typeof BACKUP_FORMAT
@@ -21,6 +25,18 @@ export interface Backup {
   exercises: Exercise[]
   workouts: Workout[]
   templates: Template[]
+  /**
+   * Workout photos as data URLs. In exported files only; automatic snapshots leave them out
+   * (they would fill the phone). Absent = the backup says nothing about photos.
+   */
+  photos?: BackupPhoto[]
+}
+
+export interface BackupPhoto {
+  workoutId: string
+  createdAt: string
+  /** "data:image/jpeg;base64,…" */
+  data: string
 }
 
 export interface BackupCounts {
@@ -34,20 +50,32 @@ export class BackupError extends Error {
   override name = 'BackupError'
 }
 
-export async function createBackup(database: WorkoutDatabase = db): Promise<Backup> {
+/** All data. Photos only with { photos: true } (the exported file). */
+export async function createBackup(
+  database: WorkoutDatabase = db,
+  { photos = false }: { photos?: boolean } = {},
+): Promise<Backup> {
   return database.transaction(
     'r',
-    database.exercises,
-    database.workouts,
-    database.templates,
-    async () => ({
-      format: BACKUP_FORMAT,
-      version: BACKUP_VERSION,
-      exportedAt: new Date().toISOString(),
-      exercises: await database.exercises.toArray(),
-      workouts: await database.workouts.orderBy('date').toArray(),
-      templates: await database.templates.toArray(),
-    }),
+    [database.exercises, database.workouts, database.templates, database.photos],
+    async () => {
+      const backup: Backup = {
+        format: BACKUP_FORMAT,
+        version: BACKUP_VERSION,
+        exportedAt: new Date().toISOString(),
+        exercises: await database.exercises.toArray(),
+        workouts: await database.workouts.orderBy('date').toArray(),
+        templates: await database.templates.toArray(),
+      }
+      if (photos) {
+        backup.photos = (await database.photos.toArray()).map((p) => ({
+          workoutId: p.workoutId,
+          createdAt: p.createdAt,
+          data: toDataUrl(p.type, p.data),
+        }))
+      }
+      return backup
+    },
   )
 }
 
@@ -56,16 +84,24 @@ export function backupFileName(date = new Date()): string {
   return `trening-zaloha-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`
 }
 
-/** Replaces ALL data with the backup's content, atomically. */
+/**
+ * Replaces ALL data with the backup's content, atomically.
+ * A backup without photos (older file, automatic snapshot) keeps the photos of workouts
+ * it still contains.
+ */
 export async function restoreBackup(
   backup: Backup,
   database: WorkoutDatabase = db,
 ): Promise<BackupCounts> {
+  // Decode before the transaction: it must not wait on anything but the database.
+  const photos = backup.photos?.map((p) => {
+    const image = fromDataUrl(p.data)
+    if (!image) throw new BackupError('Záloha je poškodená (neplatná fotka).')
+    return { workoutId: p.workoutId, createdAt: p.createdAt, ...image }
+  })
   await database.transaction(
     'rw',
-    database.exercises,
-    database.workouts,
-    database.templates,
+    [database.exercises, database.workouts, database.templates, database.photos],
     async () => {
       await Promise.all([
         database.exercises.clear(),
@@ -75,6 +111,13 @@ export async function restoreBackup(
       await database.exercises.bulkAdd(backup.exercises)
       await database.workouts.bulkAdd(backup.workouts)
       await database.templates.bulkAdd(backup.templates)
+      if (photos) {
+        await database.photos.clear()
+        await database.photos.bulkAdd(photos)
+      } else {
+        const ids = new Set(backup.workouts.map((w) => w.id))
+        await database.photos.filter((p) => !ids.has(p.workoutId)).delete()
+      }
     },
   )
   return countsOf(backup)
@@ -138,13 +181,36 @@ export function parseBackup(json: string): Backup {
     }
   }
 
-  return {
+  const backup: Backup = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: str(raw.exportedAt, 'exportedAt'),
     exercises,
     workouts,
     templates,
+  }
+  if (raw.photos != null) {
+    const photos = list(raw.photos, 'photos', parsePhoto)
+    const workoutIds = new Set(workouts.map((w) => w.id))
+    assertUnique(new Set(photos.map((p) => p.workoutId)).size, photos.length, 'fotiek')
+    for (const p of photos) {
+      if (!workoutIds.has(p.workoutId)) {
+        throw new BackupError(`Fotka odkazuje na neexistujúci tréning ${p.workoutId}.`)
+      }
+    }
+    backup.photos = photos
+  }
+  return backup
+}
+
+function parsePhoto(v: unknown, at: string): BackupPhoto {
+  const o = obj(v, at)
+  const data = str(o.data, `${at}.data`)
+  if (!fromDataUrl(data)) throw invalid(`${at}.data`)
+  return {
+    workoutId: str(o.workoutId, `${at}.workoutId`),
+    createdAt: isoDate(o.createdAt, `${at}.createdAt`),
+    data,
   }
 }
 

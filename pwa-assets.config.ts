@@ -15,20 +15,20 @@ export default defineConfig({
     apple: {
       ...minimal2023Preset.apple,
       padding: 0,
-      resizeOptions: { background: '#0d0d0c' },
+      resizeOptions: { background: '#000000' },
     },
     maskable: {
       ...minimal2023Preset.maskable,
       padding: 0,
-      resizeOptions: { background: '#0d0d0c' },
+      resizeOptions: { background: '#000000' },
     },
     // Launch screens when the app is opened from the home screen (light and dark).
     appleSplashScreens: createAppleSplashScreens(
       {
         padding: 0.6,
         png,
-        resizeOptions: { background: '#e8e7e2', fit: 'contain' },
-        darkResizeOptions: { background: '#0d0d0c', fit: 'contain' },
+        resizeOptions: { background: '#ffffff', fit: 'contain' },
+        darkResizeOptions: { background: '#000000', fit: 'contain' },
         linkMediaOptions: {
           log: false,
           addMediaScreen: true,

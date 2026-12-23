@@ -2,12 +2,12 @@ import { backupFileName, createBackup } from './backup'
 import { markExported } from './snapshots'
 
 /**
- * Exports all data as a JSON file. On iPhone this opens the share sheet
+ * Exports all data, photos included, as a JSON file. On iPhone this opens the share sheet
  * (save to Files / iCloud, AirDrop, send to yourself); elsewhere it downloads the file.
  * Returns false if the user cancelled the share sheet.
  */
 export async function exportBackupFile(): Promise<boolean> {
-  const backup = await createBackup()
+  const backup = await createBackup(undefined, { photos: true })
   const name = backupFileName()
   const file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' })
 

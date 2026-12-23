@@ -262,7 +262,7 @@ function EditorBody({ target }: { target: EditorTarget }) {
           <Link popupClose>Zrušiť</Link>
         </NavLeft>
         <NavTitle>{target.kind === 'edit' ? 'Upraviť tréning' : 'Nový tréning'}</NavTitle>
-        <NavRight>
+        <NavRight className={`nav-primary${canSave ? '' : ' is-disabled'}`}>
           <Link onClick={() => void save()} className={canSave ? '' : 'disabled'}>
             <strong>Uložiť</strong>
           </Link>
