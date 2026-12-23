@@ -18,6 +18,14 @@ Jednorazovo: nainštalovať [Node.js 22+](https://nodejs.org), [Git](https://git
 [VS Code](https://code.visualstudio.com), naklonovať repo a otvoriť priečinok vo VS Code
 (ponúkne odporúčané rozšírenia vrátane **Claude Code**). Potom v termináli `npm install`.
 
+**Windows:**
+
+- Node.js: `winget install OpenJS.NodeJS.LTS`, potom **zavrieť a znova otvoriť VS Code** (inak terminál `npm` nenájde).
+- Repo nedávať do priečinka OneDrive (synchronizácia `node_modules` je pomalá a zamyká súbory),
+  napr. `C:\dev\Workout-tracker`.
+- Ak PowerShell hlási _running scripts is disabled_: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+- Windows PowerShell 5 nepozná `&&` – príkazy spúšťať po jednom.
+
 Každý deň:
 
 1. `npm run iphone` (alebo VS Code: _Terminal → Run Task… → Náhľad iPhone_) – spustí appku
