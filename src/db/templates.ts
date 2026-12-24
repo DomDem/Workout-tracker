@@ -114,3 +114,13 @@ export async function startFromTemplate(template: Template, database: WorkoutDat
   )
   return { workout, drafts: template.items.map(draftRowsFor) }
 }
+
+/** "Tréning D" – the first letter not taken by a workout named "Tréning X". */
+export function nextTemplateName(taken: string[]): string {
+  const names = new Set(taken.map((n) => n.trim().toLocaleLowerCase('sk')))
+  for (let c = 65; c <= 90; c++) {
+    const name = `Tréning ${String.fromCharCode(c)}`
+    if (!names.has(name.toLocaleLowerCase('sk'))) return name
+  }
+  return 'Nový tréning'
+}

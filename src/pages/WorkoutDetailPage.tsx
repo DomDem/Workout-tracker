@@ -5,6 +5,7 @@ import { useState } from 'react'
 import ExerciseCard from '../components/ExerciseCard'
 import Glyph from '../components/Glyph'
 import OneArmTag from '../components/OneArmTag'
+import SharePreview from '../components/SharePreview'
 import ExercisePicker from '../components/ExercisePicker'
 import { improvements } from '../db/achievements'
 import { db } from '../db/db'
@@ -17,7 +18,7 @@ import { useShareCard } from '../hooks/useShareCard'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { formatDayLabel, formatDuration, formatTimeRange } from '../lib/dates'
 import { formatImprovement, formatWeight } from '../lib/format'
-import { openPhotoMenu, shareCard, takePhoto } from '../lib/photoActions'
+import { openPhotoMenu, takePhoto } from '../lib/photoActions'
 
 export default function WorkoutDetailPage({ id }: { id: string }) {
   const data = useLiveQuery(async () => {
@@ -31,13 +32,14 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
   const workout = data?.workout
   const photo = usePhotoUrl(id)
   const card = useShareCard(id)
+  const [sharing, setSharing] = useState(false)
 
   function menu(w: Workout) {
     f7.actions
       .create({
         buttons: [
           [
-            ...(card ? [{ text: 'Zdieľať obrázok', onClick: () => void shareCard(card) }] : []),
+            { text: 'Zdieľať obrázok', onClick: () => setSharing(true) },
             { text: 'Upraviť', onClick: () => setEditing(true) },
             ...(photo ? [] : [{ text: 'Pridať fotku', onClick: () => void takePhoto(w.id) }]),
             {
@@ -142,6 +144,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
           )}
         </>
       )}
+      <SharePreview open={sharing} card={card} onClose={() => setSharing(false)} />
     </Page>
   )
 }

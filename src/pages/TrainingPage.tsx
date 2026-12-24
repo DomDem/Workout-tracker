@@ -24,7 +24,6 @@ import {
   removeEntry,
   reorderEntries,
   setEntryNote,
-  startWorkout,
   swapEntryExercise,
   type LastPerformance,
 } from '../db/workouts'
@@ -107,20 +106,6 @@ function Templates() {
           <TemplateList templates={templates} lastUsed={lastUsed} />
         </>
       )}
-
-      <Block className="empty-workout">
-        <Button
-          tonal
-          large
-          onClick={() => {
-            vibrate()
-            void startWorkout()
-          }}
-        >
-          Prázdny tréning
-          <Haptic />
-        </Button>
-      </Block>
     </>
   )
 }

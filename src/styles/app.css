@@ -2560,42 +2560,38 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
   padding: 0 20px;
 }
 
-/* --- Liquid Glass on the controls (0.12.0) ------------------------------------------------
-   Identity stays: OLED black, Barlow Condensed, mono digits. What you can tap is now one
-   material – frosted glass with a light rim, capsule buttons – instead of flat grey fills.
-   The only colour is a faint steel-blue glow at the top of each page, so the glass has
-   something to catch. Content (sets, history cards, text) stays flat. */
+/* --- Liquid Glass, chosen controls only (0.13.0) ------------------------------------------
+   Identity stays: OLED black (pure white in light mode), Barlow Condensed, mono digits.
+   Glass marks what you act on – navbar buttons, buttons, fields waiting for a value, ✓,
+   saved-workout cards, search, menus and sheets. Everything else (lists, plans, calendar,
+   statuses, history) sits on the page with no box behind it. No outer shadows (they clip
+   against the page); depth comes from the rim. The top of every page is one solid colour,
+   like the status bar above it; the only tint is a faint glow behind the tab bar. */
 
 html.ios {
-  --app-bg: #f7f8f9;
-  --app-card: rgba(255, 255, 255, 0.72);
+  --app-bg: #ffffff;
+  --app-card: rgba(118, 128, 140, 0.1);
   --app-line: rgba(10, 20, 30, 0.1);
-  --app-sheet: rgba(250, 251, 252, 0.9);
+  --app-sheet: #f8f8f9;
   --app-radius: 16px;
   --app-radius-lg: 22px;
-  --app-glow: rgba(var(--app-accent-rgb), 0.1);
-  --app-glass-blur: blur(24px) saturate(170%);
-  --app-glass-rim:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(10, 20, 30, 0.07),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.4);
-  --app-glass-shadow: 0 6px 20px rgba(20, 35, 50, 0.08), 0 1px 2px rgba(20, 35, 50, 0.06);
-  --f7-glass-bg-color: rgba(255, 255, 255, 0.66);
+  --app-glass-blur: blur(20px) saturate(140%);
+  --app-glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(10, 20, 30, 0.07);
+  --app-tabbar-glass: rgba(246, 247, 248, 0.82);
+  --f7-glass-bg-color: rgba(250, 251, 252, 0.8);
 }
 
 html.ios.dark {
   --app-bg: #000000;
-  --app-card: rgba(255, 255, 255, 0.075);
-  --app-line: rgba(255, 255, 255, 0.14);
-  --app-sheet: rgba(20, 20, 22, 0.9);
-  --app-glow: rgba(var(--app-accent-rgb), 0.11);
+  --app-card: rgba(255, 255, 255, 0.08);
+  --app-line: rgba(255, 255, 255, 0.13);
+  --app-sheet: #141416;
   --app-glass-rim:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.09),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.04);
-  --app-glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  --f7-glass-bg-color: rgba(36, 36, 38, 0.58);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --app-tabbar-glass: rgba(16, 16, 18, 0.82);
+  --f7-glass-bg-color: rgba(30, 30, 32, 0.78);
 }
 
-/* Menus, dialogs and sheets are glass too. */
 html.ios,
 html.ios.dark {
   --f7-actions-bg-color: var(--f7-glass-bg-color);
@@ -2603,27 +2599,71 @@ html.ios.dark {
   --f7-sheet-bg-color: var(--app-sheet);
 }
 
+/* Menus, dialogs, sheets: glass. */
 .ios .actions-group,
 .ios .dialog,
 .ios .sheet-modal {
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: var(--app-glass-rim);
 }
 
-/* The faint glow; each page carries it (opaque), so a page never shows through another. */
+/* Sheets float like in iOS 26: inset from the screen edges, every corner rounded, so you
+   see where they end. */
+.ios .sheet-modal {
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + var(--f7-safe-area-bottom) * 0.25);
+  width: auto;
+  border-radius: 32px;
+  overflow: hidden;
+}
+
+.ios .overview-sheet {
+  border-radius: 32px;
+}
+
+.overview {
+  padding-bottom: 16px;
+}
+
+.ios .picker-sheet {
+  --f7-sheet-bg-color: var(--app-sheet);
+}
+
+/* Solid page – no glow at the top, the status bar above is one colour too. */
 .ios .page {
-  background: radial-gradient(140% 42% at 50% 0%, var(--app-glow), transparent 72%), var(--app-bg);
+  background: var(--app-bg);
 }
 
-.ios .navbar-bg {
-  background: transparent;
+/* Tab bar: darker glass, a soft fade with a hint of steel blue rising from the bottom. */
+.ios .views > .toolbar.tabbar .toolbar-pane {
+  background-color: var(--app-tabbar-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: var(--app-glass-rim);
 }
 
-.ios .navbar-bg::after {
-  background-image: none;
+.ios .views > .toolbar.tabbar::after {
+  height: calc(var(--app-tabbar-bottom) + var(--app-tabbar-height) + 48px);
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--app-bg) 90%, rgb(var(--app-accent-rgb))) 0%,
+    var(--app-bg) 34%,
+    color-mix(in srgb, var(--app-bg) 70%, transparent) 62%,
+    transparent 100%
+  );
 }
 
-/* Content stays flat on the page. */
+/* --- No box behind content ---------------------------------------------------------------- */
+
+.ios .list.inset:not(.template-card) ul,
+.plan,
+.calendar,
+.backup-status,
+.backup-reminder,
+.winner-backup,
+.overview-row,
 .ios .swipeout-content,
 .ios .set-row-content,
 .ios .swipeout-actions-right,
@@ -2631,9 +2671,51 @@ html.ios.dark {
 .ios .list.exercise-card ul,
 .ios .list.exercise-card li {
   background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* Every control: frosted fill, specular rim, soft shadow. */
+/* Rows of plain lists: hairlines between them, like iOS plain lists. */
+.ios .list.inset:not(.template-card, .exercise-card, .detail-card) ul {
+  border-top: 1px solid var(--app-line);
+  border-bottom: 1px solid var(--app-line);
+  border-radius: 0;
+}
+
+.ios .list.inset:not(.template-card, .exercise-card, .detail-card) {
+  margin-left: calc(16px + var(--f7-safe-area-left));
+  margin-right: calc(16px + var(--f7-safe-area-right));
+}
+
+.ios .list.inset:not(.template-card, .exercise-card, .detail-card) .item-content {
+  padding-left: 0;
+}
+
+.calendar {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.winner-backup {
+  padding-left: 0;
+  border-top: 1px solid var(--app-line);
+  border-radius: 0;
+}
+
+.backup-status {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* The exercise list: only the exercise you're on is lifted. */
+.overview-row.is-current {
+  background: var(--app-card);
+  box-shadow: var(--app-glass-rim);
+}
+
+/* --- Glass on the chosen controls ---------------------------------------------------------- */
+
 .ios .navbar .left,
 .ios .navbar .right,
 .focus-menu,
@@ -2641,44 +2723,82 @@ html.ios.dark {
 .set-field,
 .set-check,
 .ios .button-tonal:not(.color-red),
-.ios .list.inset:not(.exercise-card, .detail-card) ul,
-.plan,
-.calendar,
-.overview-row,
-.backup-status,
-.backup-reminder,
-.winner-backup,
+.ios .list.template-card ul,
 .winner-add-photo,
-.ios .list.exercise-card .exercise-card-actions .add-set,
 .ios .segmented-strong,
 .page-search {
   background: var(--app-card);
   -webkit-backdrop-filter: var(--app-glass-blur);
   backdrop-filter: var(--app-glass-blur);
-  box-shadow: var(--app-glass-rim), var(--app-glass-shadow);
+  box-shadow: var(--app-glass-rim);
 }
 
-/* Primary actions: tinted glass in the steel accent. */
-.ios .button-fill:not(.color-red),
-.template-play,
-.set-row.is-confirmed .set-check {
-  background: rgba(var(--app-accent-rgb), 0.86);
+/* Navbar buttons over a photo: smoked, so they don't take on its colour. */
+.ios.dark .navbar .left,
+.ios.dark .navbar .right {
+  background: rgba(28, 28, 30, 0.62);
+}
+
+/* Primary action: glass tinted steel blue. */
+.ios .button-fill:not(.color-red) {
+  background: rgba(var(--app-accent-rgb), 0.9);
   -webkit-backdrop-filter: var(--app-glass-blur);
   backdrop-filter: var(--app-glass-blur);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 8px 22px rgba(var(--app-accent-rgb), 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
-/* Capsules, like iOS 26. */
+/* Capsules. */
 .ios .button-large,
 .focus-menu,
 .focus-progress,
 .ios .navbar .left,
-.ios .navbar .right,
-.template-play {
+.ios .navbar .right {
   border-radius: 999px;
+}
+
+.ios .list.template-card ul {
+  border-radius: var(--app-radius-lg);
+}
+
+/* "+ Séria": a plain text action, no box. */
+.ios .list.exercise-card .exercise-card-actions .add-set {
+  background: transparent;
+  box-shadow: none;
+  color: var(--app-accent);
+  font-weight: 600;
+}
+
+/* --- Saved-workout card: ▶ is a segment of the card, corners concentric with it ------------ */
+
+.template-card-link {
+  padding-right: 96px;
+}
+
+.template-play {
+  top: 10px;
+  bottom: 10px;
+  right: 10px;
+  width: 72px;
+  height: auto;
+  margin-top: 0;
+  border-radius: calc(var(--app-radius-lg) - 10px);
+  background: rgba(var(--app-accent-rgb), 0.16);
+  box-shadow: none;
+  color: var(--app-accent);
+}
+
+.template-play:active {
+  background: rgba(var(--app-accent-rgb), 0.28);
+}
+
+/* --- Set rows: what to do next is obvious, what's done is clearly done -------------------- */
+
+.set-row-content {
+  padding: 4px 4px 4px 0;
+  border-radius: 18px;
+  transition: background-color 240ms ease;
 }
 
 .set-field,
@@ -2686,22 +2806,258 @@ html.ios.dark {
   border-radius: 14px;
 }
 
-.ios .list.inset ul,
-.plan,
-.calendar {
-  border-radius: var(--app-radius-lg);
+/* The set waiting for you: its ✓ is outlined in the accent. */
+.set-row.is-next .set-check {
+  box-shadow:
+    var(--app-glass-rim),
+    inset 0 0 0 2px var(--app-accent);
+  color: var(--app-accent);
 }
 
-/* Over a photo, thin glass would take on its colour: navbar buttons are smoked a bit more. */
-.ios.dark .navbar .left,
-.ios.dark .navbar .right {
-  background: rgba(28, 28, 30, 0.6);
-  -webkit-backdrop-filter: blur(24px) saturate(120%);
-  backdrop-filter: blur(24px) saturate(120%);
+/* Done: the whole row is tinted, values in bold, ✓ filled. */
+.ios .set-row.is-confirmed .set-row-content {
+  background: rgba(var(--app-accent-rgb), 0.14);
 }
 
-.ios .navbar .left,
-.ios .navbar .right {
-  -webkit-backdrop-filter: blur(24px) saturate(120%);
-  backdrop-filter: blur(24px) saturate(120%);
+.set-row.is-confirmed .set-field {
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.set-row.is-confirmed .set-input {
+  color: var(--app-text);
+}
+
+.set-row.is-confirmed .set-check {
+  background: var(--app-accent);
+  box-shadow: none;
+  color: var(--app-on-accent);
+}
+
+/* --- Training screen: the sets never move ------------------------------------------------- */
+
+/* Name: fitted to at most two lines (see useFitText), in a box of fixed height. */
+.focus-card.is-single .exercise-name {
+  display: flex;
+  align-items: flex-end;
+  height: calc(2 * 0.92 * var(--name-size, 60px));
+  overflow: hidden;
+}
+
+/* Info under the name: one line "Minule", up to two lines of plan / note – fixed height. */
+.focus-card.is-single .exercise-info {
+  height: calc(3 * 15px * 1.35 + 8px);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.focus-card.is-single .exercise-last {
+  margin-top: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.focus-card.is-single .exercise-more {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+
+.exercise-more .exercise-note-inline {
+  color: var(--app-text-2);
+}
+
+.exercise-last > .one-arm {
+  margin: 0 8px 0 0;
+  vertical-align: 1px;
+}
+
+/* --- Photos: long, eased fades at the top and the bottom ---------------------------------- */
+
+.detail-photo::after,
+.winner-photo::after {
+  content: none;
+}
+
+.detail-photo img,
+.winner-photo img {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 5%,
+    rgba(0, 0, 0, 0.6) 11%,
+    rgba(0, 0, 0, 0.88) 17%,
+    #000 24%,
+    #000 46%,
+    rgba(0, 0, 0, 0.9) 55%,
+    rgba(0, 0, 0, 0.7) 64%,
+    rgba(0, 0, 0, 0.45) 73%,
+    rgba(0, 0, 0, 0.22) 82%,
+    rgba(0, 0, 0, 0.07) 91%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 5%,
+    rgba(0, 0, 0, 0.6) 11%,
+    rgba(0, 0, 0, 0.88) 17%,
+    #000 24%,
+    #000 46%,
+    rgba(0, 0, 0, 0.9) 55%,
+    rgba(0, 0, 0, 0.7) 64%,
+    rgba(0, 0, 0, 0.45) 73%,
+    rgba(0, 0, 0, 0.22) 82%,
+    rgba(0, 0, 0, 0.07) 91%,
+    transparent 100%
+  );
+}
+
+.exercise-name-text {
+  display: block;
+  width: 100%;
+}
+
+.focus-card.is-single .exercise-name-text {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.exercise-more {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+
+.focus-card.is-pair .exercise-info {
+  display: none;
+}
+
+.exercise-info-compact > .one-arm {
+  margin: 0 6px 0 0;
+  vertical-align: 1px;
+}
+
+/* --- Share preview: the post as it will look, then Zdieľať ---------------------------------- */
+
+.share-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 13600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: calc(var(--f7-safe-area-top) + 16px) 24px calc(var(--f7-safe-area-bottom) + 16px);
+  background: rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  animation: share-in 240ms ease-out;
+}
+
+.share-preview-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(68vh, calc((100vw - 48px) * 16 / 9));
+  aspect-ratio: 9 / 16;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #111;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.share-preview-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.share-preview-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.share-preview-actions .button {
+  position: relative;
+  flex: 1;
+  gap: 8px;
+}
+
+@keyframes share-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Editor: which movement patterns the workout covers – information only. */
+.editor-patterns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px calc(16px + var(--f7-safe-area-left)) 16px;
+  font-size: 14px;
+  color: var(--app-muted);
+}
+
+.editor-patterns .focus-patterns {
+  margin: 0;
+}
+
+/* Detail: the photo starts under the navbar – keep it invisible there and fade it in below,
+   so no edge shows where the navbar ends. */
+.workout-detail .navbar-bg::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.detail-photo img {
+  --photo-top: calc(var(--f7-navbar-height) + var(--f7-safe-area-top));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--photo-top) - 24px),
+    rgba(0, 0, 0, 0.3) calc(var(--photo-top) + 24px),
+    rgba(0, 0, 0, 0.75) calc(var(--photo-top) + 72px),
+    #000 calc(var(--photo-top) + 130px),
+    #000 50%,
+    rgba(0, 0, 0, 0.7) 66%,
+    rgba(0, 0, 0, 0.4) 77%,
+    rgba(0, 0, 0, 0.15) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--photo-top) - 24px),
+    rgba(0, 0, 0, 0.3) calc(var(--photo-top) + 24px),
+    rgba(0, 0, 0, 0.75) calc(var(--photo-top) + 72px),
+    #000 calc(var(--photo-top) + 130px),
+    #000 50%,
+    rgba(0, 0, 0, 0.7) 66%,
+    rgba(0, 0, 0, 0.4) 77%,
+    rgba(0, 0, 0, 0.15) 88%,
+    transparent 100%
+  );
+}
+
+/* The preview sits on a dark veil in both modes. */
+.ios .share-preview .button.button-tonal {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #fff;
 }

@@ -195,6 +195,12 @@ describe('exercises', () => {
 })
 
 describe('templates', () => {
+  it('suggests the next free "Tréning X" name', async () => {
+    const { nextTemplateName } = await import('./templates')
+    expect(nextTemplateName([])).toBe('Tréning A')
+    expect(nextTemplateName(['Tréning A', ' tréning b ', 'Tréning C', 'Fitko'])).toBe('Tréning D')
+  })
+
   it('save, start from template with planned values, order by recent use', async () => {
     const {
       saveTemplate,

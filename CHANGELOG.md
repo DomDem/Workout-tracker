@@ -11,6 +11,29 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
 - Postup práce: lokálne commity, push až ucelenej zmeny.
 
+## [0.13.0] – 2026-12-24
+
+### Zmenené
+
+- **Liquid Glass upratané:** sklo majú iba vybrané ovládacie prvky (tlačidlá, polia, ✓, karty tréningov, menu,
+  panely); zoznamy, plán, kalendár a stav záloh sú bez obdĺžnika, iba s tenkými oddeľovačmi. Bez vonkajších
+  tieňov, ktoré sa orezávali o pozadie.
+- Vrch obrazovky je jednofarebný (ako stavový riadok iPhonu), svetlý režim čisto biely. Tab bar je tmavší, zdola
+  ho podkladá jemný prechod.
+- **Tréning:** série sú na každom cviku na rovnakom mieste – dlhý názov sa zmenší na najviac 2 riadky, riadky pod
+  ním majú pevnú výšku. Hotová séria má celý riadok zvýraznený a plné ✓; ✓ najbližšej série má modrý okraj.
+  Enter v poli preskočí na ďalšie pole.
+- ▶ na karte tréningu je segment karty so sústrednými rohmi.
+- Fotka prechádza do pozadia dlhším plynulým prechodom hore aj dole, aj pod navbarom v detaile.
+- **Zdieľanie:** najprv náhľad príspevku, potom Zdieľať. Obrázok: fotka cez celú plochu, iba názov, dátum a čas.
+- Panely zdola (zoznam cvikov, výber cvikov) plávajú odsadené od okrajov, so zaoblenými rohmi.
+- **Nový tréning na pár ťuknutí:** + otvorí rovno výber cvikov, názov sa predvyplní („Tréning D“).
+
+### Odstránené
+
+- Tlačidlo „Prázdny tréning“.
+- Výber cviku samostatne pre každý pohybový vzor v editore (ostáva ukazovateľ Vzory n/9).
+
 ## [0.12.0] – 2026-12-24
 
 ### Pridané
