@@ -156,7 +156,7 @@ kde je swipe späť).
 - Navbar: ⚙️ vľavo (Nastavenia), **+** vpravo (nový tréning).
 - **Moje tréningy:** kompaktné karty uložených tréningov (naposledy použité navrchu):
   názov, jeden riadok „10 cvikov · pred 3 dňami“ a **▶** vpravo (spustenie jedným ťuknutím) – ▶ je okrúhle sklenené
-  tlačidlo ako ostatné tlačidlá v appke. Karta nemá okraj ani podklad: názov je zarovnaný s nadpisom obrazovky a od ▶
+  tlačidlo jemne zafarbené oceľovou modrou, s väčším ▶, akoby svietilo zvnútra (svetlo kométy vychádza z neho). Karta nemá okraj ani podklad: názov je zarovnaný s nadpisom obrazovky a od ▶
   sa pod názov ťahá **mäkký modrý glow ako kométa** (najjasnejší pri ▶, bez tvrdých hrán).
 - **Podržanie karty** (~0,4 s) ju zdvihne a potiahnutím sa mení **poradie tréningov**. Keď si poradie raz upravím,
   drží sa (už nie podľa posledného použitia); nový tréning pribudne navrch.
@@ -233,11 +233,12 @@ kde je swipe späť).
 
 ### 3. Progres
 
-- Zoznam cvikov s aspoň jednou dokončenou sériou, zoskupený podľa vzoru, s vyhľadávaním.
-  Pri cviku jeho **najvyššia váha** („80 kg × 5“, pri vlastnej váhe „VV × 15“).
-- Pod vyhľadávaním **rad vzorov** (vodorovne posúvateľný): **Všetko** a každý vzor s počtom cvikov; ťuk = iba ten vzor
-  (dlhý zoznam sa skráti), druhý ťuk = znova všetko. Skupiny sú od seba oddelené medzerou a názvom vzoru
-  (verzálky, počet) na jemnom glow zľava.
+- Cviky s aspoň jednou dokončenou sériou, s vyhľadávaním. Pri cviku jeho **najvyššia váha**
+  („80 kg × 5“, pri vlastnej váhe „VV × 15“); keď ju prekonal posledný tréning, je modrá s **▲**.
+- Hore **Posledný tréning** (deň) – cviky z posledného dokončeného tréningu v jeho poradí, rozbalené.
+- Pod ním **Všetky cviky**: každý vzor ako **zbalený riadok** (názov verzálkami, počet cvikov, šípka) – celý prehľad sa
+  zmestí na jednu obrazovku, nič sa neposúva do strán. Ťuk skupinu plynulo rozbalí / zbalí (aj Posledný tréning);
+  otvorená skupina má pod názvom jemný glow. Pri vyhľadávaní sú všetky zhody rozbalené.
 - Ťuk → **detail cviku:** rekordy **Najvyššia váha** a **Najviac opakovaní** (s dátumom)
   a **história cviku** (dátum + série z každého tréningu, najnovšie hore).
 - Počíta sa iba z dokončených tréningov. Žiadne grafy.
@@ -385,7 +386,9 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
 14. **0.14.0:** area glow namiesto rámov (karty tréningov ako kométa, hotová séria, supersérie, Progres), ▶ ako sklenené
     tlačidlo, prehliadač fotky, orezanie a gritty Č/B filter pri zdieľaní, swipe medzi tabmi, rad vzorov v Progrese,
     výber cvikov zo skla pod stavovým riadkom, nový tréning bez prekrývania obrazoviek.
-15. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
+15. **0.15.0:** ▶ zafarbené a svietiace (patrí ku kométe), Progres: Posledný tréning hore a zbalené vzory namiesto radu
+    vzorov.
+16. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
 
