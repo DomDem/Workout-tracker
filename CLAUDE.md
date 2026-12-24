@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 Riaď sa [SPEC.md](SPEC.md). Nepridávaj funkcie, ktoré v ňom nie sú.
-Sekcia „Čo appka NEBUDE mať“ je záväzná.
+Sekcia „Čo appka NEBUDE mať“ je záväzná, kým ju používateľ výslovne nezmení.
+Appka rastie podľa používania: keď používateľ odsúhlasí novú funkciu, najprv ju zapíš do SPEC, potom implementuj.
 
 ## Projekt
 
@@ -44,7 +45,9 @@ Sekcia „Čo appka NEBUDE mať“ je záväzná.
 
 ## UI
 
-- iOS 26 Liquid Glass štýl preberáme z Framework7 (`--f7-glass-*` premenné, `ToolbarPane` v tab bare).
-  Vlastné štýly v `src/styles/app.css`, trieda `.glass` pre sklenené prvky.
+- Dizajn podľa SPEC (sekcia Dizajn): OLED čierna / čistá biela, písmo Barlow Condensed + Barlow + JetBrains Mono.
+  **Liquid Glass iba na vybraných ovládacích prvkoch** (`--app-card`, `--app-glass-blur`, `--app-glass-rim`; tab bar
+  cez `ToolbarPane`). Ostatné bez obdĺžnika. **Zvýraznenie a oddelenie = mäkký area glow** oceľovej modrej
+  (`--app-accent-rgb`), bez rámov a tvrdých hrán. Vlastné štýly v `src/styles/app.css`.
 - Haptika: iOS nemá Vibration API – `<Haptic />` (neviditeľný natívny switch pod prstom) vložiť do
   dôležitých tlačidiel (rodič musí mať `position: relative`). Programové `click()` haptiku nespustí.

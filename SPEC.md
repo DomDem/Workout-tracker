@@ -1,6 +1,6 @@
 # Tréningový zápisník – špecifikácia
 
-Osobná, maximálne jednoduchá appka na zapisovanie silových tréningov a sledovanie progressive overload. Jeden používateľ (ja), jeden telefón (iPhone), bez účtov a bez servera.
+Osobná appka na zapisovanie silových tréningov a sledovanie progressive overload. Jeden používateľ (ja), jeden telefón (iPhone), bez účtov a bez servera. Začala ako čisto minimalistická; rastie postupne o to, čo sa pri skutočných tréningoch ukáže ako naozaj užitočné.
 
 ## Cieľ
 
@@ -13,13 +13,15 @@ Osobná, maximálne jednoduchá appka na zapisovanie silových tréningov a sled
 
 ## Princípy
 
-1. **Barebones.** Každá funkcia musí slúžiť zapisovaniu alebo progresu. Inak v appke nebude.
+1. **Minimalistický základ, rastie podľa používania.** Nová funkcia pribudne, keď sa pri tréningoch ukáže ako užitočná a rozhodnem o nej ja – vtedy sa najprv zapíše sem do SPEC. Musí slúžiť tréningu, zapisovaniu alebo progresu a nesmie spomaliť zapísanie série.
 2. **Tréningy sa skladajú raz, spúšťajú sa jedným ťuknutím.** Uložené tréningy vznikajú na obrazovke Tréning (tlačidlo +), po tréningu alebo z histórie. Cviky sa vytvárajú priamo pri výbere cviku.
 3. **Zapísanie série = 2–3 ťuky.** Hodnoty sú predvyplnené z minula.
 4. **Vizuálna identita „Železo, čierne“** – vážna, minimalistická appka na tvrdý tréning: čistá čierna, text namiesto obrázkov, jedna tichá farba, na obrazovke iba to, čo práve treba. Čo má plochu, dá sa stlačiť (pozri sekciu Dizajn).
 5. **Appka nič nenavrhuje.** Iba zapisuje a ukazuje minulé hodnoty.
 
 ## Čo appka NEBUDE mať
+
+Zoznam platí, kým ho výslovne nezmením; zmenený bod sa odtiaľto presunie medzi funkcie.
 
 - Dashboard, súhrnné štatistiky (objem, počet tréningov, série za týždeň…)
 - Tréningové programy na týždne dopredu, periodizáciu (uložené tréningy sú len šablóny)
