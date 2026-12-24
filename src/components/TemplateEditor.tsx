@@ -87,11 +87,9 @@ function EditorBody({ target }: { target: EditorTarget }) {
   )
   const [items, setItems] = useState<ItemState[]>(() => toState(initial.items))
   const [invalid, setInvalid] = useState<string | null>(null)
-  // A new, empty workout starts right in the exercise list: pick several, add, save.
-  const startsEmpty = target.kind === 'new' && !initial.items?.length
   const [picker, setPicker] = useState<
     { mode: 'add'; patternId?: PatternId } | { mode: 'swap'; key: number } | null
-  >(startsEmpty ? { mode: 'add' } : null)
+  >(null)
 
   // A new workout gets the next free name ("Tréning D"); one tap on the field selects it.
   const takenNames = useLiveQuery(async () => (await db.templates.toArray()).map((t) => t.name), [])

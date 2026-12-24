@@ -86,9 +86,16 @@ export default function TemplateDetailPage({ id }: { id: string }) {
               <span>Cvik</span>
               <span>Série</span>
             </div>
-            {numbered(groupItems(t.items)).map(({ items, start }, g) => (
+            {numbered(groupItems(t.items)).map(({ items, start }, g, groups) => (
               <div key={g} className={items.length > 1 ? 'plan-superset' : undefined}>
-                {items.length > 1 && <div className="plan-superset-label">Superséria</div>}
+                {items.length > 1 && (
+                  <div className="plan-superset-label">
+                    Superséria{' '}
+                    {String.fromCharCode(
+                      65 + groups.slice(0, g).filter((x) => x.items.length > 1).length,
+                    )}
+                  </div>
+                )}
                 {items.map((item, n) => {
                   const ex = data?.exercises.get(item.exerciseId)
                   const sub = describeItem(item)
