@@ -307,7 +307,7 @@ body {
 }
 
 /* Inset lists hold tappable rows (saved workouts, history, settings): edge around them. */
-.ios .list.inset:not(.exercise-card, .detail-card, .template-detail-group) ul {
+.ios .list.inset:not(.exercise-card, .detail-card) ul {
   box-shadow: inset 0 0 0 1px var(--app-line);
 }
 
@@ -425,10 +425,6 @@ body {
 
 .template-play:active {
   transform: scale(0.94);
-}
-
-.empty-workout {
-  margin-top: 12px;
 }
 
 /* --- Empty states --------------------------------------------------------------------------- */
@@ -552,9 +548,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-.exercise-last,
-.exercise-plan,
-.exercise-note {
+.exercise-last {
   margin-top: 6px;
   font-size: 15px;
   line-height: 1.35;
@@ -566,15 +560,6 @@ body {
   font-size: 17px;
   font-weight: 700;
   color: var(--app-text);
-}
-
-.exercise-plan,
-.exercise-note {
-  margin-top: 2px;
-}
-
-.exercise-note {
-  color: var(--app-text-2);
 }
 
 .exercise-info-compact {
@@ -1286,9 +1271,7 @@ body {
   margin-top: 20px;
 }
 
-.focus-card.is-pair .exercise-last,
-.focus-card.is-pair .exercise-plan,
-.focus-card.is-pair .exercise-note {
+.focus-card.is-pair .exercise-last {
   display: none;
 }
 
@@ -1592,17 +1575,13 @@ body {
 }
 
 /* Information only: no surface, the exercise name carries it. */
-.ios .list.detail-card ul,
-.ios .list.template-detail-group ul {
+.ios .list.detail-card ul {
   background: transparent;
   box-shadow: none;
 }
 
 .ios .list.detail-card ul::before,
-.ios .list.detail-card ul::after,
-.ios .list.template-detail-group ul::before,
-.ios .list.template-detail-group ul::after,
-.ios .list.template-detail-group .template-detail-item::after {
+.ios .list.detail-card ul::after {
   display: none;
 }
 
@@ -1663,41 +1642,6 @@ body {
 
 .detail-card ul {
   padding-bottom: 10px;
-}
-
-.template-detail-group {
-  margin-top: 0;
-  margin-bottom: 8px;
-}
-
-.template-detail-superset {
-  padding: 14px 0 0;
-}
-
-.template-detail-superset .superset-label {
-  margin-bottom: 0;
-}
-
-.template-detail-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 10px 0;
-}
-
-.template-detail-name {
-  font-family: var(--app-font-display);
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.05;
-  text-transform: uppercase;
-}
-
-.template-detail-sets {
-  margin-top: 4px;
-  font-size: 14px;
-  color: var(--app-muted);
 }
 
 /* Template detail: one compact numbered table (exercise · sets). */
@@ -2722,7 +2666,6 @@ html.ios.dark {
 .set-field,
 .set-check,
 .ios .button-tonal:not(.color-red),
-.ios .list.template-card ul,
 .winner-add-photo,
 .ios .segmented-strong,
 .page-search {
@@ -2757,39 +2700,12 @@ html.ios.dark {
   border-radius: 999px;
 }
 
-.ios .list.template-card ul {
-  border-radius: var(--app-radius-lg);
-}
-
 /* "+ Séria": a plain text action, no box. */
 .ios .list.exercise-card .exercise-card-actions .add-set {
   background: transparent;
   box-shadow: none;
   color: var(--app-accent);
   font-weight: 600;
-}
-
-/* --- Saved-workout card: ▶ is a segment of the card, corners concentric with it ------------ */
-
-.template-card-link {
-  padding-right: 96px;
-}
-
-.template-play {
-  top: 10px;
-  bottom: 10px;
-  right: 10px;
-  width: 72px;
-  height: auto;
-  margin-top: 0;
-  border-radius: calc(var(--app-radius-lg) - 10px);
-  background: rgba(var(--app-accent-rgb), 0.16);
-  box-shadow: none;
-  color: var(--app-accent);
-}
-
-.template-play:active {
-  background: rgba(var(--app-accent-rgb), 0.28);
 }
 
 /* --- Set rows: what to do next is obvious, what's done is clearly done -------------------- */
@@ -3136,22 +3052,34 @@ html.ios.dark {
   z-index: 1;
 }
 
-/* ▶ itself: the same round glass button as + and ⋯ in the navbar. */
+/* ▶ itself: a round glass button tinted steel blue, lit from within – the comet's light seems
+   to come out of it. */
 .template-play::after {
   content: '';
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
   border-radius: 50%;
-  background: var(--app-card);
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(var(--app-accent-rgb), 0.42) 0%,
+    rgba(var(--app-accent-rgb), 0.2) 100%
+  );
   -webkit-backdrop-filter: var(--app-glass-blur);
   backdrop-filter: var(--app-glass-blur);
-  box-shadow: var(--app-glass-rim);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(var(--app-accent-rgb), 0.5),
+    0 0 22px rgba(var(--app-accent-rgb), 0.32);
   z-index: -1;
   transition: transform 120ms ease;
+}
+
+.ios.dark .template-play {
+  color: #eef3f8;
 }
 
 .template-play:active {
@@ -3367,60 +3295,7 @@ html.ios.dark {
   font-size: 12px;
 }
 
-/* --- Progres: one pattern at a time, groups set apart by a glow ---------------------------- */
-
-.pattern-chips {
-  display: flex;
-  gap: 8px;
-  margin: 4px 0 6px;
-  padding: 2px calc(16px + var(--f7-safe-area-left));
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.pattern-chips::-webkit-scrollbar {
-  display: none;
-}
-
-.pattern-chips button {
-  flex: none;
-  width: auto;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--app-card);
-  box-shadow: inset 0 0 0 1px var(--app-line);
-  color: var(--app-text);
-  font-family: var(--app-font);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition:
-    background 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.pattern-chips button span {
-  margin-left: 2px;
-  color: var(--app-muted);
-  font-family: var(--app-font-mono);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.pattern-chips button.is-active {
-  background: radial-gradient(
-    120% 160% at 50% 100%,
-    rgba(var(--app-accent-rgb), 0.38) 0%,
-    rgba(var(--app-accent-rgb), 0.14) 70%
-  );
-  box-shadow: inset 0 0 0 1px rgba(var(--app-accent-rgb), 0.5);
-}
-
-.pattern-chips button.is-active span {
-  color: var(--app-accent);
-}
+/* --- Progres: last workout on top, then every pattern as one collapsed row ----------------- */
 
 .progress-group {
   margin-top: 18px;
@@ -3500,4 +3375,93 @@ html.ios.dark {
   border-radius: 50%;
   background: var(--app-card);
   box-shadow: var(--app-glass-rim);
+}
+
+/* Collapsed pattern rows: the whole overview fits on one screen; a tap opens the group. */
+.progress-all-label {
+  margin: 26px calc(16px + var(--f7-safe-area-left)) 2px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.progress-pattern {
+  margin-top: 0;
+}
+
+button.progress-group-title {
+  width: calc(100% - 32px - var(--f7-safe-area-left) - var(--f7-safe-area-right));
+  border: 0;
+  border-bottom: 1px solid var(--app-line);
+  background: none;
+  color: var(--app-text);
+  text-align: left;
+  cursor: pointer;
+  padding: 14px 0;
+}
+
+button.progress-group-title:active {
+  opacity: 0.6;
+}
+
+button.progress-group-title .glyph {
+  margin-left: auto;
+  align-self: center;
+  color: var(--app-muted);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.progress-pattern.is-open button.progress-group-title .glyph {
+  transform: rotate(90deg);
+}
+
+/* Patterns glow only when open – closed rows stay quiet. */
+.progress-pattern:not(.is-open) .progress-group-title::before {
+  opacity: 0;
+}
+
+.progress-group-title::before {
+  transition: opacity 220ms ease;
+}
+
+.progress-group-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.progress-pattern.is-open .progress-group-body {
+  grid-template-rows: 1fr;
+}
+
+.progress-group-body > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.progress-pattern .list {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.progress-pattern.is-open .list {
+  margin-bottom: 14px;
+}
+
+.progress-record {
+  font-family: var(--app-font-mono);
+  font-size: 14px;
+}
+
+.progress-record.is-new {
+  color: var(--app-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-group-body,
+  button.progress-group-title .glyph {
+    transition: none;
+  }
 }

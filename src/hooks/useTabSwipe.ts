@@ -24,7 +24,6 @@ const OWN_GESTURE = [
   'input',
   'textarea',
   '.is-lifted',
-  '.pattern-chips',
 ].join(',')
 
 const EDGE = 28 // left edge belongs to swipe-back
