@@ -1,5 +1,5 @@
 import { List } from 'framework7-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import type { Exercise, TemplateItem, WorkoutEntry, WorkoutSet } from '../db/types'
 import { addSet, removeSet, setEntryNote, updateSet, type LastPerformance } from '../db/workouts'
@@ -19,6 +19,7 @@ import { plural } from '../lib/plural'
 import { prefillFor } from '../lib/prefill'
 import Glyph from './Glyph'
 import Haptic from './Haptic'
+import OneArmTag from './OneArmTag'
 
 interface Props {
   workoutId: string
@@ -29,6 +30,8 @@ interface Props {
   drafts: DraftRow[]
   /** No ⋯ on the card: while training its actions live in the workout menu on top. */
   hideMenu?: boolean
+  /** Shown between the exercise name and its sets (the rest stopwatch). */
+  rest?: ReactNode
   onDraftsChange: (rows: DraftRow[]) => void
   /** Menu ⋯ → Vymeniť cvik. */
   onSwap: () => void
@@ -174,6 +177,7 @@ export default function ExerciseCard(props: Props) {
         <div className="exercise-card-title">
           {supersetLabel && <div className="superset-label">{supersetLabel} · Superséria</div>}
           <div className="exercise-name">{name}</div>
+          {exercise?.unilateral && <OneArmTag />}
           {!hideLast && (
             <div className="exercise-last">
               {hasLast && last ? (
@@ -204,6 +208,7 @@ export default function ExerciseCard(props: Props) {
           </a>
         )}
       </li>
+      {props.rest && <li className="exercise-card-rest">{props.rest}</li>}
 
       {rows.map((row, n) => (
         <li key={`row-${n}`} className={`swipeout set-row${row.confirmed ? ' is-confirmed' : ''}`}>

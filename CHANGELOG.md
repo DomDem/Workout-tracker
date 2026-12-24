@@ -11,6 +11,33 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
 - Postup práce: lokálne commity, push až ucelenej zmeny.
 
+## [0.12.0] – 2026-12-24
+
+### Pridané
+
+- **Bezpečnosť dát v Nastaveniach:** karta ukáže, či sa dáta ukladajú natrvalo, kedy bola posledná
+  automatická kópia v telefóne a kedy posledná záloha mimo telefónu; veľké tlačidlo Zálohovať do súboru.
+- **Záloha jedným ťukom po tréningu:** keď posledná záloha mimo telefónu je staršia ako 3 dni (alebo ešte
+  nebola), zhrnutie ponúkne Zálohovať → share sheet → Uložiť do Súborov / iCloud.
+- **Uložiť fotku:** ťuk na fotku tréningu → Uložiť fotku (share sheet → Uložiť obrázok).
+- **Zdieľať tréning ako obrázok** (9:16, ako story): fotka s prechodom do čiernej, názov, dátum, čas, minúty /
+  cviky / série, cviky so sériami, rekordy a zlepšenia. V zhrnutí tlačidlo Zdieľať, v Histórii v menu ⋯.
+- **Cviky jednou rukou:** nastavenie Jednou rukou (zoznam cvikov → swipe → Upraviť) a štítok „1 RUKA“ pri
+  názve. Cviky Tréningu C jednou rukou ho dostanú samy.
+- **Poradie tréningov:** podrž kartu tréningu a potiahni ju na iné miesto.
+- **Zlepšenia v Histórii:** „▲ 2 zlepšenia“ v zozname a „▲ +2,5 kg“ / „▲ +2 opak.“ pri cviku v detaile –
+  oproti poslednému tréningu s tým istým cvikom.
+
+### Zmenené
+
+- **Liquid Glass na všetkom ovládaní:** tlačidlá, polia, karty tréningov, menu a panely sú z matného skla so
+  svetlým okrajom, tlačidlá sú kapsuly. Písmo a OLED čierna ostávajú, navrchu stránky je iba jemný modrý nádych.
+- Tréning: navrchu názov cviku, pod ním „Minule“, potom pauza veľkými číslicami tesne nad sériami.
+  Miesto pre pauzu je vyhradené vopred, takže potvrdenie prvej série už nič neposunie.
+- Detail uloženého tréningu: kompaktná očíslovaná tabuľka – cvik s opakovaniami a váhou, počet sérií číslom,
+  superséria ako jedna skupina.
+- Záloha (súbor) verzie 4: nesie aj „jednou rukou“ a poradie tréningov; staršie zálohy sa dajú načítať.
+
 ## [0.11.0] – 2026-12-23
 
 ### Pridané

@@ -1,6 +1,7 @@
 /* "Železo, čierne" – the app's visual identity on top of the Framework7 iOS theme
-   (SPEC.md › Dizajn). Pure black (OLED). One rule: whatever has a surface (fill + 1 px edge)
-   can be tapped; plain text is information only. The only glass is the floating tab bar. */
+   (SPEC.md › Dizajn). Pure black (OLED). One rule: whatever has a surface can be tapped;
+   plain text is information only. Since 0.12.0 every control is Liquid Glass (see the last
+   section, which overrides the flat surfaces defined above). */
 
 /* --- Tokens ---------------------------------------------------------------------------- */
 
@@ -336,9 +337,43 @@ body {
   margin-bottom: 8px;
 }
 
-.training-page .template-card:first-of-type,
-.training-page .backup-reminder + .template-card {
+.training-page .template-list {
   margin-top: 4px;
+}
+
+/* Hold a card → it lifts and follows the finger; the others make room. */
+.template-slot {
+  position: relative;
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.template-slot a {
+  -webkit-user-drag: none;
+}
+
+.template-slot.is-lifted {
+  z-index: 2;
+  transition: none;
+}
+
+.template-slot .template-card ul {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.template-slot.is-lifted .template-card ul {
+  transform: scale(1.03);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 2px var(--app-accent);
+}
+
+.template-list.is-dropping .template-slot {
+  transition: none;
 }
 
 .template-card li {
@@ -1181,9 +1216,10 @@ body {
   margin-bottom: 0;
 }
 
-/* One exercise: its name is the hero, sitting right above the sets. */
+/* One exercise: its name is the hero, on top right under the progress row; then the rest
+   stopwatch and the sets. */
 .focus-card.is-single > .exercise-card {
-  margin-top: auto;
+  margin-top: 20px;
 }
 
 .focus-card.is-single .exercise-name {
@@ -1191,38 +1227,47 @@ body {
   line-height: 0.92;
 }
 
-/* Rest stopwatch: in the free space above the exercise, from the last confirmed set. */
+/* Rest stopwatch: between the exercise name and its sets, from the last confirmed set. */
+.exercise-card-rest {
+  list-style: none;
+}
+
 .rest {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 20px calc(16px + var(--f7-safe-area-left)) 0;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 0 14px;
   animation: rest-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .rest-label {
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--app-muted);
 }
 
 .rest-time {
   font-family: var(--app-font-mono);
-  font-size: 80px;
+  font-size: 48px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .rest.is-compact {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 calc(16px + var(--f7-safe-area-left)) 14px;
+  padding-bottom: 8px;
+}
+
+.rest.is-idle {
+  visibility: hidden;
+  animation: none;
 }
 
 .rest.is-compact .rest-time {
-  font-size: 30px;
+  font-size: 28px;
   letter-spacing: -0.02em;
 }
 
@@ -1567,7 +1612,30 @@ body {
 }
 
 .detail-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   padding: 14px 0 6px;
+}
+
+/* "Lepšie ako minule" – the exercise beat the previous workout. */
+.improved-chip {
+  flex-shrink: 0;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  color: var(--app-accent);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.improved {
+  color: var(--app-accent);
+  font-weight: 600;
 }
 
 .detail-card .exercise-name {
@@ -1635,6 +1703,136 @@ body {
   margin-top: 4px;
   font-size: 14px;
   color: var(--app-muted);
+}
+
+/* Template detail: one compact numbered table (exercise · sets). */
+.plan {
+  margin: 0 calc(16px + var(--f7-safe-area-right)) 0 calc(16px + var(--f7-safe-area-left));
+  border-radius: var(--app-radius-lg);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  overflow: hidden;
+}
+
+.plan-head,
+.plan-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 12px;
+}
+
+.plan-head {
+  height: 34px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+  border-bottom: 1px solid var(--app-line);
+}
+
+.plan-head span:first-child,
+.plan-num {
+  text-align: right;
+}
+
+.plan-row {
+  min-height: 50px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.plan > :last-child .plan-row:last-child,
+.plan > .plan-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-num {
+  font-family: var(--app-font-mono);
+  font-size: 14px;
+  color: var(--app-muted);
+}
+
+.plan-name {
+  font-family: var(--app-font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.plan-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.plan-sets {
+  min-width: 24px;
+  font-family: var(--app-font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Superset: its rows joined by an accent bar on the left. */
+.plan-superset {
+  position: relative;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.plan-superset::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--app-accent);
+}
+
+.plan-superset .plan-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-superset-label {
+  padding: 8px 16px 0 46px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-accent);
+}
+
+.plan > .plan-superset:last-child {
+  border-bottom: 0;
+}
+
+/* In the workout the name is large: the tag gets its own line under it. */
+.exercise-card-title > .one-arm {
+  margin: 8px 0 2px;
+}
+
+/* "1 ruka": one-arm exercise (reps per arm). */
+.one-arm {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--app-accent);
+  font-family: var(--app-font);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.25em;
+  color: var(--app-accent);
+  white-space: nowrap;
 }
 
 .template-detail-start {
@@ -1722,6 +1920,89 @@ body {
   height: 36px;
   justify-content: center;
   color: var(--app-muted);
+}
+
+/* --- Backup status (Settings) and one-tap backup (workout summary) ------------------------------ */
+
+.backup-status {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 calc(16px + var(--f7-safe-area-right)) 0 calc(16px + var(--f7-safe-area-left));
+  padding: 16px;
+  border-radius: var(--app-radius-lg);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+
+.backup-status-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--app-accent);
+}
+
+.backup-status-row.is-warn {
+  color: var(--f7-color-orange);
+}
+
+.backup-status-row .glyph {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.backup-status-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.backup-status-row strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.backup-status .button {
+  position: relative;
+  margin-top: 2px;
+}
+
+.winner-backup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 12px 8px 12px 16px;
+  border-radius: var(--app-radius-lg);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+
+.winner-backup > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.winner-backup strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.winner-backup .button {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.winner-backup.is-done {
+  color: var(--app-accent);
 }
 
 /* --- "New version" banner (floating → glass) --------------------------------------------------- */
@@ -2261,4 +2542,166 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
   html[data-tabdir] .views > .view.tab.tab-active {
     animation: none;
   }
+}
+
+.winner-actions-row {
+  display: flex;
+  gap: 8px;
+}
+
+.winner-actions-row .button {
+  flex: 1;
+}
+
+.winner-actions-row .winner-share {
+  flex: 0 0 auto;
+  width: auto;
+  gap: 8px;
+  padding: 0 20px;
+}
+
+/* --- Liquid Glass on the controls (0.12.0) ------------------------------------------------
+   Identity stays: OLED black, Barlow Condensed, mono digits. What you can tap is now one
+   material – frosted glass with a light rim, capsule buttons – instead of flat grey fills.
+   The only colour is a faint steel-blue glow at the top of each page, so the glass has
+   something to catch. Content (sets, history cards, text) stays flat. */
+
+html.ios {
+  --app-bg: #f7f8f9;
+  --app-card: rgba(255, 255, 255, 0.72);
+  --app-line: rgba(10, 20, 30, 0.1);
+  --app-sheet: rgba(250, 251, 252, 0.9);
+  --app-radius: 16px;
+  --app-radius-lg: 22px;
+  --app-glow: rgba(var(--app-accent-rgb), 0.1);
+  --app-glass-blur: blur(24px) saturate(170%);
+  --app-glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(10, 20, 30, 0.07),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4);
+  --app-glass-shadow: 0 6px 20px rgba(20, 35, 50, 0.08), 0 1px 2px rgba(20, 35, 50, 0.06);
+  --f7-glass-bg-color: rgba(255, 255, 255, 0.66);
+}
+
+html.ios.dark {
+  --app-bg: #000000;
+  --app-card: rgba(255, 255, 255, 0.075);
+  --app-line: rgba(255, 255, 255, 0.14);
+  --app-sheet: rgba(20, 20, 22, 0.9);
+  --app-glow: rgba(var(--app-accent-rgb), 0.11);
+  --app-glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+  --app-glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --f7-glass-bg-color: rgba(36, 36, 38, 0.58);
+}
+
+/* Menus, dialogs and sheets are glass too. */
+html.ios,
+html.ios.dark {
+  --f7-actions-bg-color: var(--f7-glass-bg-color);
+  --f7-dialog-bg-color: var(--f7-glass-bg-color);
+  --f7-sheet-bg-color: var(--app-sheet);
+}
+
+.ios .actions-group,
+.ios .dialog,
+.ios .sheet-modal {
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+
+/* The faint glow; each page carries it (opaque), so a page never shows through another. */
+.ios .page {
+  background: radial-gradient(140% 42% at 50% 0%, var(--app-glow), transparent 72%), var(--app-bg);
+}
+
+.ios .navbar-bg {
+  background: transparent;
+}
+
+.ios .navbar-bg::after {
+  background-image: none;
+}
+
+/* Content stays flat on the page. */
+.ios .swipeout-content,
+.ios .set-row-content,
+.ios .swipeout-actions-right,
+.ios .set-row,
+.ios .list.exercise-card ul,
+.ios .list.exercise-card li {
+  background: transparent;
+}
+
+/* Every control: frosted fill, specular rim, soft shadow. */
+.ios .navbar .left,
+.ios .navbar .right,
+.focus-menu,
+.focus-progress,
+.set-field,
+.set-check,
+.ios .button-tonal:not(.color-red),
+.ios .list.inset:not(.exercise-card, .detail-card) ul,
+.plan,
+.calendar,
+.overview-row,
+.backup-status,
+.backup-reminder,
+.winner-backup,
+.winner-add-photo,
+.ios .list.exercise-card .exercise-card-actions .add-set,
+.ios .segmented-strong,
+.page-search {
+  background: var(--app-card);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  backdrop-filter: var(--app-glass-blur);
+  box-shadow: var(--app-glass-rim), var(--app-glass-shadow);
+}
+
+/* Primary actions: tinted glass in the steel accent. */
+.ios .button-fill:not(.color-red),
+.template-play,
+.set-row.is-confirmed .set-check {
+  background: rgba(var(--app-accent-rgb), 0.86);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  backdrop-filter: var(--app-glass-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 8px 22px rgba(var(--app-accent-rgb), 0.28);
+}
+
+/* Capsules, like iOS 26. */
+.ios .button-large,
+.focus-menu,
+.focus-progress,
+.ios .navbar .left,
+.ios .navbar .right,
+.template-play {
+  border-radius: 999px;
+}
+
+.set-field,
+.set-check {
+  border-radius: 14px;
+}
+
+.ios .list.inset ul,
+.plan,
+.calendar {
+  border-radius: var(--app-radius-lg);
+}
+
+/* Over a photo, thin glass would take on its colour: navbar buttons are smoked a bit more. */
+.ios.dark .navbar .left,
+.ios.dark .navbar .right {
+  background: rgba(28, 28, 30, 0.6);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
+}
+
+.ios .navbar .left,
+.ios .navbar .right {
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
 }

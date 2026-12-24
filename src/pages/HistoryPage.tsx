@@ -5,6 +5,7 @@ import { useState } from 'react'
 import MonthCalendar from '../components/MonthCalendar'
 import PhotoThumb from '../components/PhotoThumb'
 
+import { improvements } from '../db/achievements'
 import { db } from '../db/db'
 import type { Workout } from '../db/types'
 import { dayKey, formatDayLabel, formatDuration, formatMonth } from '../lib/dates'
@@ -18,8 +19,10 @@ export default function HistoryPage() {
       db.templates.toArray(),
       db.photos.toCollection().primaryKeys(),
     ])
+    const finished = workouts.filter((w) => w.finishedAt !== null)
     return {
-      workouts: workouts.filter((w) => w.finishedAt !== null),
+      workouts: finished,
+      improved: new Map(finished.map((w) => [w.id, improvements(w, finished).size])),
       exercises: new Map(exercises.map((e) => [e.id, e.name])),
       templates: new Map(templates.map((t) => [t.id, t.name])),
       photos: new Set(photos),
@@ -68,15 +71,25 @@ export default function HistoryPage() {
               const names = w.entries.map((e) => data!.exercises.get(e.exerciseId) ?? '?')
               const sets = w.entries.reduce((n, e) => n + e.sets.length, 0)
               const title = (w.templateId && data!.templates.get(w.templateId)) || 'Tréning'
+              const improved = data!.improved.get(w.id) ?? 0
               return (
                 <ListItem
                   key={w.id}
                   link={`/workout/${w.id}/`}
                   title={title}
                   after={formatDayLabel(w.date)}
-                  subtitle={`${plural(sets, 'séria', 'série', 'sérií')} · ${formatDuration(w.date, w.finishedAt!)}`}
                   text={names.join(' · ')}
                 >
+                  <span slot="subtitle">
+                    {plural(sets, 'séria', 'série', 'sérií')} ·{' '}
+                    {formatDuration(w.date, w.finishedAt!)}
+                    {improved > 0 && (
+                      <span className="improved">
+                        {' '}
+                        · ▲ {plural(improved, 'zlepšenie', 'zlepšenia', 'zlepšení')}
+                      </span>
+                    )}
+                  </span>
                   {data!.photos.has(w.id) && <PhotoThumb slot="media" workoutId={w.id} />}
                 </ListItem>
               )

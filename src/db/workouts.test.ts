@@ -200,6 +200,7 @@ describe('templates', () => {
       saveTemplate,
       startFromTemplate,
       templatesByRecentUse,
+      reorderTemplates,
       itemsFromWorkout,
       duplicateTemplate,
     } = await import('./templates')
@@ -227,6 +228,14 @@ describe('templates', () => {
     expect(workout.entries).toEqual([{ exerciseId: bench.id, sets: [] }])
     expect(drafts).toEqual([[{ weight: '60', reps: '8' }, { reps: '8' }]])
     expect((await templatesByRecentUse(db)).map((t) => t.id)).toEqual([a.id, b.id])
+    await reorderTemplates([b.id, a.id], db)
+    expect((await templatesByRecentUse(db)).map((t) => t.id)).toEqual([b.id, a.id])
+    // Editing keeps the place; a new template goes on top.
+    await saveTemplate({ id: a.id, name: 'Fitko A', items: [] }, db)
+    expect((await db.templates.get(a.id))?.order).toBe(1)
+    const c = await saveTemplate({ name: 'C', items: [] }, db)
+    expect((await templatesByRecentUse(db)).map((t) => t.id)).toEqual([c.id, b.id, a.id])
+    await db.templates.delete(c.id)
     const copy = await duplicateTemplate(a.id, db)
     expect(copy?.name).toBe('Fitko A (kópia)')
     expect(

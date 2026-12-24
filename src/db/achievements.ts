@@ -50,3 +50,40 @@ export function summarize(workout: Workout, allWorkouts: Workout[]): WorkoutSumm
     records,
   }
 }
+
+export type Improvement = { kind: 'weight' | 'reps'; delta: number }
+
+/** Heaviest set; among equally heavy ones the one with most reps. */
+function topSet(sets: WorkoutSet[]): WorkoutSet | undefined {
+  return sets.reduce<WorkoutSet | undefined>(
+    (a, b) => (!a || b.weight > a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a),
+    undefined,
+  )
+}
+
+/**
+ * Exercises of a workout that went better than the last time they were done (the latest
+ * EARLIER finished workout containing them): a heavier top set, or the same top weight
+ * for more reps. First time doing an exercise isn't an improvement.
+ */
+export function improvements(workout: Workout, allWorkouts: Workout[]): Map<string, Improvement> {
+  const earlier = allWorkouts
+    .filter((w) => w.id !== workout.id && w.finishedAt && w.date < workout.date)
+    .sort((a, b) => b.date.localeCompare(a.date))
+  const setsOf = (w: Workout, exerciseId: string) =>
+    w.entries.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets)
+
+  const result = new Map<string, Improvement>()
+  for (const exerciseId of new Set(workout.entries.map((e) => e.exerciseId))) {
+    const now = topSet(setsOf(workout, exerciseId))
+    const prevWorkout = earlier.find((w) => setsOf(w, exerciseId).length > 0)
+    const before = prevWorkout && topSet(setsOf(prevWorkout, exerciseId))
+    if (!now || !before) continue
+    if (now.weight > before.weight) {
+      result.set(exerciseId, { kind: 'weight', delta: now.weight - before.weight })
+    } else if (now.weight === before.weight && now.reps > before.reps) {
+      result.set(exerciseId, { kind: 'reps', delta: now.reps - before.reps })
+    }
+  }
+  return result
+}

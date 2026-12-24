@@ -28,6 +28,15 @@ export async function changeExercisePattern(
   await database.exercises.update(id, { patternId })
 }
 
+/** "Jednou rukou" on/off (off removes the flag). */
+export async function setExerciseUnilateral(
+  id: string,
+  unilateral: boolean,
+  database: WorkoutDatabase = db,
+) {
+  await database.exercises.update(id, { unilateral: unilateral ? true : undefined })
+}
+
 /** True if any workout (finished or in progress) or saved template uses the exercise. */
 export async function exerciseIsUsed(id: string, database: WorkoutDatabase = db) {
   const inWorkout = await database.workouts

@@ -74,3 +74,8 @@ export function formatRepsRange(set: { reps: number | null; repsMax?: number }):
   if (set.reps === null) return ''
   return set.repsMax ? `${set.reps}–${set.repsMax}` : String(set.reps)
 }
+
+/** "+2,5 kg" / "+2 opak." */
+export function formatImprovement(i: { kind: 'weight' | 'reps'; delta: number }): string {
+  return i.kind === 'weight' ? `+${formatWeight(i.delta)} kg` : `+${i.delta} opak.`
+}

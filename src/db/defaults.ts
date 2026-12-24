@@ -8,6 +8,8 @@ interface DefaultExercise {
   patternId: PatternId
   /** Names used by older app versions (renamed if the user kept them). */
   formerNames?: string[]
+  /** One arm at a time ("Jednou rukou"). */
+  unilateral?: boolean
 }
 
 /** Pre-made exercises (SPEC „Predvolené cviky“), */
@@ -67,12 +69,17 @@ export const DEFAULT_EXERCISES: readonly DefaultExercise[] = [
   { icon: 'leg-extension', name: 'Predkopávanie na stroji', patternId: 5 },
   { icon: 'leg-curl', name: 'Zakopávanie na stroji', patternId: 6 },
   { icon: 'bench-press', name: 'Bench press', patternId: 1 },
-  { icon: 'single-arm-pulldown', name: 'Sťahovanie hornej kladky', patternId: 4 },
-  { icon: 'single-arm-cable-fly', name: 'Rozpažovanie na kladke zdola nahor', patternId: 1 },
+  { icon: 'single-arm-pulldown', name: 'Sťahovanie hornej kladky', patternId: 4, unilateral: true },
+  {
+    icon: 'single-arm-cable-fly',
+    name: 'Rozpažovanie na kladke zdola nahor',
+    patternId: 1,
+    unilateral: true,
+  },
   { icon: 'cable-row', name: 'Veslovanie na kladke', patternId: 3 },
   { icon: 'dumbbell-lateral-raise', name: 'Upažovanie s jednoručkami', patternId: 7 },
   { icon: 'triceps-pushdown', name: 'Tricepsové sťahovanie kladky', patternId: 9 },
-  { icon: 'bayesian-curl', name: 'Bayesian curl', patternId: 8 },
+  { icon: 'bayesian-curl', name: 'Bayesian curl', patternId: 8, unilateral: true },
 ]
 
 /** Exercises first added in seed version 2. */
@@ -154,12 +161,12 @@ export const DEFAULT_PLANS: ReadonlyArray<{ name: string; seed: 2 | 3; items: Pl
       { icon: 'leg-extension', sets: 2 },
       { icon: 'leg-curl', sets: 2 },
       { icon: 'bench-press', sets: 2 },
-      { icon: 'single-arm-pulldown', sets: 2, note: 'jednou rukou' },
-      { icon: 'single-arm-cable-fly', sets: 2, note: 'jednou rukou' },
+      { icon: 'single-arm-pulldown', sets: 2 },
+      { icon: 'single-arm-cable-fly', sets: 2 },
       { icon: 'cable-row', sets: 2 },
       { icon: 'dumbbell-lateral-raise', sets: 2 },
       { icon: 'triceps-pushdown', sets: 2 },
-      { icon: 'bayesian-curl', sets: 2, note: 'jednou rukou' },
+      { icon: 'bayesian-curl', sets: 2 },
     ],
   },
 ]
@@ -167,6 +174,7 @@ export const DEFAULT_PLANS: ReadonlyArray<{ name: string; seed: 2 | 3; items: Pl
 const FLAG_V1 = 'workout-tracker:seeded-defaults-v1'
 const FLAG_V2 = 'workout-tracker:seeded-defaults-v2'
 const FLAG_V3 = 'workout-tracker:seeded-defaults-v3'
+const FLAG_V4 = 'workout-tracker:seeded-defaults-v4'
 
 export const normalizeName = (s: string) =>
   s
@@ -182,7 +190,8 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>
  * v1 – default exercises (on a fresh device all of them);
  * v2 – Slovak names for v1 exercises the user didn't rename, the new exercises,
  *      and the plans „Tréning A“ and „Tréning B“ (if no template has that name);
- * v3 – gym exercises and the plan „Tréning C“.
+ * v3 – gym exercises and the plan „Tréning C“;
+ * v4 – one-arm exercises get the "Jednou rukou" tag, which replaces the note in Tréning C.
  * Anything the user deletes later doesn't come back.
  */
 export async function seedDefaults(
@@ -215,6 +224,12 @@ export async function seedDefaults(
     })
     storage.setItem(FLAG_V3, '1')
   }
+  if (!storage.getItem(FLAG_V4)) {
+    await database.transaction('rw', database.exercises, database.templates, () =>
+      markUnilateral(database),
+    )
+    storage.setItem(FLAG_V4, '1')
+  }
   return result
 }
 
@@ -234,10 +249,28 @@ async function addMissing(database: WorkoutDatabase, defaults: readonly DefaultE
       name: d.name,
       patternId: d.patternId,
       icon: d.icon,
+      ...(d.unilateral ? { unilateral: true } : {}),
       createdAt: now,
     }))
   await database.exercises.bulkAdd(toAdd)
   return toAdd.length
+}
+
+/** Seed v4: tag the default one-arm exercises; drop the "jednou rukou" note the tag replaces. */
+async function markUnilateral(database: WorkoutDatabase) {
+  const icons = new Set(DEFAULT_EXERCISES.filter((d) => d.unilateral).map((d) => d.icon))
+  const ids = new Set<string>()
+  for (const e of await database.exercises.toArray()) {
+    if (e.icon && icons.has(e.icon)) {
+      ids.add(e.id)
+      if (!e.unilateral) await database.exercises.update(e.id, { unilateral: true })
+    }
+  }
+  await database.templates.toCollection().modify((t: Template) => {
+    for (const item of t.items) {
+      if (ids.has(item.exerciseId) && item.note === 'jednou rukou') delete item.note
+    }
+  })
 }
 
 async function renameFormer(database: WorkoutDatabase) {
