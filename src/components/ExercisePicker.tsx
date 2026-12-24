@@ -9,6 +9,7 @@ import {
   deleteExercise,
   lastUsedMap,
   renameExercise,
+  setExerciseUnilateral,
   sortByRecentUse,
 } from '../db/exercises'
 import { PATTERNS, patternById } from '../db/patterns'
@@ -16,6 +17,7 @@ import type { Exercise, PatternId } from '../db/types'
 import { escapeHtml } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
 import Haptic from './Haptic'
+import OneArmTag from './OneArmTag'
 
 interface Props {
   opened: boolean
@@ -114,6 +116,29 @@ export default function ExercisePicker(props: Props) {
     )
   }
 
+  function edit(e: Exercise) {
+    f7.actions
+      .create({
+        buttons: [
+          [
+            { text: escapeHtml(e.name), label: true },
+            { text: 'Premenovať', onClick: () => rename(e) },
+            {
+              text: 'Zmeniť vzor',
+              onClick: () =>
+                choosePattern('Zmeniť vzor', (p) => void changeExercisePattern(e.id, p)),
+            },
+            {
+              text: e.unilateral ? 'Obojručne (zrušiť „1 ruka“)' : 'Jednou rukou („1 ruka“)',
+              onClick: () => void setExerciseUnilateral(e.id, !e.unilateral),
+            },
+          ],
+          [{ text: 'Zrušiť', strong: true }],
+        ],
+      })
+      .open()
+  }
+
   async function remove(e: Exercise) {
     if (!(await deleteExercise(e.id))) {
       f7.dialog.alert('Cvik už má históriu, preto sa nedá zmazať.', 'Nedá sa zmazať')
@@ -205,23 +230,18 @@ export default function ExercisePicker(props: Props) {
                         </div>
                       )}
                       <div className="item-inner">
-                        <div className="item-title">{e.name}</div>
+                        <div className="item-title">
+                          {e.name}
+                          {e.unilateral && <OneArmTag />}
+                        </div>
                         {usedIds.has(e.id) && <div className="item-after">pridaný</div>}
                       </div>
                       <Haptic />
                     </a>
                   </div>
                   <div className="swipeout-actions-right">
-                    <a className="swipeout-close color-gray" onClick={() => rename(e)}>
-                      Premenovať
-                    </a>
-                    <a
-                      className="swipeout-close color-blue"
-                      onClick={() =>
-                        choosePattern('Zmeniť vzor', (p) => void changeExercisePattern(e.id, p))
-                      }
-                    >
-                      Vzor
+                    <a className="swipeout-close color-gray" onClick={() => edit(e)}>
+                      Upraviť
                     </a>
                     <a className="swipeout-close color-red" onClick={() => void remove(e)}>
                       Zmazať

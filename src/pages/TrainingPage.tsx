@@ -7,7 +7,7 @@ import ExercisePicker from '../components/ExercisePicker'
 import BackupReminder from '../components/BackupReminder'
 import Glyph from '../components/Glyph'
 import Haptic from '../components/Haptic'
-import TemplateCard from '../components/TemplateCard'
+import TemplateList from '../components/TemplateList'
 import PatternChecklist from '../components/PatternChecklist'
 import RestStopwatch from '../components/RestStopwatch'
 import WorkoutOverview, { type OverviewItem } from '../components/WorkoutOverview'
@@ -104,9 +104,7 @@ function Templates() {
       ) : (
         <>
           <BackupReminder />
-          {templates.map((t) => (
-            <TemplateCard key={t.id} template={t} lastUsed={lastUsed?.get(t.id)} />
-          ))}
+          <TemplateList templates={templates} lastUsed={lastUsed} />
         </>
       )}
 
@@ -434,8 +432,7 @@ function ActiveWorkout({
         className={`focus-card is-${direction}${page.length > 1 ? ' is-pair' : ' is-single'}`}
         key={`page-${current}`}
       >
-        {rest && <RestStopwatch start={rest.at} compact={page.length > 1} />}
-        {page.map((i) => {
+        {page.map((i, n) => {
           const entry = workout.entries[i]
           return (
             <ExerciseCard
@@ -449,6 +446,11 @@ function ActiveWorkout({
               supersetLabel={supersetLetters.get(i)}
               drafts={drafts[i] ?? []}
               hideMenu
+              rest={
+                // Always there on the first card (empty before the first set), so
+                // confirming a set never pushes the sets down.
+                n === 0 ? <RestStopwatch start={rest?.at} compact={page.length > 1} /> : undefined
+              }
               onDraftsChange={(rows) =>
                 updateDrafts((d) => {
                   d[i] = rows

@@ -1,18 +1,23 @@
-import { Button } from 'framework7-react'
+import { f7, Button } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 
 import { summarize } from '../db/achievements'
 import { db } from '../db/db'
+import { exportBackupFile } from '../db/share'
+import { backupAfterWorkoutDue, lastExportAt } from '../db/snapshots'
 import { itemsFromWorkout } from '../db/templates'
 import { usePhotoUrl } from '../hooks/usePhoto'
+import { useShareCard } from '../hooks/useShareCard'
 import { closeWinner, useWinnerWorkoutId } from '../hooks/useWinner'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
-import { formatDayLabel, formatTimeRange } from '../lib/dates'
+import { formatDayLabel, formatRelativeDays, formatTimeRange } from '../lib/dates'
 import { formatSets, formatSetShort } from '../lib/format'
-import { openPhotoMenu, takePhoto } from '../lib/photoActions'
+import { openPhotoMenu, shareCard, takePhoto } from '../lib/photoActions'
 import { plural } from '../lib/plural'
 import Glyph from './Glyph'
 import Haptic from './Haptic'
+import OneArmTag from './OneArmTag'
 
 /**
  * Full-screen summary after finishing a workout: optional photo in the top half,
@@ -36,6 +41,7 @@ export default function WinnerScreen() {
     }
   }, [id])
   const photo = usePhotoUrl(id)
+  const card = useShareCard(id)
 
   if (!id || !data) return null
   const { workout, summary, exercises, template } = data
@@ -49,7 +55,7 @@ export default function WinnerScreen() {
             type="button"
             className="winner-photo"
             aria-label="Fotka tréningu"
-            onClick={() => openPhotoMenu(workout.id)}
+            onClick={() => void openPhotoMenu(workout.id)}
           >
             <img src={photo} alt="" />
           </button>
@@ -107,12 +113,17 @@ export default function WinnerScreen() {
             <div className="winner-section-title">Cviky</div>
             {workout.entries.map((e, i) => (
               <div className="winner-entry" key={i}>
-                <div className="winner-entry-name">{name(e.exerciseId)}</div>
+                <div className="winner-entry-name">
+                  {name(e.exerciseId)}
+                  {exercises.get(e.exerciseId)?.unilateral && <OneArmTag />}
+                </div>
                 <div className="winner-entry-sets">{formatSets(e.sets)}</div>
               </div>
             ))}
           </div>
         )}
+
+        <WinnerBackup key={id} />
       </div>
 
       <div className="winner-actions">
@@ -128,11 +139,67 @@ export default function WinnerScreen() {
             Uložiť ako tréning
           </Button>
         )}
-        <Button large fill onClick={closeWinner}>
-          Hotovo
-          <Haptic />
-        </Button>
+        <div className="winner-actions-row">
+          <Button
+            large
+            tonal
+            className="winner-share"
+            disabled={!card}
+            onClick={() => card && void shareCard(card)}
+          >
+            <Glyph name="share" size={20} />
+            Zdieľať
+          </Button>
+          <Button large fill onClick={closeWinner}>
+            Hotovo
+            <Haptic />
+          </Button>
+        </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * One-tap backup offered after a workout when nothing was saved outside the phone
+ * for a few days. Whether it shows is decided when the screen opens.
+ */
+function WinnerBackup() {
+  const [exportedAt] = useState(lastExportAt)
+  const [due] = useState(() => backupAfterWorkoutDue(exportedAt))
+  const [done, setDone] = useState(false)
+  if (!due) return null
+
+  if (done)
+    return (
+      <div className="winner-backup is-done">
+        <Glyph name="check" size={20} />
+        <div>
+          <strong>Zálohované</strong>
+        </div>
+      </div>
+    )
+
+  return (
+    <div className="winner-backup">
+      <div>
+        <strong>Záloha mimo telefónu</strong>
+        <span>{exportedAt ? `Posledná ${formatRelativeDays(exportedAt)}` : 'Ešte žiadna'}</span>
+      </div>
+      <Button
+        tonal
+        round
+        onClick={async () => {
+          try {
+            if (await exportBackupFile()) setDone(true)
+          } catch (err) {
+            console.error(err)
+            f7.dialog.alert('Dáta sa nepodarilo exportovať.', 'Export zlyhal')
+          }
+        }}
+      >
+        Zálohovať
+      </Button>
     </div>
   )
 }

@@ -67,7 +67,8 @@ it('device seeded by 0.6.0: adds the gym exercises and Tréning C, reusing own e
   const c = templates[0]
   expect(c.items).toHaveLength(9)
   expect(c.items[2].exerciseId).toBe(bench.id)
-  expect(c.items[8].note).toBe('jednou rukou')
+  expect(c.items[8].note).toBeUndefined()
+  expect((await db.exercises.get(c.items[8].exerciseId))?.unilateral).toBe(true)
   expect(c.items.every((i) => i.sets.length === 2)).toBe(true)
   await db.delete()
 })
@@ -77,4 +78,29 @@ it('default exercises have unique keys and every plan item is a default exercise
   expect(icons.size).toBe(DEFAULT_EXERCISES.length)
   for (const p of DEFAULT_PLANS)
     for (const i of p.items) expect(icons.has(i.icon), i.icon).toBe(true)
+})
+
+it('seed v4 tags one-arm exercises and drops the old "jednou rukou" note', async () => {
+  const db = new WorkoutDatabase(`test-${newId()}`)
+  const now = new Date().toISOString()
+  await db.exercises.add({
+    id: 'b',
+    name: 'Bayesian curl',
+    patternId: 8,
+    icon: 'bayesian-curl',
+    createdAt: now,
+  })
+  await db.templates.add({
+    id: 't',
+    name: 'Tréning C',
+    createdAt: now,
+    items: [{ exerciseId: 'b', note: 'jednou rukou', sets: [{ weight: null, reps: null }] }],
+  })
+  const flags = Object.fromEntries(
+    [1, 2, 3].map((n) => [`workout-tracker:seeded-defaults-v${n}`, '1']),
+  )
+  await seedDefaults(db, memoryStorage(flags))
+  expect((await db.exercises.get('b'))?.unilateral).toBe(true)
+  expect((await db.templates.get('t'))?.items[0].note).toBeUndefined()
+  await db.delete()
 })

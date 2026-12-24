@@ -4,34 +4,40 @@ import { useState } from 'react'
 
 import ExerciseCard from '../components/ExerciseCard'
 import Glyph from '../components/Glyph'
+import OneArmTag from '../components/OneArmTag'
 import ExercisePicker from '../components/ExercisePicker'
+import { improvements } from '../db/achievements'
 import { db } from '../db/db'
 import { itemsFromWorkout } from '../db/templates'
 import type { Workout } from '../db/types'
 import { addEntry, cancelWorkout, removeEntry, swapEntryExercise } from '../db/workouts'
 import { clearDrafts, useDrafts } from '../hooks/useDrafts'
 import { usePhotoUrl } from '../hooks/usePhoto'
+import { useShareCard } from '../hooks/useShareCard'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { formatDayLabel, formatDuration, formatTimeRange } from '../lib/dates'
-import { formatWeight } from '../lib/format'
-import { openPhotoMenu, takePhoto } from '../lib/photoActions'
+import { formatImprovement, formatWeight } from '../lib/format'
+import { openPhotoMenu, shareCard, takePhoto } from '../lib/photoActions'
 
 export default function WorkoutDetailPage({ id }: { id: string }) {
   const data = useLiveQuery(async () => {
     const workout = await db.workouts.get(id)
     const template = workout?.templateId ? await db.templates.get(workout.templateId) : undefined
     const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
-    return { workout, template, exercises }
+    const gains = workout ? improvements(workout, await db.workouts.toArray()) : new Map()
+    return { workout, template, exercises, gains }
   }, [id])
   const [editing, setEditing] = useState(false)
   const workout = data?.workout
   const photo = usePhotoUrl(id)
+  const card = useShareCard(id)
 
   function menu(w: Workout) {
     f7.actions
       .create({
         buttons: [
           [
+            ...(card ? [{ text: 'Zdieľať obrázok', onClick: () => void shareCard(card) }] : []),
             { text: 'Upraviť', onClick: () => setEditing(true) },
             ...(photo ? [] : [{ text: 'Pridať fotku', onClick: () => void takePhoto(w.id) }]),
             {
@@ -91,7 +97,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
               type="button"
               className="detail-photo"
               aria-label="Fotka tréningu"
-              onClick={() => openPhotoMenu(workout.id)}
+              onClick={() => void openPhotoMenu(workout.id)}
             >
               <img src={photo} alt="" />
             </button>
@@ -113,9 +119,15 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
                     {e.supersetId && <div className="superset-label">Superséria</div>}
                     <div className="exercise-name">
                       {data.exercises.get(e.exerciseId)?.name ?? 'Neznámy cvik'}
+                      {data.exercises.get(e.exerciseId)?.unilateral && <OneArmTag />}
                     </div>
                     {e.note && <div className="detail-note">{e.note}</div>}
                   </div>
+                  {data.gains.has(e.exerciseId) && (
+                    <span className="improved-chip" title="Lepšie ako minule">
+                      ▲ {formatImprovement(data.gains.get(e.exerciseId)!)}
+                    </span>
+                  )}
                 </li>
                 {e.sets.map((s, n) => (
                   <li key={n} className="detail-set">

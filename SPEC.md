@@ -82,7 +82,7 @@ Appka pridá tri uložené tréningy (ak tréning s takým názvom ešte neexist
 
 **Tréning B:** Bulharské drepy 2 × 8–12 na nohu · Sissy drepy 2 × 8–15 · Zhyby 2 × 6–8 (so záťažou) · Dipy 2 × 6–8 · Pike kľuky 2 × 6–10 · Deficitné kľuky 2 × 6–8 (so záťažou) · Bočné zdvihy na kruhoch → upright rows 2 × do zlyhania · **superséria** Bicepsový zdvih na kruhoch + Zhyby podhmatom – horná polovica 2× · **superséria** JM press (so záťažou) + Bench dip 2×.
 
-**Tréning C (fitko):** Predkopávanie na stroji · Zakopávanie na stroji · Bench press · Sťahovanie hornej kladky (jednou rukou) · Rozpažovanie na kladke zdola nahor (jednou rukou) · Veslovanie na kladke · Upažovanie s jednoručkami · Tricepsové sťahovanie kladky · Bayesian curl (jednou rukou) – každý 2 série, váhy a opakovania z minula.
+**Tréning C (fitko):** Predkopávanie na stroji · Zakopávanie na stroji · Bench press · Sťahovanie hornej kladky (1 ruka) · Rozpažovanie na kladke zdola nahor (1 ruka) · Veslovanie na kladke · Upažovanie s jednoručkami · Tricepsové sťahovanie kladky · Bayesian curl (1 ruka) – každý 2 série, váhy a opakovania z minula. Cviky jednou rukou majú od 0.12.0 nastavené „Jednou rukou“.
 
 ---
 
@@ -94,6 +94,7 @@ Exercise
   name            // "Zhyby", "Bench press"
   patternId       // 1–9
   icon?           // kľúč predvoleného cviku (spája ho s predvolenými tréningmi; nezobrazuje sa)
+  unilateral?     // true = cvik jednou rukou (štítok „1 ruka“), opakovania sa píšu na ruku
   createdAt
 
 Workout
@@ -127,6 +128,7 @@ Template          // "uložený tréning"
     note?                                  // technika („dorovnanie“, „do zlyhania“)
     supersetId?                            // cviky s rovnakým id = superséria
   }[]
+  order?          // poradie na obrazovke Tréning, keď si ho používateľ upravil (podržať → potiahnuť)
   createdAt
 ```
 
@@ -150,8 +152,11 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Navbar: ⚙️ vľavo (Nastavenia), **+** vpravo (nový tréning).
 - **Moje tréningy:** kompaktné karty uložených tréningov (naposledy použité navrchu):
   názov, jeden riadok „10 cvikov · pred 3 dňami“ a tlačidlo **▶** vpravo (spustenie jedným ťuknutím).
-- Ťuk na kartu (mimo ▶) → **detail uloženého tréningu**: celý plán (cviky, série × opakovania, technika,
-  supersérie), ukazovateľ vzorov, dole **Spustiť tréning**, menu ⋯: Upraviť / Duplikovať / Zmazať.
+- **Podržanie karty** (~0,4 s) ju zdvihne a potiahnutím sa mení **poradie tréningov**. Keď si poradie raz upravím,
+  drží sa (už nie podľa posledného použitia); nový tréning pribudne navrch.
+- Ťuk na kartu (mimo ▶) → **detail uloženého tréningu**: kompaktná **očíslovaná tabuľka** plánu (# · cvik s opakovaniami,
+  váhou a technikou · počet sérií číslom), superséria ako jedna očíslovaná skupina so štítkom, ukazovateľ vzorov,
+  dole **Spustiť tréning**, menu ⋯: Upraviť / Duplikovať / Zmazať.
 - **Pripomienka zálohy** (jemná karta), keď tréningy nie sú v žiadnom exportovanom súbore – pozri Zálohy.
 - Prázdny stav: „Zatiaľ žiadne uložené tréningy“ + **Vytvoriť tréning**.
 - **Prázdny tréning** – spustí tréning bez šablóny.
@@ -166,12 +171,13 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 **S rozpracovaným tréningom** (pokračuje sa aj po zatvorení appky) – **jeden cvik naraz, bez scrollovania** (ako Hevy):
 - **Jeden horný riadok**: **menu ⋯ tréningu** (Pridať cviky / Zrušiť tréning); karta cviku v tréningu vlastné ⋯ nemá; **progress bar** – tlačidlo s tenkým segmentovým pruhom (jeden segment na cvik, vyplnený podľa potvrdených sérií) a „2 / 5“. **Ťuk na progress bar = zoznam cvikov** (panel zdola): hotové cviky odškrtnuté modrou, rozrobené s modrým krúžkom, čakajúce s číslom, aktuálny s modrým okrajom, vpravo série „1/2“; ťuk na cvik = prejsť naň. Tlačidlo **✎ Upraviť** (→ **Hotovo**) zapne úpravy: ťuk na cvik = Poznámka / Vymeniť cvik / Odobrať z tréningu (pri supersérii pre oba cviky), **potiahnutie za ≡ = zmena poradia** (superséria sa presúva celá), **swipe doľava → Odobrať**. Hore **nie je Dokončiť** – tréning sa dokončí tlačidlom na poslednom cviku, odísť bez uloženia = **Zrušiť tréning** v menu ⋯. Bez nadpisu a času; trvanie ukáže obrazovka „Dobrá práca!“.
 - **Swipe** doľava / doprava = ďalší / predošlý cvik (nie na riadku série – tam swipe ukáže Zmazať).
-- **Stopky po sérii**: po ťuknutí na ✓ sa vo voľnom mieste nad cvikom ukáže **„Pauza 1:42“** – čas od poslednej potvrdenej série v tréningu (bežia ďalej aj po prechode na ďalší cvik). Každá ďalšia potvrdená séria ich vynuluje. Bez nastavovania, zvuku a upozornení; pri supersérii menšie nad kartami. Sú to iba údaje na obrazovke, neukladajú sa.
+- **Stopky po sérii**: po ťuknutí na ✓ sa **pod názvom cviku, tesne nad sériami** ukáže riadok **„Pauza 1:42“** (veľké číslice) – čas od poslednej potvrdenej série v tréningu (bežia ďalej aj po prechode na ďalší cvik). Každá ďalšia potvrdená séria ich vynuluje. Bez nastavovania, zvuku a upozornení; pri supersérii menšie nad kartami. Sú to iba údaje na obrazovke, neukladajú sa.
 - Pri tréningu bez šablóny malý ukazovateľ **Vzory n/9**.
 - Počas tréningu je **tab bar skrytý** (tréning má celú obrazovku, ako v Hevy); vráti sa po Dokončiť / Zrušiť.
 - **Superséria** = jedna stránka s oboma cvikmi (štítok „A1 · Superséria“), jeden segment v progress bare.
 - Pri cviku z uloženého tréningu riadok **„Plán 2 × 6–8 · dorovnanie“**.
-- Cvik nesie jeho **názov veľkým písmom** nad sériami (žiadny obrázok); pod ním iba „Minule“, „Plán“ a poznámka, ak je.
+- Poradie na karte: **názov veľkým písmom** navrchu (žiadny obrázok), pod ním „Minule“, „Plán“ a poznámka, ak je, potom **pauza**, potom série.
+- Cvik jednou rukou má pri názve štítok **„1 RUKA“** (aj v zozname cvikov, zhrnutí, Histórii, detaile plánu a na obrázku na zdieľanie); opakovania sa píšu na jednu ruku.
 - Na obrazovke je **karta jedného cviku**, dole **‹** a **Ďalší cvik ›** (na poslednom cviku **Dokončiť tréning**). Tlačidlo sa zvýrazní, keď sú všetky série cviku potvrdené. Zobrazený cvik si appka pamätá.
 - Prázdny tréning bez cvikov začína **mriežkou vzorov** + **Pridať cviky**.
 - Karta cviku:
@@ -182,10 +188,15 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
   - **+ Séria** (akcie cviku sú v zozname cvikov › Upraviť)
 - **+ Pridať cviky**, **Zrušiť tréning** (s potvrdením).
 - **Dokončiť** → potvrdenie → **obrazovka „Dobrá práca!“** (zhrnutie): hore **Pridať fotku** (odfotiť alebo vybrať
-  z galérie); fotka potom vyplní hornú polovicu cez celú šírku a dole plynulo prejde do pozadia, kde začína text (ťuk → Nová fotka / Odstrániť fotku). Pod ňou veľký nadpis,
+  z galérie); fotka potom vyplní hornú polovicu cez celú šírku a dole plynulo prejde do pozadia, kde začína text (ťuk → **Uložiť fotku** / Nová fotka / Odstrániť fotku; Uložiť fotku otvorí share sheet → Uložiť obrázok do Fotiek). Pod ňou veľký nadpis,
   názov a dátum, **čas od – do** („17:02 – 18:14“), trvanie, počet cvikov a sérií, **nové rekordy** (prekonaná
-  najvyššia váha / najviac opakovaní oproti predošlým tréningom) a **cviky so sériami**. Tlačidlo **Hotovo**;
+  najvyššia váha / najviac opakovaní oproti predošlým tréningom) a **cviky so sériami**. Tlačidlá **Zdieľať** a **Hotovo**;
   pri tréningu bez šablóny aj **Uložiť ako tréning**.
+- **Zdieľať** = obrázok tréningu na výšku (9:16, ako Instagram story) cez iOS share sheet (Uložiť obrázok, správy…):
+  čierne pozadie, fotka hore cez celú šírku s prechodom do čiernej, názov tréningu, dátum a čas od – do, minúty / cviky / série
+  a cviky so sériami (pri rekorde „REKORD“, pri zlepšení „▲ +2,5 kg“). Obrázok sa pripraví vopred, aby sa share sheet otvoril hneď.
+- Ak posledná záloha mimo telefónu je staršia ako 3 dni (alebo ešte nebola), zhrnutie ponúkne kartu **„Záloha mimo telefónu“
+  s tlačidlom Zálohovať** (jeden ťuk → share sheet → Uložiť do Súborov / iCloud), po uložení „✓ Zálohované“.
 - Úpravy počas tréningu **nemenia** uložený tréning.
 
 ### 2. Výber cviku (sheet)
@@ -194,7 +205,7 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 - Cviky zoskupené podľa vzoru (alebo filtrované na jeden vzor), naposledy použité navrchu.
 - **Viacnásobný výber** pri pridávaní (ťuk = označiť, tlačidlo **Pridať cviky (n)**); pri výmene jeden cvik.
 - Ak cvik neexistuje: **„Vytvoriť ‚<text>‘“** → vybrať vzor (ak nie je daný) → hotovo.
-- Swipe na cviku → Premenovať / Vzor / Zmazať (zmazať sa dá iba cvik bez histórie).
+- Swipe na cviku → **Upraviť** (Premenovať / Zmeniť vzor / **Jednou rukou** zapnúť či vypnúť) / Zmazať (zmazať sa dá iba cvik bez histórie).
 
 ### 3. Progres
 
@@ -210,9 +221,12 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
   počet tréningov v mesiaci. Ťuk na deň s tréningom → zoznam sa zúži na ten deň („Zobraziť všetky“).
 - Zoznam dokončených tréningov, najnovšie hore, zoskupené podľa mesiaca.
 - Riadok: názov uloženého tréningu (alebo „Tréning“), dátum („So 6. 12.“), počet sérií a trvanie, zoznam cvikov;
-  pri tréningu s fotkou jej malý náhľad vľavo.
+  pri tréningu s fotkou jej malý náhľad vľavo. Ak som sa v niektorých cvikoch zlepšil, modro **„▲ 2 zlepšenia“**.
+- **Zlepšenie** = oproti poslednému predošlému tréningu s tým istým cvikom je najťažšia séria ťažšia (▲ +2,5 kg),
+  alebo pri rovnakej váhe s viac opakovaniami (▲ +2 opak.). Počíta sa z dát, nikde sa neukladá.
 - Ťuk → **detail tréningu:** hore fotka (ak je) cez celú šírku, prechádza do pozadia pod nadpisom (ťuk → Nová fotka / Odstrániť fotku), čas od – do a trvanie,
-  cviky, série, poznámky. Menu ⋯:
+  cviky, série, poznámky; pri zlepšenom cviku modrý štítok **„▲ +2,5 kg“**. Menu ⋯:
+  - **Zdieľať obrázok** (rovnaký obrázok ako v zhrnutí)
   - **Upraviť** (zmena váh/opakovaní, pridanie/zmazanie série alebo cviku, poznámky)
   - **Pridať fotku** (keď tréning fotku nemá)
   - **Uložiť ako tréning**
@@ -221,7 +235,11 @@ Navigácia: spodný sklenený tab bar s troma tabmi: **Tréning**, **Progres**, 
 ### 5. Nastavenia (⚙️ na obrazovke Tréning, nie tab)
 
 - **Vzhľad:** Automaticky / Svetlý / Tmavý.
-- **Exportovať dáta** (s údajom, kedy bola posledná záloha) → JSON súbor cez iOS share sheet.
+- **Záloha – stav bezpečnosti dát** (karta s tromi riadkami, ✓ alebo výstraha):
+  - **Uložené v telefóne** – či je úložisko trvalé (inak rada pridať appku na plochu),
+  - **Automatická kópia v telefóne** – kedy bola posledná,
+  - **Záloha mimo telefónu** – kedy bol posledný export (výstraha po 7 dňoch alebo keď ešte nebol).
+- **Zálohovať do súboru** (veľké tlačidlo) → JSON súbor cez iOS share sheet.
 - **Importovať dáta** → výber JSON súboru → potvrdenie, že nahradí aktuálne dáta.
 - **Automatické zálohy v telefóne:** zoznam kópií (dátum, dôvod, počet tréningov), ťuk → obnoviť.
 
@@ -236,7 +254,9 @@ vymazanie dát Safari, chyba pri migrácii dát. Preto:
    fotky tréningov ponechá.
 2. **Záloha mimo telefónu** = exportovaný súbor (Súbory / iCloud), **vrátane fotiek**. Jediná, ktorá prežije odstránenie appky.
    Appka jemne pripomenie export: ak ešte nikdy nebol, týždeň po prvom tréningu; inak 14 dní po poslednom exporte,
-   ak pribudli tréningy. Pripomienka sa dá odložiť (3 dni).
+   ak pribudli tréningy. Pripomienka sa dá odložiť (3 dni). Po tréningu ponúkne zhrnutie zálohu jedným ťukom
+   (keď je posledná staršia ako 3 dni). Automaticky mimo telefónu zapisovať nevie – iOS to webovej appke bez ťuknutia nedovolí
+   a appka nemá účty ani server.
 
 ---
 
@@ -255,21 +275,21 @@ vymazanie dát Safari, chyba pri migrácii dát. Preto:
 Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo práve treba: cvik, minule, séria.
 
 **Pravidlá**
-1. **Plocha = tlačidlo.** Všetko, na čo sa dá ťuknúť (tlačidlá, polia, karty tréningov, riadky zoznamov), má plochu a 1 px okraj, rohy 12–14 px. Text bez plochy je iba informácia.
-2. **Čierna je ticho.** Tmavý režim je čisto čierny (OLED). Žiadne podklady pod textom, žiadne čiary navyše.
+1. **Sklo = tlačidlo.** Všetko, na čo sa dá ťuknúť (tlačidlá, polia, karty tréningov, riadky zoznamov, prepínače), je z jedného materiálu – **iOS 26 Liquid Glass**: priesvitná matná plocha so svetlým okrajom a jemným tieňom. Tlačidlá sú kapsuly, polia a karty majú rohy 14–22 px. Text bez plochy je iba informácia (série, karty v Histórii, popisy ostávajú ploché).
+2. **Čierna je ticho.** Tmavý režim je čisto čierny (OLED). Jediná farba v pozadí je **jemný oceľovomodrý nádych navrchu stránky** (aby sklo malo čo lámať), nič viac. Žiadne podklady pod textom, žiadne čiary navyše.
 3. **Iba to podstatné.** Jedna informácia na riadok. Čo netreba počas série, je v menu ⋯ alebo v detaile. Žiadne kresby cvikov, obrázky vzorov ani ilustrácie.
 4. **Jedna tichá farba.** Vyblednutá oceľová modrá iba na hlavnú akciu, potvrdenú sériu a aktívny tab. Červená iba na deštruktívne akcie.
    **Farba hovorí, čo ovládač robí (ako v iOS):** potvrdenie (Uložiť, Hotovo, Spustiť) = plné modré tlačidlo; **späť a zrušiť** (šípka späť, Zrušiť, zatvoriť ✕, predošlý cvik) = modrý text na ploche; deštruktívne (Zmazať, Odobrať, Zrušiť tréning) = červený text; ostatné akcie = biely/čierny text na ploche. V menu je zrušenie vždy tučné v samostatnej skupine dole.
-5. **Sklo iba na tab bare.** Jediný sklenený prvok (iOS 26 **Liquid Glass**) je plávajúci tab bar; počas tréningu je skrytý. Tlačidlá v navbare, sheety, menu a dialógy sú plné.
+5. **Sklo na všetkom ovládaní.** Plávajúci tab bar (počas tréningu skrytý), tlačidlá v navbare, menu, dialógy a sheety sú sklenené. Hlavná akcia je sklo zafarbené oceľovou modrou. Nad fotkou je sklo tlačidiel v navbare tmavšie, aby neprevzalo jej farbu.
 6. **Potvrdená séria stratí plochu** – zostane z nej text a modré ✓, takže hneď vidno, čo ešte čaká. **Ďalší cvik** sa rozsvieti na modro, až keď sú všetky série hotové.
 
 **Farby**
 
 | Token | Tmavý (predvolený) | Svetlý | Použitie |
 |---|---|---|---|
-| Pozadie | `#000000` | `#FFFFFF` | stránka |
-| Plocha | `#161616` | `#F2F2F0` | tlačidlá, polia, karty na ťuknutie |
-| Okraj | `#2E2E2E` | `#D9D9D5` | okraj plôch, prázdne segmenty |
+| Pozadie | `#000000` + modrý nádych navrchu (11 %) | `#F7F8F9` + modrý nádych (10 %) | stránka |
+| Sklo | biela 7,5 % + rozmazanie, svetlý okraj | biela 72 % + rozmazanie, svetlý okraj | tlačidlá, polia, karty na ťuknutie |
+| Okraj | biela 14 % | čierna 10 % | prázdne segmenty, oddeľovače |
 | Text | `#F2F2F0` | `#0A0A0A` | text |
 | Popisy | `#8A8A88` | `#6B6B67` | sekundárny text |
 | Akcia | `#8FA6BF` Oceľ | `#3F5A75` Oceľ | hlavné tlačidlo, potvrdená séria, aktívny tab |
@@ -282,12 +302,13 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
 **iOS konvencie**
 - Large titles v navbare, ktoré sa pri scrollovaní zmenšia; inset zoznamy (ako v Nastaveniach); podpora **light aj dark mode**.
 - Plávajúci sklenený tab bar **tesne nad ovládacím pruhom** (home indicator), nie vyššie.
-- Bottom sheety pre výbery, swipe akcie na riadkoch, potvrdzovacie dialógy ako action sheet (plné, bez skla).
+- Bottom sheety pre výbery, swipe akcie na riadkoch, potvrdzovacie dialógy ako action sheet (sklenené).
 - Rešpektovať safe areas (notch, home indicator).
 - Obsah sa **nikdy nescrolluje ani neposúva do strán** – okno drží na šírku displeja.
 - Numerická klávesnica pre váhu (`inputmode="decimal"`) a opakovania (`inputmode="numeric"`).
 - Veľké ťukacie plochy (min. 44 pt). Appka sa bude používať spotenými rukami medzi sériami.
 - **Prepínanie tabov** s animáciou zboka nabok (v smere ťuknutého tabu).
+- **Nič neposkakuje:** miesto pre pauzu je pod názvom cviku vyhradené vopred, potvrdenie série nič neposunie.
 - Žiadne zbytočné animácie; prechody ako v iOS (push zprava, sheet zdola). Animácie sú **plynulé, bez preblikávania** (potvrdenie série zafarbí tlačidlo ✓, prechod medzi cvikmi krátky posun v smere pohybu).
 - Haptická odozva pri dôležitých ťuknutiach (✓ série, pridanie, spustenie).
 - Ikony čiarové, hranaté (2 px); žiadne emoji.
@@ -326,7 +347,10 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
 9. **0.9.0:** vizuálna identita „Železo“ – preč všetky obrázky, nové písmo a farby, menej informácií na obrazovkách, sklo iba na ovládaní, tab bar nižšie.
 10. **0.10.0:** identita „Železo, čierne“ – čistá čierna (OLED), plocha = tlačidlo, sklo iba na tab bare, jeden horný riadok v tréningu, stopky po sérii, zhrnutie tréningu s fotkou.
 11. **0.11.0:** Tréning C (fitko), fotka cez celú šírku s prechodom do pozadia.
-12. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
+12. **0.12.0:** po prvom používaní – stav záloh a záloha jedným ťukom po tréningu, uloženie fotky, obrázok na zdieľanie (9:16),
+    štítok „1 ruka“, pauza pod názvom cviku, očíslovaný plán tréningu, poradie tréningov podržaním, zlepšenia v Histórii,
+    Liquid Glass na všetkom ovládaní (OLED čierna ostáva).
+13. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
 

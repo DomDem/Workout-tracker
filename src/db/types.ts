@@ -9,6 +9,8 @@ export interface Exercise {
   patternId: PatternId
   /** Key of a default exercise (src/db/defaults.ts); none = user-created. Not displayed. */
   icon?: string
+  /** Done with one arm at a time ("Jednou rukou"); reps are per arm. */
+  unilateral?: boolean
   /** ISO 8601 timestamp. */
   createdAt: string
 }
@@ -76,4 +78,6 @@ export interface Template {
   items: TemplateItem[]
   /** ISO 8601. */
   createdAt: string
+  /** Position on the Tréning screen set by the user (long press → drag); absent = never moved. */
+  order?: number
 }

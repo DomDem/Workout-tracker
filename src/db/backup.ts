@@ -15,8 +15,9 @@ export const BACKUP_FORMAT = 'workout-tracker-backup'
 /**
  * v2: template items hold planned sets instead of setCount (v1 files are converted).
  * v3: optional workout photos.
+ * v4: exercise.unilateral, template.order (both optional).
  */
-export const BACKUP_VERSION = 3
+export const BACKUP_VERSION = 4
 
 export interface Backup {
   format: typeof BACKUP_FORMAT
@@ -224,6 +225,10 @@ function parseExercise(v: unknown, at: string): Exercise {
     createdAt: isoDate(o.createdAt, `${at}.createdAt`),
   }
   if (o.icon != null) exercise.icon = str(o.icon, `${at}.icon`)
+  if (o.unilateral != null) {
+    if (typeof o.unilateral !== 'boolean') throw invalid(`${at}.unilateral`)
+    if (o.unilateral) exercise.unilateral = true
+  }
   return exercise
 }
 
@@ -261,7 +266,7 @@ function parseSet(v: unknown, at: string): WorkoutSet {
 
 function parseTemplate(v: unknown, at: string, fileVersion: number): Template {
   const o = obj(v, at)
-  return {
+  const template: Template = {
     id: str(o.id, `${at}.id`),
     name: str(o.name, `${at}.name`),
     items: list(o.items, `${at}.items`, (item, itemAt) =>
@@ -270,6 +275,11 @@ function parseTemplate(v: unknown, at: string, fileVersion: number): Template {
     createdAt:
       o.createdAt == null ? new Date().toISOString() : isoDate(o.createdAt, `${at}.createdAt`),
   }
+  if (o.order != null) {
+    if (typeof o.order !== 'number' || !Number.isFinite(o.order)) throw invalid(`${at}.order`)
+    template.order = o.order
+  }
+  return template
 }
 
 function parseTemplateItem(v: unknown, at: string): TemplateItem {
