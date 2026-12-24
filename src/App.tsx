@@ -2,10 +2,13 @@ import { f7ready, App as F7App, Link, Toolbar, ToolbarPane, View, Views } from '
 import { useEffect } from 'react'
 
 import Glyph from './components/Glyph'
+import NewTemplatePicker from './components/NewTemplatePicker'
+import PhotoViewer from './components/PhotoViewer'
 import TemplateEditor from './components/TemplateEditor'
 import { applyAppearance, initialDarkMode, updateThemeColor } from './lib/appearance'
 import UpdateBanner from './components/UpdateBanner'
 import WinnerScreen from './components/WinnerScreen'
+import { onTabClick, useTabSwipe } from './hooks/useTabSwipe'
 import { closeTemplateEditor, useTemplateEditorTarget } from './hooks/useTemplateEditor'
 import ExerciseProgressPage from './pages/ExerciseProgressPage'
 import HistoryPage from './pages/HistoryPage'
@@ -40,19 +43,9 @@ const f7params = {
   dialog: { buttonOk: 'OK', buttonCancel: 'Zrušiť' },
 }
 
-const TABS = ['#view-training', '#view-progress', '#view-history']
-let currentTab = 0
-
-/** Remember the direction of a tab switch so the new tab slides in from that side. */
-function onTabClick(target: string) {
-  const next = TABS.indexOf(target)
-  if (next === currentTab) return
-  document.documentElement.dataset.tabdir = next > currentTab ? 'forward' : 'back'
-  currentTab = next
-}
-
 export default function App() {
   const editorTarget = useTemplateEditorTarget()
+  useTabSwipe()
   useEffect(() => {
     f7ready((app) => {
       applyAppearance()
@@ -87,8 +80,10 @@ export default function App() {
         <View id="view-progress" tab url="/" routes={progressRoutes} />
         <View id="view-history" tab url="/" routes={historyRoutes} />
       </Views>
+      <NewTemplatePicker />
       <TemplateEditor target={editorTarget} onClose={closeTemplateEditor} />
       <WinnerScreen />
+      <PhotoViewer />
       <UpdateBanner />
     </F7App>
   )

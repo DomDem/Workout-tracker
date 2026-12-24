@@ -257,11 +257,6 @@ body {
 }
 
 .ios .views > .toolbar.tabbar::before,
-.ios .views > .toolbar.tabbar::after {
-  top: auto;
-  height: calc(var(--app-tabbar-bottom) + var(--app-tabbar-height) + 14px);
-}
-
 .ios .tabbar .tab-link {
   gap: 3px;
 }
@@ -2578,7 +2573,10 @@ html.ios {
   --app-glass-blur: blur(20px) saturate(140%);
   --app-glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(10, 20, 30, 0.07);
   --app-tabbar-glass: rgba(246, 247, 248, 0.82);
+  --app-sheet-glass: rgba(250, 250, 252, 0.86);
   --f7-glass-bg-color: rgba(250, 251, 252, 0.8);
+  /* F7 zeroes the safe-area variables inside modals – keep the real value here. */
+  --app-safe-top: var(--f7-safe-area-top, 0px);
 }
 
 html.ios.dark {
@@ -2589,6 +2587,7 @@ html.ios.dark {
   --app-glass-rim:
     inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --app-tabbar-glass: rgba(16, 16, 18, 0.82);
+  --app-sheet-glass: rgba(24, 24, 27, 0.7);
   --f7-glass-bg-color: rgba(30, 30, 32, 0.78);
 }
 
@@ -2636,7 +2635,7 @@ html.ios.dark {
   background: var(--app-bg);
 }
 
-/* Tab bar: darker glass, a soft fade with a hint of steel blue rising from the bottom. */
+/* Tab bar: darker glass. */
 .ios .views > .toolbar.tabbar .toolbar-pane {
   background-color: var(--app-tabbar-glass);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
@@ -3060,4 +3059,445 @@ html.ios.dark {
   background: rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: #fff;
+}
+
+/* --- Area glow (0.14.0) --------------------------------------------------------------------
+   A soft, wide gradient of the steel accent – no box, no edge – marks what matters or sets
+   groups apart, so the page isn't monotone without adding frames. */
+
+/* Saved workouts: no edge, no box – a comet of light: brightest at ▶, its tail running back
+   under the workout's name and fading out, soft on every side. The name lines up with the
+   page title. */
+.ios .list.inset.template-card ul {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: var(--app-radius-lg);
+}
+
+.template-card {
+  margin-bottom: 12px;
+}
+
+.template-card-link {
+  padding: 18px 96px 18px 0;
+}
+
+.template-card-link:active {
+  background: transparent;
+  opacity: 0.6;
+}
+
+.template-play {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 88px;
+  height: auto;
+  margin-top: 0;
+  border-radius: 0 var(--app-radius-lg) var(--app-radius-lg) 0;
+  background: transparent;
+  color: var(--app-accent);
+}
+
+.template-play:active {
+  background: transparent;
+  opacity: 0.55;
+}
+
+.template-card li::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 4%;
+  right: 22px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(var(--app-accent-rgb), 0.09) 35%,
+    rgba(var(--app-accent-rgb), 0.24) 75%,
+    rgba(var(--app-accent-rgb), 0.5) 94%,
+    rgba(var(--app-accent-rgb), 0.3) 100%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.template-card-link {
+  position: relative;
+  z-index: 1;
+}
+
+.template-play {
+  z-index: 1;
+}
+
+/* ▶ itself: the same round glass button as + and ⋯ in the navbar. */
+.template-play::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: var(--app-card);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  backdrop-filter: var(--app-glass-blur);
+  box-shadow: var(--app-glass-rim);
+  z-index: -1;
+  transition: transform 120ms ease;
+}
+
+.template-play:active {
+  opacity: 1;
+}
+
+.template-play:active::after {
+  transform: scale(0.92);
+}
+
+/* While dragged the card lifts onto glass, so it reads as one piece in the hand. */
+.ios .template-slot.is-lifted .list.inset.template-card ul {
+  background: var(--app-card);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  backdrop-filter: var(--app-glass-blur);
+  box-shadow: var(--app-glass-rim);
+}
+
+.template-slot.is-lifted .template-card-link {
+  padding-left: 14px;
+}
+
+/* A done set: no box – a glow spreading from its filled ✓. */
+.ios .set-row.is-confirmed .set-row-content {
+  background: radial-gradient(
+    90% 160% at 100% 50%,
+    rgba(var(--app-accent-rgb), 0.2) 0%,
+    rgba(var(--app-accent-rgb), 0.06) 45%,
+    transparent 75%
+  );
+}
+
+/* Exercise list: the exercise you're on glows instead of a box. */
+.overview-row.is-current {
+  background: radial-gradient(
+    120% 180% at 0% 50%,
+    rgba(var(--app-accent-rgb), 0.2) 0%,
+    rgba(var(--app-accent-rgb), 0.05) 50%,
+    transparent 80%
+  );
+  box-shadow: none;
+}
+
+/* Plan: each superset is its own group – a glow from the left and space around it. */
+.plan-superset {
+  position: relative;
+  z-index: 0;
+  margin: 22px 0;
+  border-bottom: 0;
+  background: none;
+}
+
+.plan-superset::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 14px;
+  width: 55%;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(var(--app-accent-rgb), 0.36) 0%,
+    rgba(var(--app-accent-rgb), 0.1) 50%,
+    transparent 100%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.plan-superset + .plan-row,
+.plan-row + .plan-superset {
+  border-top: 0;
+}
+
+.plan-superset .plan-row {
+  border-bottom: 0;
+}
+
+/* --- Photo viewer: only the photo, its actions underneath ---------------------------------- */
+
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 13550;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #000;
+  animation: share-in 220ms ease-out;
+}
+
+.photo-viewer-image {
+  display: block;
+  width: 100%;
+  max-height: calc(100% - 200px);
+  object-fit: contain;
+}
+
+.photo-viewer-close {
+  position: absolute;
+  top: calc(var(--f7-safe-area-top) + 8px);
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  color: #fff;
+}
+
+.photo-viewer-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--f7-safe-area-bottom) + 16px);
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+
+.photo-viewer-actions button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 72px;
+  padding: 10px 6px 8px;
+  border: 0;
+  border-radius: 18px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.1), transparent);
+  color: #fff;
+  font-family: var(--app-font);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.photo-viewer-actions button:active {
+  opacity: 0.6;
+}
+
+.photo-viewer-actions .is-danger {
+  color: #ff6961;
+}
+
+/* Share editor: the picture can be moved; filter switch and a hint under it. */
+.share-preview-image {
+  position: relative;
+  height: min(60vh, calc((100vw - 48px) * 16 / 9));
+}
+
+.share-preview-image canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.share-preview-image canvas.is-movable {
+  cursor: grab;
+}
+
+.share-preview-image > span {
+  position: absolute;
+}
+
+.share-preview-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-filter {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.share-filter button {
+  width: auto;
+  white-space: nowrap;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--app-font);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.share-filter button.is-active {
+  background: rgba(255, 255, 255, 0.92);
+  color: #000;
+}
+
+.share-hint {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+}
+
+/* --- Progres: one pattern at a time, groups set apart by a glow ---------------------------- */
+
+.pattern-chips {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 6px;
+  padding: 2px calc(16px + var(--f7-safe-area-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pattern-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.pattern-chips button {
+  flex: none;
+  width: auto;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.pattern-chips button span {
+  margin-left: 2px;
+  color: var(--app-muted);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pattern-chips button.is-active {
+  background: radial-gradient(
+    120% 160% at 50% 100%,
+    rgba(var(--app-accent-rgb), 0.38) 0%,
+    rgba(var(--app-accent-rgb), 0.14) 70%
+  );
+  box-shadow: inset 0 0 0 1px rgba(var(--app-accent-rgb), 0.5);
+}
+
+.pattern-chips button.is-active span {
+  color: var(--app-accent);
+}
+
+.progress-group {
+  margin-top: 18px;
+}
+
+/* The pattern's name on a soft glow from the left (no box): each group starts visibly. */
+.progress-group-title {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 calc(16px + var(--f7-safe-area-right)) 0 calc(16px + var(--f7-safe-area-left));
+  padding: 10px 0;
+  font-family: var(--app-font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.progress-group-title::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: -12px;
+  width: 70%;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgba(var(--app-accent-rgb), 0.55) 0%,
+    rgba(var(--app-accent-rgb), 0.2) 35%,
+    transparent 100%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.progress-group {
+  position: relative;
+  z-index: 0;
+}
+
+.progress-group-title span {
+  color: var(--app-muted);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.progress-group .list {
+  margin-top: 8px;
+}
+
+/* --- Exercise picker: Liquid Glass, below the status bar ----------------------------------- */
+
+.ios .sheet-modal.picker-sheet {
+  height: calc(100% - var(--app-safe-top) - 14px - 8px - var(--f7-safe-area-bottom) * 0.25);
+  border-radius: 32px;
+  --f7-sheet-bg-color: var(--app-sheet-glass);
+  -webkit-backdrop-filter: blur(36px) saturate(170%);
+  backdrop-filter: blur(36px) saturate(170%);
+  box-shadow: var(--app-glass-rim);
+}
+
+.picker-sheet .page-content {
+  background: transparent;
+}
+
+.ios .picker-sheet .list ul {
+  background: transparent;
+}
+
+.picker-close {
+  border-radius: 50%;
+  background: var(--app-card);
+  box-shadow: var(--app-glass-rim);
 }

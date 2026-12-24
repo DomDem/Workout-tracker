@@ -11,6 +11,32 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 - VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
 - Postup práce: lokálne commity, push až ucelenej zmeny.
 
+## [0.14.0] – 2026-12-24
+
+### Pridané
+
+- **Prehliadač fotky:** ťuk na fotku v zhrnutí aj v detaile tréningu ukáže iba fotku cez celú obrazovku s možnosťami
+  Uložiť / Nová fotka / Odstrániť.
+- **Úprava obrázka na zdieľanie:** v náhľade sa fotka dá posunúť a priblížiť dvoma prstami (orezanie 4:3 do 9:16),
+  dvojťuk vráti pôvodné; prepínač **Farebne / Gritty Č/B** (tvrdý kontrast, zrno, tmavé rohy).
+- **Swipe medzi tabmi** Tréning ⇄ Progres ⇄ História (na prvej obrazovke tabu, nie počas tréningu).
+- **Progres:** rad vzorov pod vyhľadávaním (Všetko + vzory s počtom) – ťuk ukáže iba jeden vzor.
+
+### Zmenené
+
+- **Area glow namiesto rámov:** karty tréningov nemajú okraj ani podklad – od ▶ sa pod názov ťahá mäkký glow ako
+  kométa; ▶ je okrúhle sklenené tlačidlo ako ostatné. Názov je zarovnaný s nadpisom obrazovky.
+- Hotová séria: jemný glow od ✓ namiesto zafarbeného riadku. Aktuálny cvik v zozname cvikov tiež glow.
+- Plán tréningu: každá superséria je samostatná skupina so štítkom „Superséria A / B“, medzerou a jemným glow –
+  dve supersérie za sebou sa už nezlejú do jednej.
+- Progres: skupiny vzorov oddelené medzerou a výrazným názvom vzoru na glow.
+- Výber cvikov je zo skla (Liquid Glass) a začína pod stavovým riadkom, ✕ je okrúhle tlačidlo.
+- Zdola za tab barom už nie je farebný prechod.
+
+### Opravené
+
+- Nový tréning: výber cvikov a editor sa už neprekrývajú – najprv výber, po Pridať cviky sa otvorí editor.
+
 ## [0.13.0] – 2026-12-24
 
 ### Zmenené

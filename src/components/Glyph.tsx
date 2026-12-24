@@ -14,6 +14,7 @@ const STROKES = {
   grip: 'M4 8h16M4 12h16M4 16h16',
   alert: 'M12 3L2 21h20zM12 10v5M12 17v2',
   share: 'M12 3v12M7 8l5-5 5 5M5 11v10h14V11',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
   camera: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
 } as const
 
