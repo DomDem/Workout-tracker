@@ -1,6 +1,7 @@
 /* "Železo, čierne" – the app's visual identity on top of the Framework7 iOS theme
-   (SPEC.md › Dizajn). Pure black (OLED). One rule: whatever has a surface (fill + 1 px edge)
-   can be tapped; plain text is information only. The only glass is the floating tab bar. */
+   (SPEC.md › Dizajn). Pure black (OLED). One rule: whatever has a surface can be tapped;
+   plain text is information only. Since 0.12.0 every control is Liquid Glass (see the last
+   section, which overrides the flat surfaces defined above). */
 
 /* --- Tokens ---------------------------------------------------------------------------- */
 
@@ -1258,6 +1259,11 @@ body {
 
 .rest.is-compact {
   padding-bottom: 8px;
+}
+
+.rest.is-idle {
+  visibility: hidden;
+  animation: none;
 }
 
 .rest.is-compact .rest-time {
@@ -2552,4 +2558,150 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
   width: auto;
   gap: 8px;
   padding: 0 20px;
+}
+
+/* --- Liquid Glass on the controls (0.12.0) ------------------------------------------------
+   Identity stays: OLED black, Barlow Condensed, mono digits. What you can tap is now one
+   material – frosted glass with a light rim, capsule buttons – instead of flat grey fills.
+   The only colour is a faint steel-blue glow at the top of each page, so the glass has
+   something to catch. Content (sets, history cards, text) stays flat. */
+
+html.ios {
+  --app-bg: #f7f8f9;
+  --app-card: rgba(255, 255, 255, 0.72);
+  --app-line: rgba(10, 20, 30, 0.1);
+  --app-sheet: rgba(250, 251, 252, 0.9);
+  --app-radius: 16px;
+  --app-radius-lg: 22px;
+  --app-glow: rgba(var(--app-accent-rgb), 0.1);
+  --app-glass-blur: blur(24px) saturate(170%);
+  --app-glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(10, 20, 30, 0.07),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4);
+  --app-glass-shadow: 0 6px 20px rgba(20, 35, 50, 0.08), 0 1px 2px rgba(20, 35, 50, 0.06);
+  --f7-glass-bg-color: rgba(255, 255, 255, 0.66);
+}
+
+html.ios.dark {
+  --app-bg: #000000;
+  --app-card: rgba(255, 255, 255, 0.075);
+  --app-line: rgba(255, 255, 255, 0.14);
+  --app-sheet: rgba(20, 20, 22, 0.9);
+  --app-glow: rgba(var(--app-accent-rgb), 0.11);
+  --app-glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+  --app-glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --f7-glass-bg-color: rgba(36, 36, 38, 0.58);
+}
+
+/* Menus, dialogs and sheets are glass too. */
+html.ios,
+html.ios.dark {
+  --f7-actions-bg-color: var(--f7-glass-bg-color);
+  --f7-dialog-bg-color: var(--f7-glass-bg-color);
+  --f7-sheet-bg-color: var(--app-sheet);
+}
+
+.ios .actions-group,
+.ios .dialog,
+.ios .sheet-modal {
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+
+/* The faint glow; each page carries it (opaque), so a page never shows through another. */
+.ios .page {
+  background: radial-gradient(140% 42% at 50% 0%, var(--app-glow), transparent 72%), var(--app-bg);
+}
+
+.ios .navbar-bg {
+  background: transparent;
+}
+
+.ios .navbar-bg::after {
+  background-image: none;
+}
+
+/* Content stays flat on the page. */
+.ios .swipeout-content,
+.ios .set-row-content,
+.ios .swipeout-actions-right,
+.ios .set-row,
+.ios .list.exercise-card ul,
+.ios .list.exercise-card li {
+  background: transparent;
+}
+
+/* Every control: frosted fill, specular rim, soft shadow. */
+.ios .navbar .left,
+.ios .navbar .right,
+.focus-menu,
+.focus-progress,
+.set-field,
+.set-check,
+.ios .button-tonal:not(.color-red),
+.ios .list.inset:not(.exercise-card, .detail-card) ul,
+.plan,
+.calendar,
+.overview-row,
+.backup-status,
+.backup-reminder,
+.winner-backup,
+.winner-add-photo,
+.ios .list.exercise-card .exercise-card-actions .add-set,
+.ios .segmented-strong,
+.page-search {
+  background: var(--app-card);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  backdrop-filter: var(--app-glass-blur);
+  box-shadow: var(--app-glass-rim), var(--app-glass-shadow);
+}
+
+/* Primary actions: tinted glass in the steel accent. */
+.ios .button-fill:not(.color-red),
+.template-play,
+.set-row.is-confirmed .set-check {
+  background: rgba(var(--app-accent-rgb), 0.86);
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  backdrop-filter: var(--app-glass-blur);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 8px 22px rgba(var(--app-accent-rgb), 0.28);
+}
+
+/* Capsules, like iOS 26. */
+.ios .button-large,
+.focus-menu,
+.focus-progress,
+.ios .navbar .left,
+.ios .navbar .right,
+.template-play {
+  border-radius: 999px;
+}
+
+.set-field,
+.set-check {
+  border-radius: 14px;
+}
+
+.ios .list.inset ul,
+.plan,
+.calendar {
+  border-radius: var(--app-radius-lg);
+}
+
+/* Over a photo, thin glass would take on its colour: navbar buttons are smoked a bit more. */
+.ios.dark .navbar .left,
+.ios.dark .navbar .right {
+  background: rgba(28, 28, 30, 0.6);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
+}
+
+.ios .navbar .left,
+.ios .navbar .right {
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
 }

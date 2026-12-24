@@ -447,9 +447,9 @@ function ActiveWorkout({
               drafts={drafts[i] ?? []}
               hideMenu
               rest={
-                n === 0 && rest ? (
-                  <RestStopwatch start={rest.at} compact={page.length > 1} />
-                ) : undefined
+                // Always there on the first card (empty before the first set), so
+                // confirming a set never pushes the sets down.
+                n === 0 ? <RestStopwatch start={rest?.at} compact={page.length > 1} /> : undefined
               }
               onDraftsChange={(rows) =>
                 updateDrafts((d) => {

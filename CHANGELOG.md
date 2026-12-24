@@ -30,7 +30,10 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ### Zmenené
 
+- **Liquid Glass na všetkom ovládaní:** tlačidlá, polia, karty tréningov, menu a panely sú z matného skla so
+  svetlým okrajom, tlačidlá sú kapsuly. Písmo a OLED čierna ostávajú, navrchu stránky je iba jemný modrý nádych.
 - Tréning: navrchu názov cviku, pod ním „Minule“, potom pauza veľkými číslicami tesne nad sériami.
+  Miesto pre pauzu je vyhradené vopred, takže potvrdenie prvej série už nič neposunie.
 - Detail uloženého tréningu: kompaktná očíslovaná tabuľka – cvik s opakovaniami a váhou, počet sérií číslom,
   superséria ako jedna skupina.
 - Záloha (súbor) verzie 4: nesie aj „jednou rukou“ a poradie tréningov; staršie zálohy sa dajú načítať.

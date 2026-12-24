@@ -275,21 +275,21 @@ vymazanie dát Safari, chyba pri migrácii dát. Preto:
 Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo práve treba: cvik, minule, séria.
 
 **Pravidlá**
-1. **Plocha = tlačidlo.** Všetko, na čo sa dá ťuknúť (tlačidlá, polia, karty tréningov, riadky zoznamov), má plochu a 1 px okraj, rohy 12–14 px. Text bez plochy je iba informácia.
-2. **Čierna je ticho.** Tmavý režim je čisto čierny (OLED). Žiadne podklady pod textom, žiadne čiary navyše.
+1. **Sklo = tlačidlo.** Všetko, na čo sa dá ťuknúť (tlačidlá, polia, karty tréningov, riadky zoznamov, prepínače), je z jedného materiálu – **iOS 26 Liquid Glass**: priesvitná matná plocha so svetlým okrajom a jemným tieňom. Tlačidlá sú kapsuly, polia a karty majú rohy 14–22 px. Text bez plochy je iba informácia (série, karty v Histórii, popisy ostávajú ploché).
+2. **Čierna je ticho.** Tmavý režim je čisto čierny (OLED). Jediná farba v pozadí je **jemný oceľovomodrý nádych navrchu stránky** (aby sklo malo čo lámať), nič viac. Žiadne podklady pod textom, žiadne čiary navyše.
 3. **Iba to podstatné.** Jedna informácia na riadok. Čo netreba počas série, je v menu ⋯ alebo v detaile. Žiadne kresby cvikov, obrázky vzorov ani ilustrácie.
 4. **Jedna tichá farba.** Vyblednutá oceľová modrá iba na hlavnú akciu, potvrdenú sériu a aktívny tab. Červená iba na deštruktívne akcie.
    **Farba hovorí, čo ovládač robí (ako v iOS):** potvrdenie (Uložiť, Hotovo, Spustiť) = plné modré tlačidlo; **späť a zrušiť** (šípka späť, Zrušiť, zatvoriť ✕, predošlý cvik) = modrý text na ploche; deštruktívne (Zmazať, Odobrať, Zrušiť tréning) = červený text; ostatné akcie = biely/čierny text na ploche. V menu je zrušenie vždy tučné v samostatnej skupine dole.
-5. **Sklo iba na tab bare.** Jediný sklenený prvok (iOS 26 **Liquid Glass**) je plávajúci tab bar; počas tréningu je skrytý. Tlačidlá v navbare, sheety, menu a dialógy sú plné.
+5. **Sklo na všetkom ovládaní.** Plávajúci tab bar (počas tréningu skrytý), tlačidlá v navbare, menu, dialógy a sheety sú sklenené. Hlavná akcia je sklo zafarbené oceľovou modrou. Nad fotkou je sklo tlačidiel v navbare tmavšie, aby neprevzalo jej farbu.
 6. **Potvrdená séria stratí plochu** – zostane z nej text a modré ✓, takže hneď vidno, čo ešte čaká. **Ďalší cvik** sa rozsvieti na modro, až keď sú všetky série hotové.
 
 **Farby**
 
 | Token | Tmavý (predvolený) | Svetlý | Použitie |
 |---|---|---|---|
-| Pozadie | `#000000` | `#FFFFFF` | stránka |
-| Plocha | `#161616` | `#F2F2F0` | tlačidlá, polia, karty na ťuknutie |
-| Okraj | `#2E2E2E` | `#D9D9D5` | okraj plôch, prázdne segmenty |
+| Pozadie | `#000000` + modrý nádych navrchu (11 %) | `#F7F8F9` + modrý nádych (10 %) | stránka |
+| Sklo | biela 7,5 % + rozmazanie, svetlý okraj | biela 72 % + rozmazanie, svetlý okraj | tlačidlá, polia, karty na ťuknutie |
+| Okraj | biela 14 % | čierna 10 % | prázdne segmenty, oddeľovače |
 | Text | `#F2F2F0` | `#0A0A0A` | text |
 | Popisy | `#8A8A88` | `#6B6B67` | sekundárny text |
 | Akcia | `#8FA6BF` Oceľ | `#3F5A75` Oceľ | hlavné tlačidlo, potvrdená séria, aktívny tab |
@@ -302,12 +302,13 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
 **iOS konvencie**
 - Large titles v navbare, ktoré sa pri scrollovaní zmenšia; inset zoznamy (ako v Nastaveniach); podpora **light aj dark mode**.
 - Plávajúci sklenený tab bar **tesne nad ovládacím pruhom** (home indicator), nie vyššie.
-- Bottom sheety pre výbery, swipe akcie na riadkoch, potvrdzovacie dialógy ako action sheet (plné, bez skla).
+- Bottom sheety pre výbery, swipe akcie na riadkoch, potvrdzovacie dialógy ako action sheet (sklenené).
 - Rešpektovať safe areas (notch, home indicator).
 - Obsah sa **nikdy nescrolluje ani neposúva do strán** – okno drží na šírku displeja.
 - Numerická klávesnica pre váhu (`inputmode="decimal"`) a opakovania (`inputmode="numeric"`).
 - Veľké ťukacie plochy (min. 44 pt). Appka sa bude používať spotenými rukami medzi sériami.
 - **Prepínanie tabov** s animáciou zboka nabok (v smere ťuknutého tabu).
+- **Nič neposkakuje:** miesto pre pauzu je pod názvom cviku vyhradené vopred, potvrdenie série nič neposunie.
 - Žiadne zbytočné animácie; prechody ako v iOS (push zprava, sheet zdola). Animácie sú **plynulé, bez preblikávania** (potvrdenie série zafarbí tlačidlo ✓, prechod medzi cvikmi krátky posun v smere pohybu).
 - Haptická odozva pri dôležitých ťuknutiach (✓ série, pridanie, spustenie).
 - Ikony čiarové, hranaté (2 px); žiadne emoji.
@@ -347,7 +348,8 @@ Vážna, minimalistická appka na tvrdý tréning. Na obrazovke je iba to, čo p
 10. **0.10.0:** identita „Železo, čierne“ – čistá čierna (OLED), plocha = tlačidlo, sklo iba na tab bare, jeden horný riadok v tréningu, stopky po sérii, zhrnutie tréningu s fotkou.
 11. **0.11.0:** Tréning C (fitko), fotka cez celú šírku s prechodom do pozadia.
 12. **0.12.0:** po prvom používaní – stav záloh a záloha jedným ťukom po tréningu, uloženie fotky, obrázok na zdieľanie (9:16),
-    štítok „1 ruka“, pauza pod názvom cviku, očíslovaný plán tréningu, poradie tréningov podržaním, zlepšenia v Histórii.
+    štítok „1 ruka“, pauza pod názvom cviku, očíslovaný plán tréningu, poradie tréningov podržaním, zlepšenia v Histórii,
+    Liquid Glass na všetkom ovládaní (OLED čierna ostáva).
 13. Po každom kroku: vyskúšať v telefóne, zapísať si, čo otravuje, opraviť. Až potom ďalší krok.
 
 ## Rozhodnuté body
