@@ -31,7 +31,7 @@ export default function TemplateCard({
           aria-label={`Spustiť ${template.name}`}
           onClick={() => void startTemplate(template)}
         >
-          <Glyph name="play" size={20} />
+          <Glyph name="play" size={26} />
           <Haptic />
         </button>
       </li>

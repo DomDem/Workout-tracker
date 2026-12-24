@@ -4,8 +4,19 @@ Formát podľa [Keep a Changelog](https://keepachangelog.com/sk/1.1.0/), verzie 
 
 ## [Unreleased]
 
+## [0.15.0] – 2026-12-25
+
+### Zmenené
+
+- **▶ na karte tréningu** je jemne zafarbené oceľovou modrou s väčším ▶ a svieti zvnútra – svetlo kométy z neho
+  vychádza.
+- **Progres bez posúvania do neznáma:** hore Posledný tréning (cviky z posledného tréningu), pod ním všetky vzory ako
+  zbalené riadky s počtom cvikov – celý prehľad je na jednej obrazovke, ťuk skupinu rozbalí. Rekord prekonaný
+  posledným tréningom je modrý s ▲. Rad vzorov na posúvanie do strán je preč.
+
 ### Vývoj
 
+- Upratanie repozitára: mŕtve CSS pravidlá, omylom commitnuté screenshoty, dokumentácia podľa smeru appky.
 - Lokálny náhľad appky v rámčeku iPhonu 17 (svetlý + tmavý vedľa seba, živé obnovenie):
   `npm run iphone`; adresa pre skutočný iPhone na rovnakej Wi-Fi.
 - VS Code: odporúčané rozšírenie Claude Code, úlohy „Náhľad iPhone“ a „Kontrola pred pushom“.
