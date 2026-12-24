@@ -1,3 +1,4 @@
+import { shareFile } from '../lib/share'
 import { backupFileName, createBackup } from './backup'
 import { markExported } from './snapshots'
 
@@ -8,26 +9,10 @@ import { markExported } from './snapshots'
  */
 export async function exportBackupFile(): Promise<boolean> {
   const backup = await createBackup(undefined, { photos: true })
-  const name = backupFileName()
-  const file = new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' })
-
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] })
-      markExported()
-      return true
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return false
-      throw err
-    }
-  }
-
-  const url = URL.createObjectURL(file)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-  markExported()
-  return true
+  const file = new File([JSON.stringify(backup, null, 2)], backupFileName(), {
+    type: 'application/json',
+  })
+  const shared = await shareFile(file)
+  if (shared) markExported()
+  return shared
 }

@@ -336,9 +336,43 @@ body {
   margin-bottom: 8px;
 }
 
-.training-page .template-card:first-of-type,
-.training-page .backup-reminder + .template-card {
+.training-page .template-list {
   margin-top: 4px;
+}
+
+/* Hold a card → it lifts and follows the finger; the others make room. */
+.template-slot {
+  position: relative;
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.template-slot a {
+  -webkit-user-drag: none;
+}
+
+.template-slot.is-lifted {
+  z-index: 2;
+  transition: none;
+}
+
+.template-slot .template-card ul {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.template-slot.is-lifted .template-card ul {
+  transform: scale(1.03);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 2px var(--app-accent);
+}
+
+.template-list.is-dropping .template-slot {
+  transition: none;
 }
 
 .template-card li {
@@ -1181,9 +1215,10 @@ body {
   margin-bottom: 0;
 }
 
-/* One exercise: its name is the hero, sitting right above the sets. */
+/* One exercise: its name is the hero, on top right under the progress row; then the rest
+   stopwatch and the sets. */
 .focus-card.is-single > .exercise-card {
-  margin-top: auto;
+  margin-top: 20px;
 }
 
 .focus-card.is-single .exercise-name {
@@ -1191,38 +1226,42 @@ body {
   line-height: 0.92;
 }
 
-/* Rest stopwatch: in the free space above the exercise, from the last confirmed set. */
+/* Rest stopwatch: between the exercise name and its sets, from the last confirmed set. */
+.exercise-card-rest {
+  list-style: none;
+}
+
 .rest {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 20px calc(16px + var(--f7-safe-area-left)) 0;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 0 14px;
   animation: rest-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .rest-label {
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--app-muted);
 }
 
 .rest-time {
   font-family: var(--app-font-mono);
-  font-size: 80px;
+  font-size: 48px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .rest.is-compact {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 calc(16px + var(--f7-safe-area-left)) 14px;
+  padding-bottom: 8px;
 }
 
 .rest.is-compact .rest-time {
-  font-size: 30px;
+  font-size: 28px;
   letter-spacing: -0.02em;
 }
 
@@ -1567,7 +1606,30 @@ body {
 }
 
 .detail-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   padding: 14px 0 6px;
+}
+
+/* "Lepšie ako minule" – the exercise beat the previous workout. */
+.improved-chip {
+  flex-shrink: 0;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  color: var(--app-accent);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.improved {
+  color: var(--app-accent);
+  font-weight: 600;
 }
 
 .detail-card .exercise-name {
@@ -1635,6 +1697,136 @@ body {
   margin-top: 4px;
   font-size: 14px;
   color: var(--app-muted);
+}
+
+/* Template detail: one compact numbered table (exercise · sets). */
+.plan {
+  margin: 0 calc(16px + var(--f7-safe-area-right)) 0 calc(16px + var(--f7-safe-area-left));
+  border-radius: var(--app-radius-lg);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  overflow: hidden;
+}
+
+.plan-head,
+.plan-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 12px;
+}
+
+.plan-head {
+  height: 34px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+  border-bottom: 1px solid var(--app-line);
+}
+
+.plan-head span:first-child,
+.plan-num {
+  text-align: right;
+}
+
+.plan-row {
+  min-height: 50px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.plan > :last-child .plan-row:last-child,
+.plan > .plan-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-num {
+  font-family: var(--app-font-mono);
+  font-size: 14px;
+  color: var(--app-muted);
+}
+
+.plan-name {
+  font-family: var(--app-font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.plan-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.plan-sets {
+  min-width: 24px;
+  font-family: var(--app-font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Superset: its rows joined by an accent bar on the left. */
+.plan-superset {
+  position: relative;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.plan-superset::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--app-accent);
+}
+
+.plan-superset .plan-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-superset-label {
+  padding: 8px 16px 0 46px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-accent);
+}
+
+.plan > .plan-superset:last-child {
+  border-bottom: 0;
+}
+
+/* In the workout the name is large: the tag gets its own line under it. */
+.exercise-card-title > .one-arm {
+  margin: 8px 0 2px;
+}
+
+/* "1 ruka": one-arm exercise (reps per arm). */
+.one-arm {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--app-accent);
+  font-family: var(--app-font);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.25em;
+  color: var(--app-accent);
+  white-space: nowrap;
 }
 
 .template-detail-start {
@@ -1722,6 +1914,89 @@ body {
   height: 36px;
   justify-content: center;
   color: var(--app-muted);
+}
+
+/* --- Backup status (Settings) and one-tap backup (workout summary) ------------------------------ */
+
+.backup-status {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 calc(16px + var(--f7-safe-area-right)) 0 calc(16px + var(--f7-safe-area-left));
+  padding: 16px;
+  border-radius: var(--app-radius-lg);
+  background: var(--app-card);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+
+.backup-status-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--app-accent);
+}
+
+.backup-status-row.is-warn {
+  color: var(--f7-color-orange);
+}
+
+.backup-status-row .glyph {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.backup-status-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.backup-status-row strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.backup-status .button {
+  position: relative;
+  margin-top: 2px;
+}
+
+.winner-backup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 12px 8px 12px 16px;
+  border-radius: var(--app-radius-lg);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+
+.winner-backup > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.winner-backup strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.winner-backup .button {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.winner-backup.is-done {
+  color: var(--app-accent);
 }
 
 /* --- "New version" banner (floating → glass) --------------------------------------------------- */
@@ -2261,4 +2536,20 @@ html[data-tabdir='back'] .views > .view.tab.tab-active {
   html[data-tabdir] .views > .view.tab.tab-active {
     animation: none;
   }
+}
+
+.winner-actions-row {
+  display: flex;
+  gap: 8px;
+}
+
+.winner-actions-row .button {
+  flex: 1;
+}
+
+.winner-actions-row .winner-share {
+  flex: 0 0 auto;
+  width: auto;
+  gap: 8px;
+  padding: 0 20px;
 }

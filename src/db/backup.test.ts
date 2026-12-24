@@ -28,6 +28,7 @@ function sampleData() {
     id: newId(),
     name: 'Zhyby',
     patternId: 4,
+    unilateral: true,
     createdAt: '2026-12-01T17:00:00.000Z',
   }
   const bench: Exercise = {
@@ -50,6 +51,7 @@ function sampleData() {
       { exerciseId: pullUp.id, sets: [{ weight: null, reps: null }] },
     ],
     createdAt: '2026-12-01T18:00:00.000Z',
+    order: 2,
   }
   const workout: Workout = {
     id: newId(),
@@ -254,6 +256,15 @@ describe('parseBackup', () => {
         JSON.stringify({ ...backup, photos: [{ ...photo, data: 'data:text/html,<b>' }] }),
       ),
     ).toThrow(BackupError)
+  })
+
+  it('rejects a non-boolean unilateral and a non-numeric order', async () => {
+    const backup = await validBackup()
+    ;(backup.exercises[0] as { unilateral: unknown }).unilateral = 'yes'
+    expect(() => parseBackup(JSON.stringify(backup))).toThrow(/unilateral/)
+    backup.exercises[0].unilateral = true
+    ;(backup.templates[0] as { order: unknown }).order = 'first'
+    expect(() => parseBackup(JSON.stringify(backup))).toThrow(/order/)
   })
 
   it('accepts decimal weights like 1,25 kg', async () => {

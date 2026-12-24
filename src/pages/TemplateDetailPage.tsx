@@ -1,8 +1,9 @@
-import { f7, Button, Link, List, Navbar, NavRight, Page } from 'framework7-react'
+import { f7, Button, Link, Navbar, NavRight, Page } from 'framework7-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 
 import Glyph from '../components/Glyph'
 import Haptic from '../components/Haptic'
+import OneArmTag from '../components/OneArmTag'
 import { db } from '../db/db'
 import { deleteTemplate, duplicateTemplate } from '../db/templates'
 import type { PatternId, Template, TemplateItem } from '../db/types'
@@ -79,32 +80,35 @@ export default function TemplateDetailPage({ id }: { id: string }) {
             </div>
           </div>
 
-          {groupItems(t.items).map((group, g) => (
-            <List
-              strong
-              inset
-              dividers
-              key={g}
-              className={`template-detail-group${group.length > 1 ? ' in-superset' : ''}`}
-            >
-              {group.length > 1 && (
-                <li className="template-detail-superset">
-                  <span className="superset-label">Superséria</span>
-                </li>
-              )}
-              {group.map((item, n) => {
-                const ex = data?.exercises.get(item.exerciseId)
-                return (
-                  <li key={n} className="template-detail-item">
-                    <div className="template-detail-text">
-                      <div className="template-detail-name">{ex?.name ?? 'Neznámy cvik'}</div>
-                      <div className="template-detail-sets">{describeItem(item)}</div>
+          <div className="plan">
+            <div className="plan-head">
+              <span>#</span>
+              <span>Cvik</span>
+              <span>Série</span>
+            </div>
+            {numbered(groupItems(t.items)).map(({ items, start }, g) => (
+              <div key={g} className={items.length > 1 ? 'plan-superset' : undefined}>
+                {items.length > 1 && <div className="plan-superset-label">Superséria</div>}
+                {items.map((item, n) => {
+                  const ex = data?.exercises.get(item.exerciseId)
+                  const sub = describeItem(item)
+                  return (
+                    <div key={n} className="plan-row">
+                      <span className="plan-num">{start + n}</span>
+                      <div className="plan-text">
+                        <div className="plan-name">
+                          {ex?.name ?? 'Neznámy cvik'}
+                          {ex?.unilateral && <OneArmTag />}
+                        </div>
+                        {sub && <div className="plan-sub">{sub}</div>}
+                      </div>
+                      <span className="plan-sets">{item.sets.length}</span>
                     </div>
-                  </li>
-                )
-              })}
-            </List>
-          ))}
+                  )
+                })}
+              </div>
+            ))}
+          </div>
 
           <div className="template-detail-start">
             <Button large fill disabled={data?.running} onClick={() => void startTemplate(t)}>
@@ -129,12 +133,22 @@ function groupItems(items: TemplateItem[]): TemplateItem[][] {
   return groups
 }
 
-/** "2 × 6–8 · dorovnanie" / "3 série · 60 kg" */
+/** Groups with the number of their first exercise (exercises are numbered 1…n). */
+function numbered(groups: TemplateItem[][]) {
+  let next = 1
+  return groups.map((items) => {
+    const start = next
+    next += items.length
+    return { items, start }
+  })
+}
+
+/** "6–8 opak. · 60 kg · dorovnanie" (the set count has its own column). */
 function describeItem(item: TemplateItem): string {
   const first = item.sets[0]
   const reps = first ? formatRepsRange(first) : ''
-  const n = item.sets.length
-  const parts = [reps ? `${n} × ${reps}` : plural(n, 'séria', 'série', 'sérií')]
+  const parts: string[] = []
+  if (reps) parts.push(`${reps} opak.`)
   if (first?.weight) parts.push(`${String(first.weight).replace('.', ',')} kg`)
   if (item.note) parts.push(item.note)
   return parts.join(' · ')

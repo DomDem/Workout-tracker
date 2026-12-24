@@ -141,12 +141,23 @@ export async function autoSnapshot(appVersion: string): Promise<void> {
 const EXPORT_KEY = 'workout-tracker:last-export'
 const SNOOZE_KEY = 'workout-tracker:backup-reminder-snooze'
 
+export const EXPORTED_EVENT = 'workout-tracker:exported'
+
 export function markExported(): void {
   localStorage.setItem(EXPORT_KEY, new Date().toISOString())
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(EXPORTED_EVENT))
 }
 
 export function lastExportAt(): string | null {
   return localStorage.getItem(EXPORT_KEY)
+}
+
+/** After a workout, offer a one-tap backup when the last exported file is older than this. */
+const AFTER_WORKOUT_DAYS = 3
+
+/** Offer "Zálohovať" on the workout summary: never exported, or not in the last few days. */
+export function backupAfterWorkoutDue(exportedAt: string | null, now = Date.now()): boolean {
+  return !exportedAt || now - Date.parse(exportedAt) >= AFTER_WORKOUT_DAYS * 86400000
 }
 
 export function snoozeBackupReminder(days = 3): void {

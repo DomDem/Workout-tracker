@@ -12,6 +12,7 @@ export async function saveTemplate(
     name: data.name.trim(),
     items: data.items,
     createdAt: existing?.createdAt ?? new Date().toISOString(),
+    ...(existing?.order !== undefined ? { order: existing.order } : {}),
   }
   await database.templates.put(template)
   return template
@@ -52,14 +53,25 @@ export async function templateLastUsed(
 }
 
 /**
- * Templates ordered for the Tréning screen: most recently used first,
- * never-used ones by newest created.
+ * Templates ordered for the Tréning screen. Once the user has arranged them (long press →
+ * drag), their order holds and templates added since go on top, newest first. Until then:
+ * most recently used first, never-used ones by newest created.
  */
 export async function templatesByRecentUse(database: WorkoutDatabase = db): Promise<Template[]> {
   const [templates, workouts] = await Promise.all([
     database.templates.toArray(),
     database.workouts.toArray(),
   ])
+  const newestFirst = (a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0)
+  if (templates.some((t) => t.order !== undefined)) {
+    return templates.sort((a, b) => {
+      if (a.order === undefined || b.order === undefined || a.order === b.order) {
+        if (a.order !== b.order) return a.order === undefined ? -1 : 1
+        return newestFirst(a.createdAt, b.createdAt)
+      }
+      return a.order - b.order
+    })
+  }
   const lastUsed = new Map<string, string>()
   for (const w of workouts) {
     if (!w.templateId) continue
@@ -67,7 +79,14 @@ export async function templatesByRecentUse(database: WorkoutDatabase = db): Prom
     if (!prev || prev < w.date) lastUsed.set(w.templateId, w.date)
   }
   const key = (t: Template) => lastUsed.get(t.id) ?? t.createdAt
-  return templates.sort((a, b) => (key(a) < key(b) ? 1 : key(a) > key(b) ? -1 : 0))
+  return templates.sort((a, b) => newestFirst(key(a), key(b)))
+}
+
+/** Saves the order the user arranged on the Tréning screen (ids top to bottom). */
+export async function reorderTemplates(ids: string[], database: WorkoutDatabase = db) {
+  await database.transaction('rw', database.templates, async () => {
+    for (const [order, id] of ids.entries()) await database.templates.update(id, { order })
+  })
 }
 
 /**
