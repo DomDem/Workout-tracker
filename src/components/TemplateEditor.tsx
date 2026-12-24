@@ -15,7 +15,7 @@ import { useMemo, useState } from 'react'
 
 import { db } from '../db/db'
 import { patternById } from '../db/patterns'
-import { saveTemplate } from '../db/templates'
+import { nextTemplateName, saveTemplate } from '../db/templates'
 import type { Exercise, PatternId, Template, TemplateItem } from '../db/types'
 import { lastPerformance, type LastPerformance } from '../db/workouts'
 import { escapeHtml } from '../lib/dialogs'
@@ -30,7 +30,6 @@ import { vibrate } from '../lib/haptics'
 import ExercisePicker from './ExercisePicker'
 import Glyph from './Glyph'
 import Haptic from './Haptic'
-import PatternChecklist from './PatternChecklist'
 
 /** What the editor opens with: an existing template, or a new one (optionally pre-filled). */
 export type EditorTarget =
@@ -82,12 +81,22 @@ export default function TemplateEditor({ target, onClose }: Props) {
 
 function EditorBody({ target }: { target: EditorTarget }) {
   const initial = target.kind === 'edit' ? target.template : target
-  const [name, setName] = useState(initial.name ?? '')
+  // null = untouched new workout: shows the suggested name.
+  const [name, setName] = useState<string | null>(
+    target.kind === 'new' && !initial.name ? null : (initial.name ?? ''),
+  )
   const [items, setItems] = useState<ItemState[]>(() => toState(initial.items))
   const [invalid, setInvalid] = useState<string | null>(null)
+  // A new, empty workout starts right in the exercise list: pick several, add, save.
+  const startsEmpty = target.kind === 'new' && !initial.items?.length
   const [picker, setPicker] = useState<
     { mode: 'add'; patternId?: PatternId } | { mode: 'swap'; key: number } | null
-  >(null)
+  >(startsEmpty ? { mode: 'add' } : null)
+
+  // A new workout gets the next free name ("Tréning D"); one tap on the field selects it.
+  const takenNames = useLiveQuery(async () => (await db.templates.toArray()).map((t) => t.name), [])
+  const suggested = takenNames ? nextTemplateName(takenNames) : ''
+  const shownName = name ?? suggested
   const [pickerConfig, setPickerConfig] = useState<NonNullable<typeof picker>>({ mode: 'add' })
 
   const exercises = useLiveQuery(
@@ -110,7 +119,8 @@ function EditorBody({ target }: { target: EditorTarget }) {
     return s
   }, [items, exercises])
 
-  const canSave = name.trim() !== '' && items.length > 0
+  const finalName = shownName.trim()
+  const canSave = finalName !== '' && items.length > 0
 
   function openPicker(state: NonNullable<typeof picker>) {
     setPickerConfig(state)
@@ -242,7 +252,7 @@ function EditorBody({ target }: { target: EditorTarget }) {
     vibrate(20)
     await saveTemplate({
       id: target.kind === 'edit' ? target.template.id : undefined,
-      name,
+      name: finalName,
       items: out,
     })
     f7.popup.close('.template-editor')
@@ -275,25 +285,25 @@ function EditorBody({ target }: { target: EditorTarget }) {
             className="template-name-input"
             type="text"
             placeholder="Názov tréningu (napr. Fitko A)"
-            value={name}
+            value={shownName}
             enterKeyHint="done"
+            onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           />
         </li>
       </List>
 
-      {target.kind === 'new' && (
-        <>
-          <div className="block-title">Pohybové vzory</div>
-          <div className="block-footer pattern-hint">
-            Ťukni na vzor a vyber k nemu cvik. Označené vzory tréning už pokrýva.
-          </div>
-          <PatternChecklist
-            done={covered}
-            onPick={(patternId) => openPicker({ mode: 'add', patternId })}
-          />
-        </>
+      {items.length > 0 && (
+        <div className="editor-patterns" aria-label={`Pohybové vzory: ${covered.size} z 9`}>
+          <span className="focus-patterns">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => (
+              <span key={id} className={covered.has(id as PatternId) ? 'is-done' : ''} />
+            ))}
+          </span>
+          Vzory {covered.size}/9 · {items.length}{' '}
+          {items.length === 1 ? 'cvik' : items.length < 5 ? 'cviky' : 'cvikov'}
+        </div>
       )}
 
       {items.map((item, index) => {
