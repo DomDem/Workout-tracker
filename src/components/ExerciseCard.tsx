@@ -1,5 +1,5 @@
 import { List } from 'framework7-react'
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import type { Exercise, TemplateItem, WorkoutEntry, WorkoutSet } from '../db/types'
 import { addSet, removeSet, setEntryNote, updateSet, type LastPerformance } from '../db/workouts'
@@ -161,6 +161,9 @@ export default function ExerciseCard(props: Props) {
 
   const name = exercise?.name ?? 'Neznámy cvik'
   const hasLast = Boolean(last && last.sets.length > 0)
+  const nameRef = useFitName(name)
+  const nextRow = rows.findIndex((r) => !r.confirmed)
+  const tag = exercise?.unilateral ? <OneArmTag /> : null
 
   function menu() {
     openExerciseMenu(name, {
@@ -176,26 +179,40 @@ export default function ExerciseCard(props: Props) {
       <li className="exercise-card-header">
         <div className="exercise-card-title">
           {supersetLabel && <div className="superset-label">{supersetLabel} · Superséria</div>}
-          <div className="exercise-name">{name}</div>
-          {exercise?.unilateral && <OneArmTag />}
-          {!hideLast && (
-            <div className="exercise-last">
-              {hasLast && last ? (
-                <>
-                  <span className="exercise-last-label">Minule</span>{' '}
-                  <span className="exercise-last-sets">{formatSets(last.sets)}</span>
-                  <span className="exercise-last-date"> · {formatShortDate(last.date)}</span>
-                </>
-              ) : (
-                'Prvýkrát'
-              )}
-            </div>
-          )}
-          {plan && <div className="exercise-plan">{formatPlan(plan)}</div>}
-          {entry.note && <div className="exercise-note">{entry.note}</div>}
+          <div className="exercise-name">
+            <span className="exercise-name-text" ref={nameRef}>
+              {name}
+            </span>
+          </div>
+          {hideLast && tag}
+          {/* Fixed height on the training screen, so the sets below never move. */}
+          <div className="exercise-info">
+            {!hideLast && (
+              <div className="exercise-last">
+                {tag}
+                {hasLast && last ? (
+                  <>
+                    <span className="exercise-last-label">Minule</span>{' '}
+                    <span className="exercise-last-sets">{formatSets(last.sets)}</span>
+                    <span className="exercise-last-date"> · {formatShortDate(last.date)}</span>
+                  </>
+                ) : (
+                  'Prvýkrát'
+                )}
+              </div>
+            )}
+            {(plan || entry.note) && (
+              <div className="exercise-more">
+                {plan && formatPlan(plan)}
+                {plan && entry.note && ' · '}
+                {entry.note && <span className="exercise-note-inline">{entry.note}</span>}
+              </div>
+            )}
+          </div>
           {/* Compact (superset) layout: one line with last time + plan. */}
           {(!hideLast || plan) && (
             <div className="exercise-info-compact">
+              {tag}
               {[!hideLast ? formatLastTime(last) : '', plan ? formatPlan(plan) : '', entry.note]
                 .filter(Boolean)
                 .join(' · ')}
@@ -211,7 +228,10 @@ export default function ExerciseCard(props: Props) {
       {props.rest && <li className="exercise-card-rest">{props.rest}</li>}
 
       {rows.map((row, n) => (
-        <li key={`row-${n}`} className={`swipeout set-row${row.confirmed ? ' is-confirmed' : ''}`}>
+        <li
+          key={`row-${n}`}
+          className={`swipeout set-row${row.confirmed ? ' is-confirmed' : ''}${n === nextRow ? ' is-next' : ''}`}
+        >
           <div className="swipeout-content set-row-content">
             <span className="set-number">{n + 1}</span>
             <SetInput
@@ -286,7 +306,7 @@ function SetInput(props: {
         className="set-input"
         type="text"
         inputMode={kind === 'weight' ? 'decimal' : 'numeric'}
-        enterKeyHint="done"
+        enterKeyHint="next"
         autoComplete="off"
         placeholder={placeholder || (kind === 'weight' ? '–' : 'opak.')}
         aria-label={kind === 'weight' ? 'Váha v kg' : 'Opakovania'}
@@ -301,11 +321,54 @@ function SetInput(props: {
           if (confirmed && text !== value) await onCommit(text)
           setEditing(null)
         }}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return
+          e.preventDefault()
+          focusNextField(e.currentTarget)
+        }}
       />
       {kind === 'weight' && <span className="set-unit">kg</span>}
     </label>
   )
+}
+
+/** Enter in a set field: on to the next field of the card (weight → reps → next set). */
+function focusNextField(input: HTMLInputElement) {
+  const fields = [...(input.closest('.exercise-card')?.querySelectorAll('.set-input') ?? [])]
+  const next = fields[fields.indexOf(input) + 1] as HTMLInputElement | undefined
+  if (next) next.focus()
+  else input.blur()
+}
+
+/**
+ * On the training screen the name is the hero: it shrinks until it fits two lines without
+ * breaking a word, so every exercise takes the same height.
+ */
+function useFitName(name: string) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const box = el?.parentElement
+    if (!el || !box) return
+    const fit = () => {
+      el.style.fontSize = ''
+      if (!box.closest('.focus-card.is-single')) return
+      const max = parseFloat(getComputedStyle(box).fontSize)
+      box.style.setProperty('--name-size', `${max}px`)
+      let size = max
+      const fits = () =>
+        el.offsetHeight <= 2 * 0.92 * size + 2 && el.scrollWidth <= box.clientWidth + 1
+      while (size > 26 && !fits()) {
+        size -= 2
+        el.style.fontSize = `${size}px`
+      }
+    }
+    fit()
+    void document.fonts?.ready.then(fit)
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [name])
+  return ref
 }
 
 /** "Plán 2 × 6–8 · dorovnanie" */

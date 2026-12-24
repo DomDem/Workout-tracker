@@ -13,11 +13,12 @@ import { closeWinner, useWinnerWorkoutId } from '../hooks/useWinner'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { formatDayLabel, formatRelativeDays, formatTimeRange } from '../lib/dates'
 import { formatSets, formatSetShort } from '../lib/format'
-import { openPhotoMenu, shareCard, takePhoto } from '../lib/photoActions'
+import { openPhotoMenu, takePhoto } from '../lib/photoActions'
 import { plural } from '../lib/plural'
 import Glyph from './Glyph'
 import Haptic from './Haptic'
 import OneArmTag from './OneArmTag'
+import SharePreview from './SharePreview'
 
 /**
  * Full-screen summary after finishing a workout: optional photo in the top half,
@@ -42,6 +43,7 @@ export default function WinnerScreen() {
   }, [id])
   const photo = usePhotoUrl(id)
   const card = useShareCard(id)
+  const [sharing, setSharing] = useState(false)
 
   if (!id || !data) return null
   const { workout, summary, exercises, template } = data
@@ -140,15 +142,10 @@ export default function WinnerScreen() {
           </Button>
         )}
         <div className="winner-actions-row">
-          <Button
-            large
-            tonal
-            className="winner-share"
-            disabled={!card}
-            onClick={() => card && void shareCard(card)}
-          >
+          <Button large tonal className="winner-share" onClick={() => setSharing(true)}>
             <Glyph name="share" size={20} />
             Zdieľať
+            <Haptic />
           </Button>
           <Button large fill onClick={closeWinner}>
             Hotovo
@@ -156,6 +153,7 @@ export default function WinnerScreen() {
           </Button>
         </div>
       </div>
+      <SharePreview open={sharing} card={card} onClose={() => setSharing(false)} />
     </div>
   )
 }
