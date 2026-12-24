@@ -14,11 +14,11 @@ import type { Workout } from '../db/types'
 import { addEntry, cancelWorkout, removeEntry, swapEntryExercise } from '../db/workouts'
 import { clearDrafts, useDrafts } from '../hooks/useDrafts'
 import { usePhotoUrl } from '../hooks/usePhoto'
-import { useShareCard } from '../hooks/useShareCard'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { formatDayLabel, formatDuration, formatTimeRange } from '../lib/dates'
 import { formatImprovement, formatWeight } from '../lib/format'
-import { openPhotoMenu, takePhoto } from '../lib/photoActions'
+import { takePhoto } from '../lib/photoActions'
+import { openPhotoViewer } from '../hooks/usePhotoViewer'
 
 export default function WorkoutDetailPage({ id }: { id: string }) {
   const data = useLiveQuery(async () => {
@@ -31,7 +31,6 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
   const [editing, setEditing] = useState(false)
   const workout = data?.workout
   const photo = usePhotoUrl(id)
-  const card = useShareCard(id)
   const [sharing, setSharing] = useState(false)
 
   function menu(w: Workout) {
@@ -99,7 +98,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
               type="button"
               className="detail-photo"
               aria-label="Fotka tréningu"
-              onClick={() => void openPhotoMenu(workout.id)}
+              onClick={() => openPhotoViewer(workout.id)}
             >
               <img src={photo} alt="" />
             </button>
@@ -144,7 +143,7 @@ export default function WorkoutDetailPage({ id }: { id: string }) {
           )}
         </>
       )}
-      <SharePreview open={sharing} card={card} onClose={() => setSharing(false)} />
+      <SharePreview open={sharing} workoutId={id} onClose={() => setSharing(false)} />
     </Page>
   )
 }

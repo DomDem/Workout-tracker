@@ -9,8 +9,18 @@ export interface ShareCardData {
   photo: string | null
 }
 
-const W = 1080
-const H = 1920
+/** How the photo sits in the 9:16 picture: zoom ≥ 1 over "cover", x/y 0…1 across the overflow. */
+export interface ShareView {
+  zoom: number
+  x: number
+  y: number
+}
+
+export const DEFAULT_VIEW: ShareView = { zoom: 1, x: 0.5, y: 0.5 }
+export const MAX_ZOOM = 4
+
+export const W = 1080
+export const H = 1920
 const PAD = 88
 
 const WHITE = '#f5f5f5'
@@ -21,27 +31,123 @@ const DISPLAY = '"Barlow Condensed", "Barlow", sans-serif'
 const TEXT = '"Barlow", -apple-system, sans-serif'
 const MONO = '"JetBrains Mono", ui-monospace, monospace'
 
-/**
- * The workout as a 1080×1920 story image: the photo over the whole picture, darkening
- * towards the bottom, and only the workout's name, the day and the time. Returns a JPEG file
- * ready for the share sheet.
- */
-export async function renderShareCard(data: ShareCardData): Promise<File> {
-  await Promise.all(
+/** The card's fonts, so canvas text never falls back to a system font. */
+export function loadShareFonts(): Promise<unknown> {
+  return Promise.all(
     [`800 120px ${DISPLAY}`, `500 40px ${TEXT}`, `500 40px ${MONO}`].map((f) =>
       document.fonts.load(f).catch(() => undefined),
     ),
   )
+}
 
+export async function loadPhoto(src: string): Promise<HTMLImageElement | null> {
+  const img = new Image()
+  img.src = src
+  try {
+    await img.decode()
+    return img
+  } catch {
+    return null
+  }
+}
+
+/** A photo layer: the photo itself, or its filtered copy. */
+export type Layer = HTMLImageElement | HTMLCanvasElement
+const sizeOf = (l: Layer) =>
+  l instanceof HTMLImageElement ? [l.naturalWidth, l.naturalHeight] : [l.width, l.height]
+
+/** Where the photo lands in the 1080×1920 picture for a view. */
+export function photoRect(layer: Layer, view: ShareView) {
+  const [nw, nh] = sizeOf(layer)
+  const scale = Math.max(W / nw, H / nh) * view.zoom
+  const w = nw * scale
+  const h = nh * scale
+  return { left: (W - w) * view.x, top: (H - h) * view.y, w, h }
+}
+
+export function clampView(v: ShareView): ShareView {
+  const c = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+  return { zoom: c(v.zoom, 1, MAX_ZOOM), x: c(v.x, 0, 1), y: c(v.y, 0, 1) }
+}
+
+/**
+ * Gritty black & white: luminance, a hard S-curve with crushed blacks, coarse film grain and
+ * a dark vignette. Done on the pixels (Safari has no canvas filter), once per photo – the
+ * result is the layer that gets panned around. The grain is seeded, so it never flickers.
+ */
+export function grittyLayer(img: HTMLImageElement): HTMLCanvasElement {
+  const long = Math.max(img.naturalWidth, img.naturalHeight)
+  const k = Math.min(1, 2048 / long)
   const canvas = document.createElement('canvas')
-  canvas.width = W
-  canvas.height = H
-  const ctx = canvas.getContext('2d')!
+  canvas.width = Math.round(img.naturalWidth * k)
+  canvas.height = Math.round(img.naturalHeight * k)
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+  const { width: cw, height: ch } = canvas
+  const image = ctx.getImageData(0, 0, cw, ch)
+  const px = image.data
+  const curve = new Float32Array(256)
+  for (let i = 0; i < 256; i++) {
+    const t = Math.max(0, i / 255 - 0.06) / 0.94 // crush the blacks a little
+    const s = t * t * (3 - 2 * t) // smoothstep S-curve
+    curve[i] = 255 * (0.35 * t + 0.65 * s) ** 1.12
+  }
+  let seed = 0x2f6e2b1
+  const rand = () => {
+    seed ^= seed << 13
+    seed ^= seed >>> 17
+    seed ^= seed << 5
+    return (seed >>> 0) / 4294967296
+  }
+  const grain = 34
+  const cx = cw / 2
+  const cy = ch / 2
+  const maxD = Math.hypot(cx, cy)
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      const i = (y * cw + x) * 4
+      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]
+      const d = Math.hypot(x - cx, y - cy) / maxD
+      const vignette = 1 - 0.45 * Math.max(0, d - 0.45) ** 1.4
+      const v = curve[lum | 0] * vignette + (rand() + rand() - 1) * grain
+      px[i] = px[i + 1] = px[i + 2] = v
+    }
+  }
+  ctx.putImageData(image, 0, 0)
+  return canvas
+}
+
+/**
+ * The workout as a story picture, drawn in 1080×1920 units (scale ctx for smaller canvases):
+ * the photo over the whole picture, darkening towards the bottom, and only the workout's
+ * name, the day and the time. Fonts must be loaded first (loadShareFonts).
+ */
+export function drawShareCard(
+  ctx: CanvasRenderingContext2D,
+  data: ShareCardData,
+  layer: Layer | null,
+  view: ShareView,
+) {
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, W, H)
 
-  if (data.photo) await drawPhoto(ctx, data.photo)
-  else {
+  if (layer) {
+    const r = photoRect(layer, view)
+    ctx.drawImage(layer, r.left, r.top, r.w, r.h)
+    const shade = ctx.createLinearGradient(0, H * 0.38, 0, H)
+    const stops: [number, number][] = [
+      [0, 0],
+      [0.2, 0.08],
+      [0.4, 0.26],
+      [0.6, 0.52],
+      [0.8, 0.76],
+      [1, 0.88],
+    ]
+    for (const [at, a] of stops) shade.addColorStop(at, `rgba(0,0,0,${a})`)
+    ctx.fillStyle = shade
+    ctx.fillRect(0, 0, W, H)
+  } else {
     // No photo: black with a faint steel glow from below.
     const glow = ctx.createRadialGradient(W * 0.3, H, 0, W * 0.3, H, H * 0.75)
     glow.addColorStop(0, `rgba(${ACCENT_RGB}, 0.22)`)
@@ -72,7 +178,19 @@ export async function renderShareCard(data: ShareCardData): Promise<File> {
     ctx.fillText(line, PAD, y)
     y -= lines.size * 0.92
   }
+}
 
+/** The full-size story picture as a JPEG file for the share sheet. */
+export async function renderShareCard(
+  data: ShareCardData,
+  layer: Layer | null,
+  view: ShareView,
+): Promise<File> {
+  await loadShareFonts()
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  drawShareCard(canvas.getContext('2d')!, data, layer, view)
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error('Card could not be encoded'))),
@@ -112,34 +230,6 @@ function fitTitle(ctx: CanvasRenderingContext2D, title: string, width: number) {
   }
   ctx.font = `800 84px ${DISPLAY}`
   return { size: 84, text: [fit(ctx, title, width)] }
-}
-
-/** Photo covering the whole image, with a long eased darkening towards the text. */
-async function drawPhoto(ctx: CanvasRenderingContext2D, src: string) {
-  const img = new Image()
-  img.src = src
-  try {
-    await img.decode()
-  } catch {
-    return
-  }
-  const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight)
-  const w = img.naturalWidth * scale
-  const h = img.naturalHeight * scale
-  ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h)
-
-  const shade = ctx.createLinearGradient(0, H * 0.38, 0, H)
-  const stops: [number, number][] = [
-    [0, 0],
-    [0.2, 0.08],
-    [0.4, 0.26],
-    [0.6, 0.52],
-    [0.8, 0.76],
-    [1, 0.88],
-  ]
-  for (const [at, a] of stops) shade.addColorStop(at, `rgba(0,0,0,${a})`)
-  ctx.fillStyle = shade
-  ctx.fillRect(0, 0, W, H)
 }
 
 /** Cuts text with "…" to fit the width in the current font. */

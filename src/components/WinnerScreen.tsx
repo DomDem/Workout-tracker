@@ -8,12 +8,12 @@ import { exportBackupFile } from '../db/share'
 import { backupAfterWorkoutDue, lastExportAt } from '../db/snapshots'
 import { itemsFromWorkout } from '../db/templates'
 import { usePhotoUrl } from '../hooks/usePhoto'
-import { useShareCard } from '../hooks/useShareCard'
 import { closeWinner, useWinnerWorkoutId } from '../hooks/useWinner'
 import { openTemplateEditor } from '../hooks/useTemplateEditor'
 import { formatDayLabel, formatRelativeDays, formatTimeRange } from '../lib/dates'
 import { formatSets, formatSetShort } from '../lib/format'
-import { openPhotoMenu, takePhoto } from '../lib/photoActions'
+import { takePhoto } from '../lib/photoActions'
+import { openPhotoViewer } from '../hooks/usePhotoViewer'
 import { plural } from '../lib/plural'
 import Glyph from './Glyph'
 import Haptic from './Haptic'
@@ -42,7 +42,6 @@ export default function WinnerScreen() {
     }
   }, [id])
   const photo = usePhotoUrl(id)
-  const card = useShareCard(id)
   const [sharing, setSharing] = useState(false)
 
   if (!id || !data) return null
@@ -57,7 +56,7 @@ export default function WinnerScreen() {
             type="button"
             className="winner-photo"
             aria-label="Fotka tréningu"
-            onClick={() => void openPhotoMenu(workout.id)}
+            onClick={() => openPhotoViewer(workout.id)}
           >
             <img src={photo} alt="" />
           </button>
@@ -153,7 +152,7 @@ export default function WinnerScreen() {
           </Button>
         </div>
       </div>
-      <SharePreview open={sharing} card={card} onClose={() => setSharing(false)} />
+      <SharePreview open={sharing} workoutId={id} onClose={() => setSharing(false)} />
     </div>
   )
 }

@@ -29,7 +29,7 @@ import {
 } from '../db/workouts'
 import { clearDrafts, useDrafts, type DraftRow } from '../hooks/useDrafts'
 import { clearRest, markRest, remapRest, shiftRest, unmarkRest, useRest } from '../hooks/useRest'
-import { openTemplateEditor } from '../hooks/useTemplateEditor'
+import { startNewTemplate } from '../hooks/useNewTemplate'
 import { showWinner } from '../hooks/useWinner'
 import { escapeHtml, exerciseMenuGroup } from '../lib/dialogs'
 import { vibrate } from '../lib/haptics'
@@ -63,11 +63,7 @@ export default function TrainingPage() {
             </Link>
           </NavLeft>
           <NavRight>
-            <Link
-              iconOnly
-              aria-label="Nový tréning"
-              onClick={() => openTemplateEditor({ kind: 'new' })}
-            >
+            <Link iconOnly aria-label="Nový tréning" onClick={() => startNewTemplate()}>
               <Glyph name="plus" size={22} />
             </Link>
           </NavRight>
@@ -95,7 +91,7 @@ function Templates() {
           <div className="empty-text">
             Poskladaj si tréning z cvikov, sérií a opakovaní. Potom ho spustíš jedným ťuknutím.
           </div>
-          <Button large fill onClick={() => openTemplateEditor({ kind: 'new' })}>
+          <Button large fill onClick={() => startNewTemplate()}>
             Vytvoriť tréning
             <Haptic />
           </Button>
